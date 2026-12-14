@@ -47,7 +47,7 @@
       background: #0c0906;
     }
 
-    /* Top HUD Bar (optimized without heavy live backdrop-filter over canvas to avoid mobile stutter) */
+    /* Top HUD Bar */
     .hud {
       position: fixed;
       top: 0;
@@ -59,7 +59,7 @@
       justify-content: space-between;
       gap: 10px;
       padding: 10px 14px;
-      background: linear-gradient(180deg, rgba(12, 9, 6, 0.92) 0%, rgba(12, 9, 6, 0.45) 75%, transparent 100%);
+      background: linear-gradient(180deg, rgba(12, 9, 6, 0.94) 0%, rgba(12, 9, 6, 0.52) 75%, transparent 100%);
       pointer-events: none;
     }
 
@@ -114,7 +114,7 @@
     }
 
     .score-pill {
-      background: rgba(23, 18, 12, 0.94);
+      background: rgba(23, 18, 12, 0.95);
       border: 1px solid var(--gold);
       border-radius: 10px;
       padding: 5px 14px;
@@ -143,7 +143,7 @@
       height: 38px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: rgba(23, 18, 12, 0.94);
+      background: rgba(23, 18, 12, 0.95);
       color: var(--gold-hi);
       font-size: 16px;
       cursor: pointer;
@@ -156,7 +156,7 @@
       transform: scale(0.94);
     }
 
-    /* Overlays */
+    /* Overlays (No live backdrop-filter blur over active canvas for 60 FPS mobile performance) */
     .overlay {
       position: fixed;
       inset: 0;
@@ -165,7 +165,7 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: rgba(12, 9, 6, 0.85);
+      background: rgba(12, 9, 6, 0.88);
     }
 
     .overlay.hidden {
@@ -181,7 +181,7 @@
       border-radius: 16px;
       padding: 26px 22px;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.78);
     }
 
     .tag {
@@ -338,7 +338,7 @@
     <div class="card">
       <div class="tag">2027 Tournament Edition</div>
       <h1>Clumsy Bird</h1>
-      <p>Navigate through the golden cyber-pillars. Keep steady rhythm—each gate cleared adds +1 point to your tournament standing.</p>
+      <p>Navigate through the golden cyber-pillars. Adapt to shifting lanes and moving gates—each gate cleared adds +1 point to your tournament standing.</p>
       <button class="btn" id="startBtn">Tap or Press Space to Fly</button>
       <div class="controls-hint">
         <span><span class="key-chip">TAP</span> Mobile</span>
@@ -489,138 +489,30 @@
     });
 
     // =========================================================================
-    // 3. ZERO-GC, PRE-RENDERED 2027 GAME ENGINE (NO FRAME LAG OR STUTTER)
+    // 3. ZERO-LAG 60 FPS ENGINE & PRE-RENDERED OFFSCREEN SPRITES
     // =========================================================================
     const canvas = document.getElementById("gameCanvas");
+    // Avoid desynchronized: true to prevent iframe tearing/flicker
     const ctx = canvas.getContext("2d", { alpha: false });
 
     const LOGICAL_H = 720;
     let logicalW = 405;
     let dpr = 1;
 
-    const GRAVITY = 1650;         // px/s^2
-    const FLAP_VEL = -505;        // px/s
-    const BASE_PIPE_SPEED = 245;  // px/s
+    // Physics & Progressive Difficulty Constants
+    const GRAVITY = 1650;            // px/s^2
+    const FLAP_VEL = -505;           // px/s
+    const BASE_PIPE_SPEED = 248;     // px/s
+    const MAX_PIPE_SPEED = 365;      // px/s
     const PIPE_WIDTH = 74;
-    const CAP_OVERHANG = 6;
-    const CAP_H = 24;
-    const PIPE_SPRITE_W = PIPE_WIDTH + CAP_OVERHANG * 2;
-    const PIPE_SPRITE_H = LOGICAL_H;
+    const BASE_PIPE_GAP = 170;
+    const MIN_PIPE_GAP = 136;
+    const MIN_PIPE_SPACING = 260;
+    const MAX_PIPE_SPACING = 375;
+    const MIN_VERTICAL_SHIFT = 88;   // Anti-repeat minimum shift (px)
     const GROUND_H = 78;
 
-    // Offscreen sprite caches (eliminates per-frame gradient allocations & GC pauses)
-    const bgCanvas = document.createElement("canvas");
-    const pipeTopCanvas = document.createElement("canvas");
-    const pipeBottomCanvas = document.createElement("canvas");
-    const birdBodyCanvas = document.createElement("canvas");
-
-    function buildPreRenderedSprites() {
-      // 1. Pre-render Golden Cyber-Pillar Sprites (Top & Bottom, full height)
-      renderPillarSprite(pipeTopCanvas, true);
-      renderPillarSprite(pipeBottomCanvas, false);
-
-      // 2. Pre-render Bird Aura + Body + Eye + Beak (64x64)
-      birdBodyCanvas.width = 64;
-      birdBodyCanvas.height = 64;
-      const bctx = birdBodyCanvas.getContext("2d");
-      bctx.translate(32, 32);
-
-      const aura = bctx.createRadialGradient(0, 0, 4, 0, 0, 30);
-      aura.addColorStop(0, "rgba(255, 210, 122, 0.35)");
-      aura.addColorStop(1, "rgba(255, 210, 122, 0)");
-      bctx.fillStyle = aura;
-      bctx.beginPath();
-      bctx.arc(0, 0, 30, 0, Math.PI * 2);
-      bctx.fill();
-
-      const bodyGrad = bctx.createLinearGradient(-16, -16, 16, 16);
-      bodyGrad.addColorStop(0, "#ffe4a3");
-      bodyGrad.addColorStop(0.55, "#e0a030");
-      bodyGrad.addColorStop(1, "#9c6814");
-      bctx.fillStyle = bodyGrad;
-      bctx.beginPath();
-      bctx.ellipse(0, 0, 20, 17, 0, 0, Math.PI * 2);
-      bctx.fill();
-      bctx.lineWidth = 2;
-      bctx.strokeStyle = "#0c0906";
-      bctx.stroke();
-
-      bctx.fillStyle = "#ffffff";
-      bctx.beginPath();
-      bctx.arc(8, -5, 5.5, 0, Math.PI * 2);
-      bctx.fill();
-      bctx.fillStyle = "#0c0906";
-      bctx.beginPath();
-      bctx.arc(9.8, -5, 2.6, 0, Math.PI * 2);
-      bctx.fill();
-
-      bctx.fillStyle = "#ff6b35";
-      bctx.beginPath();
-      bctx.moveTo(15, -1);
-      bctx.lineTo(26, 3);
-      bctx.lineTo(15, 7);
-      bctx.closePath();
-      bctx.fill();
-    }
-
-    function renderPillarSprite(targetCanvas, isTop) {
-      targetCanvas.width = PIPE_SPRITE_W;
-      targetCanvas.height = PIPE_SPRITE_H;
-      const pctx = targetCanvas.getContext("2d");
-      const x = CAP_OVERHANG;
-
-      const grad = pctx.createLinearGradient(x, 0, x + PIPE_WIDTH, 0);
-      grad.addColorStop(0, "#1c150e");
-      grad.addColorStop(0.35, "#2f2316");
-      grad.addColorStop(0.7, "#1a130c");
-      grad.addColorStop(1, "#120d08");
-
-      pctx.fillStyle = grad;
-      pctx.fillRect(x, 0, PIPE_WIDTH, PIPE_SPRITE_H);
-
-      // Gold side trim lines
-      pctx.fillStyle = "#e0a030";
-      pctx.fillRect(x, 0, 2, PIPE_SPRITE_H);
-      pctx.fillRect(x + PIPE_WIDTH - 2, 0, 2, PIPE_SPRITE_H);
-
-      // Beveled Gold Cap
-      const capY = isTop ? PIPE_SPRITE_H - CAP_H : 0;
-      const capGrad = pctx.createLinearGradient(0, 0, PIPE_SPRITE_W, 0);
-      capGrad.addColorStop(0, "#8f6118");
-      capGrad.addColorStop(0.45, "#ffd27a");
-      capGrad.addColorStop(1, "#7a5112");
-
-      pctx.fillStyle = capGrad;
-      pctx.beginPath();
-      pctx.roundRect(0, capY, PIPE_SPRITE_W, CAP_H, 6);
-      pctx.fill();
-
-      pctx.strokeStyle = "#0c0906";
-      pctx.lineWidth = 1.5;
-      pctx.stroke();
-    }
-
-    function rebuildBackgroundCache() {
-      const w = Math.ceil(logicalW);
-      bgCanvas.width = w;
-      bgCanvas.height = LOGICAL_H;
-      const bctx = bgCanvas.getContext("2d");
-
-      const skyGrad = bctx.createLinearGradient(0, 0, 0, LOGICAL_H);
-      skyGrad.addColorStop(0, "#0c0906");
-      skyGrad.addColorStop(0.62, "#17110b");
-      skyGrad.addColorStop(1, "#22180e");
-      bctx.fillStyle = skyGrad;
-      bctx.fillRect(0, 0, w, LOGICAL_H);
-
-      const glow = bctx.createRadialGradient(w * 0.5, LOGICAL_H - GROUND_H, 20, w * 0.5, LOGICAL_H - GROUND_H, w * 0.7);
-      glow.addColorStop(0, "rgba(224, 160, 48, 0.14)");
-      glow.addColorStop(1, "rgba(12, 9, 6, 0)");
-      bctx.fillStyle = glow;
-      bctx.fillRect(0, 0, w, LOGICAL_H);
-    }
-
-    let bird = {
+    const bird = {
       x: 110,
       y: LOGICAL_H * 0.44,
       vy: 0,
@@ -629,151 +521,338 @@
       wingPhase: 0
     };
 
-    // Pre-allocated Object Pools (Zero runtime object allocation = Zero GC lag)
-    const PIPE_POOL_SIZE = 12;
-    const pipePool = [];
-    for (let i = 0; i < PIPE_POOL_SIZE; i++) {
-      pipePool.push({
-        active: false,
-        x: 0,
-        baseTopH: 200,
-        topH: 200,
-        gapSize: 168,
-        nextGapDist: 310,
-        moveAmp: 0,
-        moveSpeed: 0,
-        movePhase: 0,
-        passed: false
-      });
-    }
+    // Pre-allocated Object Pools (Zero runtime push/splice inside 60 FPS loop)
+    const PIPE_POOL_SIZE = 16;
+    const pipePool = Array.from({ length: PIPE_POOL_SIZE }, () => ({
+      active: false,
+      x: 0,
+      baseTopH: 200,
+      topH: 200,
+      gap: BASE_PIPE_GAP,
+      passed: false,
+      isMoving: false,
+      moveAmp: 0,
+      moveFreq: 0,
+      movePhase: 0
+    }));
 
-    const PARTICLE_POOL_SIZE = 36;
-    const particlePool = [];
-    for (let i = 0; i < PARTICLE_POOL_SIZE; i++) {
-      particlePool.push({
-        active: false,
-        x: 0,
-        y: 0,
-        vx: 0,
-        vy: 0,
-        life: 0,
-        maxLife: 0.5,
-        r: 3
-      });
-    }
+    const PARTICLE_POOL_SIZE = 48;
+    const particlePool = Array.from({ length: PARTICLE_POOL_SIZE }, () => ({
+      active: false,
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      life: 0,
+      maxLife: 0.5,
+      r: 3
+    }));
 
-    let stars = [];
+    const STAR_COUNT = 55;
+    const stars = Array.from({ length: STAR_COUNT }, () => ({
+      x: Math.random() * 2400,
+      y: Math.random() * (LOGICAL_H - GROUND_H - 40),
+      r: Math.round(1 + Math.random() * 1.6),
+      alphaIdx: Math.floor(Math.random() * 3),
+      s: 8 + Math.random() * 18
+    }));
+    const STAR_FILLS = [
+      "rgba(255, 210, 122, 0.28)",
+      "rgba(255, 210, 122, 0.52)",
+      "rgba(255, 210, 122, 0.80)"
+    ];
+
     let groundOffset = 0;
     let score = 0;
+    let lastSpawnTopH = LOGICAL_H * 0.36;
     let flashAlpha = 0;
-    let lastSpawnedTopH = 220;
 
-    let telemetry = {
+    const telemetry = {
       startTime: 0,
       taps: 0
     };
 
+    // =========================================================================
+    // OFFSCREEN CANVAS SPRITES (PRE-RENDERED AT STARTUP / RESIZE)
+    // =========================================================================
+    const bgCanvas = document.createElement("canvas");
+    const bgCtx = bgCanvas.getContext("2d", { alpha: false });
+
+    const groundTileCanvas = document.createElement("canvas");
+    const groundTileCtx = groundTileCanvas.getContext("2d", { alpha: false });
+
+    const pipeTopSprite = document.createElement("canvas");
+    const pipeTopCtx = pipeTopSprite.getContext("2d");
+
+    const pipeBottomSprite = document.createElement("canvas");
+    const pipeBottomCtx = pipeBottomSprite.getContext("2d");
+
+    const birdBodySprite = document.createElement("canvas");
+    const birdBodyCtx = birdBodySprite.getContext("2d");
+
+    const birdWingSprite = document.createElement("canvas");
+    const birdWingCtx = birdWingSprite.getContext("2d");
+
+    const PIPE_CAP_OVERHANG = 6;
+    const PIPE_SPRITE_W = PIPE_WIDTH + PIPE_CAP_OVERHANG * 2;
+    const PIPE_SPRITE_H = LOGICAL_H; // Full-height sprite to prevent slicing glitches
+
+    function buildStaticSprites() {
+      // 1. Ground Seamless Pattern Tile (96px wide x GROUND_H)
+      groundTileCanvas.width = 96;
+      groundTileCanvas.height = GROUND_H;
+      groundTileCtx.fillStyle = "#120d08";
+      groundTileCtx.fillRect(0, 0, 96, GROUND_H);
+      groundTileCtx.fillStyle = "#e0a030";
+      groundTileCtx.fillRect(0, 0, 96, 4);
+      groundTileCtx.fillStyle = "rgba(224, 160, 48, 0.16)";
+      for (let gx = 0; gx < 96; gx += 48) {
+        groundTileCtx.beginPath();
+        groundTileCtx.moveTo(gx + 12, 6);
+        groundTileCtx.lineTo(gx + 34, 6);
+        groundTileCtx.lineTo(gx + 22, 22);
+        groundTileCtx.lineTo(gx, 22);
+        groundTileCtx.closePath();
+        groundTileCtx.fill();
+      }
+
+      // 2. Full-Height Top Obstacle Pillar Sprite (cap at bottom edge of sprite)
+      pipeTopSprite.width = PIPE_SPRITE_W;
+      pipeTopSprite.height = PIPE_SPRITE_H;
+      drawPipeToOffscreen(pipeTopCtx, PIPE_CAP_OVERHANG, 0, PIPE_WIDTH, PIPE_SPRITE_H, true);
+
+      // 3. Full-Height Bottom Obstacle Pillar Sprite (cap at top edge of sprite)
+      pipeBottomSprite.width = PIPE_SPRITE_W;
+      pipeBottomSprite.height = PIPE_SPRITE_H;
+      drawPipeToOffscreen(pipeBottomCtx, PIPE_CAP_OVERHANG, 0, PIPE_WIDTH, PIPE_SPRITE_H, false);
+
+      // 4. Bird Body & Aura Sprite (68x68)
+      birdBodySprite.width = 68;
+      birdBodySprite.height = 68;
+      birdBodyCtx.save();
+      birdBodyCtx.translate(34, 34);
+
+      const aura = birdBodyCtx.createRadialGradient(0, 0, 4, 0, 0, 30);
+      aura.addColorStop(0, "rgba(255, 210, 122, 0.35)");
+      aura.addColorStop(1, "rgba(255, 210, 122, 0)");
+      birdBodyCtx.fillStyle = aura;
+      birdBodyCtx.beginPath();
+      birdBodyCtx.arc(0, 0, 30, 0, Math.PI * 2);
+      birdBodyCtx.fill();
+
+      const bodyGrad = birdBodyCtx.createLinearGradient(-16, -16, 16, 16);
+      bodyGrad.addColorStop(0, "#ffe4a3");
+      bodyGrad.addColorStop(0.55, "#e0a030");
+      bodyGrad.addColorStop(1, "#9c6814");
+      birdBodyCtx.fillStyle = bodyGrad;
+      birdBodyCtx.beginPath();
+      birdBodyCtx.ellipse(0, 0, bird.radius + 2, bird.radius - 1, 0, 0, Math.PI * 2);
+      birdBodyCtx.fill();
+      birdBodyCtx.lineWidth = 2;
+      birdBodyCtx.strokeStyle = "#0c0906";
+      birdBodyCtx.stroke();
+
+      birdBodyCtx.fillStyle = "#ffffff";
+      birdBodyCtx.beginPath();
+      birdBodyCtx.arc(8, -5, 5.5, 0, Math.PI * 2);
+      birdBodyCtx.fill();
+      birdBodyCtx.fillStyle = "#0c0906";
+      birdBodyCtx.beginPath();
+      birdBodyCtx.arc(9.8, -5, 2.6, 0, Math.PI * 2);
+      birdBodyCtx.fill();
+
+      birdBodyCtx.fillStyle = "#ff6b35";
+      birdBodyCtx.beginPath();
+      birdBodyCtx.moveTo(15, -1);
+      birdBodyCtx.lineTo(26, 3);
+      birdBodyCtx.lineTo(15, 7);
+      birdBodyCtx.closePath();
+      birdBodyCtx.fill();
+      birdBodyCtx.restore();
+
+      // 5. Bird Wing Sprite (26x18)
+      birdWingSprite.width = 26;
+      birdWingSprite.height = 18;
+      birdWingCtx.save();
+      birdWingCtx.translate(13, 9);
+      birdWingCtx.rotate(-0.25);
+      birdWingCtx.fillStyle = "#fff1cc";
+      birdWingCtx.beginPath();
+      birdWingCtx.ellipse(0, 0, 9, 5.5, 0, 0, Math.PI * 2);
+      birdWingCtx.fill();
+      birdWingCtx.strokeStyle = "#0c0906";
+      birdWingCtx.lineWidth = 1.5;
+      birdWingCtx.stroke();
+      birdWingCtx.restore();
+    }
+
+    function drawPipeToOffscreen(targetCtx, x, y, w, h, isTop) {
+      targetCtx.clearRect(0, 0, PIPE_SPRITE_W, PIPE_SPRITE_H);
+
+      const grad = targetCtx.createLinearGradient(x, 0, x + w, 0);
+      grad.addColorStop(0, "#1c150e");
+      grad.addColorStop(0.35, "#2f2316");
+      grad.addColorStop(0.7, "#1a130c");
+      grad.addColorStop(1, "#120d08");
+
+      targetCtx.fillStyle = grad;
+      targetCtx.fillRect(x, y, w, h);
+
+      // Subtle inner vertical cyber-trim lines
+      targetCtx.fillStyle = "rgba(255, 210, 122, 0.08)";
+      targetCtx.fillRect(x + 8, y, 3, h);
+      targetCtx.fillRect(x + w - 11, y, 2, h);
+
+      targetCtx.strokeStyle = "#e0a030";
+      targetCtx.lineWidth = 2;
+      targetCtx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+
+      const capH = 24;
+      const capY = isTop ? y + h - capH : y;
+
+      const capGrad = targetCtx.createLinearGradient(x - PIPE_CAP_OVERHANG, 0, x + w + PIPE_CAP_OVERHANG, 0);
+      capGrad.addColorStop(0, "#8f6118");
+      capGrad.addColorStop(0.45, "#ffd27a");
+      capGrad.addColorStop(1, "#7a5112");
+
+      targetCtx.fillStyle = capGrad;
+      targetCtx.beginPath();
+      targetCtx.roundRect(x - PIPE_CAP_OVERHANG, capY, w + PIPE_CAP_OVERHANG * 2, capH, 6);
+      targetCtx.fill();
+
+      targetCtx.strokeStyle = "#0c0906";
+      targetCtx.lineWidth = 1.5;
+      targetCtx.stroke();
+    }
+
+    function rebuildBackgroundCache() {
+      bgCanvas.width = Math.ceil(logicalW);
+      bgCanvas.height = LOGICAL_H;
+
+      const skyGrad = bgCtx.createLinearGradient(0, 0, 0, LOGICAL_H);
+      skyGrad.addColorStop(0, "#0c0906");
+      skyGrad.addColorStop(0.62, "#17110b");
+      skyGrad.addColorStop(1, "#22180e");
+      bgCtx.fillStyle = skyGrad;
+      bgCtx.fillRect(0, 0, bgCanvas.width, LOGICAL_H);
+
+      const glow = bgCtx.createRadialGradient(
+        bgCanvas.width * 0.5,
+        LOGICAL_H - GROUND_H,
+        20,
+        bgCanvas.width * 0.5,
+        LOGICAL_H - GROUND_H,
+        bgCanvas.width * 0.7
+      );
+      glow.addColorStop(0, "rgba(224, 160, 48, 0.14)");
+      glow.addColorStop(1, "rgba(12, 9, 6, 0)");
+      bgCtx.fillStyle = glow;
+      bgCtx.fillRect(0, 0, bgCanvas.width, LOGICAL_H);
+    }
+
     function resizeCanvas() {
-      // Cap DPR at 1.5 so mid-range mobile GPUs stay locked at smooth 60 FPS
+      // Cap devicePixelRatio at 1.5 for crisp visuals without Android GPU fill-rate drops
       dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      canvas.width = Math.floor(vw * dpr);
-      canvas.height = Math.floor(vh * dpr);
+      canvas.width = Math.round(vw * dpr);
+      canvas.height = Math.round(vh * dpr);
       logicalW = Math.max(320, (vw / vh) * LOGICAL_H);
 
-      bird.x = Math.min(260, Math.max(96, logicalW * 0.24));
+      bird.x = Math.round(Math.min(260, Math.max(96, logicalW * 0.24)));
       rebuildBackgroundCache();
-
-      if (stars.length === 0) {
-        for (let i = 0; i < 45; i++) {
-          stars.push({
-            x: Math.random() * 2400,
-            y: Math.random() * (LOGICAL_H - GROUND_H - 40),
-            r: 0.8 + Math.random() * 1.8,
-            a: 0.2 + Math.random() * 0.65,
-            s: 8 + Math.random() * 18
-          });
-        }
-      }
     }
 
-    window.addEventListener("resize", resizeCanvas, { passive: true });
-    buildPreRenderedSprites();
+    buildStaticSprites();
+    window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
 
-    function getCurrentPipeSpeed() {
-      // Gradually increases from 245 up to 315 px/s as score rises
-      return Math.min(315, BASE_PIPE_SPEED + score * 1.6);
+    // =========================================================================
+    // 4. DYNAMIC ANTI-REPEAT OBSTACLES & PROGRESSIVE DIFFICULTY
+    // =========================================================================
+    function getDifficultyParams(currentScore) {
+      // Smoothly ramp scroll speed and tighten gap as score increases
+      const speedRamp = Math.min(1, currentScore / 42);
+      const speed = BASE_PIPE_SPEED + (MAX_PIPE_SPEED - BASE_PIPE_SPEED) * speedRamp;
+
+      const gapRamp = Math.min(1, currentScore / 36);
+      const gap = Math.round(BASE_PIPE_GAP - (BASE_PIPE_GAP - MIN_PIPE_GAP) * gapRamp);
+
+      // Moving obstacles unlock at score >= 6 with increasing frequency
+      let moveChance = 0;
+      if (currentScore >= 6) {
+        moveChance = Math.min(0.78, 0.24 + (currentScore - 6) * 0.025);
+      }
+
+      return { speed, gap, moveChance };
     }
 
-    function spawnPipe(xPos) {
+    function getRandomSpacing() {
+      return Math.round(MIN_PIPE_SPACING + Math.random() * (MAX_PIPE_SPACING - MIN_PIPE_SPACING));
+    }
+
+    function acquirePipe() {
       for (let i = 0; i < PIPE_POOL_SIZE; i++) {
-        const p = pipePool[i];
-        if (!p.active) {
-          // 1. Dynamic gap height (tightens slightly with score + random variance)
-          const difficultyShrink = Math.min(24, score * 0.55);
-          const randomVar = (Math.random() * 18) - 9;
-          const gapSize = Math.max(140, Math.round(172 - difficultyShrink + randomVar));
-
-          // 2. Anti-repeat vertical height (shifts at least 85px from previous gate)
-          const minTop = 92;
-          const maxTop = LOGICAL_H - GROUND_H - gapSize - 92;
-          let topH = minTop + Math.random() * Math.max(40, maxTop - minTop);
-
-          if (Math.abs(topH - lastSpawnedTopH) < 85) {
-            if (lastSpawnedTopH > (minTop + maxTop) * 0.5) {
-              topH = minTop + Math.random() * Math.max(40, (lastSpawnedTopH - minTop - 85));
-            } else {
-              const lowBound = Math.min(maxTop, lastSpawnedTopH + 85);
-              topH = lowBound + Math.random() * Math.max(40, (maxTop - lowBound));
-            }
-          }
-          lastSpawnedTopH = topH;
-
-          // 3. Moving pillars (starts appearing randomly at score >= 6 so pro players can't memorize)
-          let moveAmp = 0;
-          let moveSpeed = 0;
-          const moveChance = score < 6 ? 0 : Math.min(0.65, 0.22 + (score - 6) * 0.02);
-          if (Math.random() < moveChance) {
-            const maxSafeAmp = Math.min(48, Math.min(topH - 80, maxTop - topH));
-            if (maxSafeAmp > 14) {
-              moveAmp = 14 + Math.random() * (maxSafeAmp - 14);
-              moveSpeed = 1.8 + Math.random() * 1.5;
-            }
-          }
-
-          // 4. Randomized horizontal distance to the NEXT pillar (260px to 375px)
-          const nextGapDist = 260 + Math.random() * 115;
-
-          p.active = true;
-          p.x = xPos;
-          p.baseTopH = topH;
-          p.topH = topH;
-          p.gapSize = gapSize;
-          p.nextGapDist = nextGapDist;
-          p.moveAmp = moveAmp;
-          p.moveSpeed = moveSpeed;
-          p.movePhase = Math.random() * Math.PI * 2;
-          p.passed = false;
-          return p;
-        }
+        if (!pipePool[i].active) return pipePool[i];
       }
       return null;
     }
 
-    function spawnParticle(px, py) {
+    function spawnPipeFromPool(xPos, currentScore) {
+      const p = acquirePipe();
+      if (!p) return;
+
+      const diff = getDifficultyParams(currentScore);
+      const isMoving = Math.random() < diff.moveChance;
+      const moveAmp = isMoving ? Math.round(28 + Math.min(34, currentScore * 0.9)) : 0;
+
+      const margin = 92 + moveAmp;
+      const minTop = margin;
+      const maxTop = Math.max(minTop + 40, LOGICAL_H - GROUND_H - diff.gap - margin);
+
+      // Anti-Repeat Positioning: enforce >= 88px vertical shift from previous obstacle
+      let candidateTop = minTop + Math.random() * (maxTop - minTop);
+      if (Math.abs(candidateTop - lastSpawnTopH) < MIN_VERTICAL_SHIFT) {
+        const canGoUp = lastSpawnTopH - MIN_VERTICAL_SHIFT >= minTop;
+        const canGoDown = lastSpawnTopH + MIN_VERTICAL_SHIFT <= maxTop;
+        if (canGoUp && canGoDown) {
+          candidateTop = Math.random() < 0.5
+            ? minTop + Math.random() * (lastSpawnTopH - MIN_VERTICAL_SHIFT - minTop)
+            : (lastSpawnTopH + MIN_VERTICAL_SHIFT) + Math.random() * (maxTop - (lastSpawnTopH + MIN_VERTICAL_SHIFT));
+        } else if (canGoUp) {
+          candidateTop = minTop + Math.random() * (lastSpawnTopH - MIN_VERTICAL_SHIFT - minTop);
+        } else if (canGoDown) {
+          candidateTop = (lastSpawnTopH + MIN_VERTICAL_SHIFT) + Math.random() * (maxTop - (lastSpawnTopH + MIN_VERTICAL_SHIFT));
+        }
+      }
+
+      candidateTop = Math.round(Math.max(minTop, Math.min(maxTop, candidateTop)));
+      lastSpawnTopH = candidateTop;
+
+      p.active = true;
+      p.x = Math.round(xPos);
+      p.baseTopH = candidateTop;
+      p.topH = candidateTop;
+      p.gap = diff.gap;
+      p.passed = false;
+      p.isMoving = isMoving;
+      p.moveAmp = moveAmp;
+      p.moveFreq = isMoving ? (1.8 + Math.min(1.4, currentScore * 0.03) + Math.random() * 0.5) : 0;
+      p.movePhase = Math.random() * Math.PI * 2;
+    }
+
+    function spawnParticleFromPool(x, y, vx, vy, maxLife, r) {
       for (let i = 0; i < PARTICLE_POOL_SIZE; i++) {
         const pt = particlePool[i];
         if (!pt.active) {
           pt.active = true;
-          pt.x = px;
-          pt.y = py;
-          pt.vx = -60 - Math.random() * 90;
-          pt.vy = (Math.random() - 0.5) * 120;
-          pt.life = 0.35 + Math.random() * 0.2;
-          pt.maxLife = 0.5;
-          pt.r = 2.5 + Math.random() * 2.5;
+          pt.x = x;
+          pt.y = y;
+          pt.vx = vx;
+          pt.vy = vy;
+          pt.life = maxLife;
+          pt.maxLife = maxLife;
+          pt.r = r;
           return;
         }
       }
@@ -786,16 +865,16 @@
       bird.vy = 0;
       bird.rotation = 0;
       flashAlpha = 0;
-      lastSpawnedTopH = 180 + Math.random() * 180;
+      lastSpawnTopH = LOGICAL_H * 0.36;
 
       for (let i = 0; i < PIPE_POOL_SIZE; i++) pipePool[i].active = false;
       for (let i = 0; i < PARTICLE_POOL_SIZE; i++) particlePool[i].active = false;
 
-      let cursorX = Math.max(logicalW * 0.82, bird.x + 360);
-      const count = Math.min(PIPE_POOL_SIZE - 2, Math.ceil((logicalW + 500) / 270));
-      for (let i = 0; i < count; i++) {
-        const spawned = spawnPipe(cursorX);
-        cursorX += spawned ? spawned.nextGapDist : 310;
+      let nextX = Math.max(logicalW * 0.84, bird.x + 360);
+      const initialPipes = Math.min(PIPE_POOL_SIZE - 2, Math.ceil((logicalW + 700) / MIN_PIPE_SPACING));
+      for (let i = 0; i < initialPipes; i++) {
+        spawnPipeFromPool(nextX, 0);
+        nextX += getRandomSpacing();
       }
 
       telemetry.startTime = performance.now();
@@ -818,7 +897,14 @@
       AudioFX.flap();
 
       for (let i = 0; i < 6; i++) {
-        spawnParticle(bird.x - 10, bird.y + 4);
+        spawnParticleFromPool(
+          bird.x - 10,
+          bird.y + 4,
+          -60 - Math.random() * 90,
+          (Math.random() - 0.5) * 120,
+          0.35 + Math.random() * 0.15,
+          2.5 + Math.random() * 2
+        );
       }
     }
 
@@ -853,7 +939,7 @@
     }
 
     // =========================================================================
-    // 4. BACKEND SCORE SUBMISSION
+    // 5. BACKEND SCORE SUBMISSION
     // =========================================================================
     async function submitGameScore(payload) {
       submitStatusEl.className = "status-line";
@@ -888,7 +974,7 @@
     }
 
     // =========================================================================
-    // 5. INPUT CONTROLS (MOBILE TOUCH + PC KEYBOARD/MOUSE)
+    // 6. INPUT CONTROLS (MOBILE TOUCH + PC KEYBOARD/MOUSE)
     // =========================================================================
     document.getElementById("startBtn").addEventListener("pointerdown", (e) => {
       e.stopPropagation();
@@ -921,20 +1007,19 @@
     });
 
     // =========================================================================
-    // 6. UPDATE & RENDER LOOP (60/120 FPS DELTA-TIME, ZERO-GC)
+    // 7. ZERO-GC UPDATE & SNAPPED OFFSCREEN RENDER LOOP
     // =========================================================================
     let lastTime = performance.now();
 
     function update(dt) {
-      const currentSpeed = getCurrentPipeSpeed();
+      const diff = getDifficultyParams(score);
       const scrollMult = gameState === "GAMEOVER" ? 0 : (gameState === "PLAYING" ? 1 : 0.45);
-      groundOffset = (groundOffset + currentSpeed * scrollMult * dt) % 48;
+      groundOffset = (groundOffset + diff.speed * scrollMult * dt) % 48;
 
-      const starWrapW = Math.max(logicalW + 200, 1600);
-      for (let i = 0; i < stars.length; i++) {
+      for (let i = 0; i < STAR_COUNT; i++) {
         const st = stars[i];
         st.x -= st.s * scrollMult * dt;
-        if (st.x < 0) st.x += starWrapW;
+        if (st.x < 0) st.x += Math.max(logicalW + 200, 1600);
       }
 
       if (flashAlpha > 0) {
@@ -942,12 +1027,12 @@
       }
 
       for (let i = 0; i < PARTICLE_POOL_SIZE; i++) {
-        const p = particlePool[i];
-        if (!p.active) continue;
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.life -= dt;
-        if (p.life <= 0) p.active = false;
+        const pt = particlePool[i];
+        if (!pt.active) continue;
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) pt.active = false;
       }
 
       if (gameState === "READY" || gameState === "LOCKED") {
@@ -976,19 +1061,17 @@
         return;
       }
 
-      let rightmostX = -Infinity;
-      let rightmostNextDist = 310;
       const hitR = bird.radius * 0.82;
+      let rightmostX = -Infinity;
 
       for (let i = 0; i < PIPE_POOL_SIZE; i++) {
         const p = pipePool[i];
         if (!p.active) continue;
 
-        p.x -= currentSpeed * dt;
+        p.x -= diff.speed * dt;
 
-        // Vertical oscillation for moving cyber-pillars
-        if (p.moveAmp > 0) {
-          p.movePhase += p.moveSpeed * dt;
+        if (p.isMoving) {
+          p.movePhase += p.moveFreq * dt;
           p.topH = p.baseTopH + Math.sin(p.movePhase) * p.moveAmp;
         }
 
@@ -999,53 +1082,26 @@
           AudioFX.score();
         }
 
-        if (p.x + PIPE_WIDTH < -40) {
-          p.active = false;
-          continue;
-        }
-
-        if (p.x > rightmostX) {
-          rightmostX = p.x;
-          rightmostNextDist = p.nextGapDist;
-        }
-
-        const inPipeX = bird.x + hitR > p.x && bird.x - hitR < p.x + PIPE_WIDTH;
-        if (inPipeX) {
+        if (bird.x + hitR > p.x && bird.x - hitR < p.x + PIPE_WIDTH) {
           const hitTop = bird.y - hitR < p.topH;
-          const hitBottom = bird.y + hitR > p.topH + p.gapSize;
+          const hitBottom = bird.y + hitR > p.topH + p.gap;
           if (hitTop || hitBottom) {
             triggerGameOver();
             return;
           }
         }
+
+        if (p.x + PIPE_WIDTH < -48) {
+          p.active = false;
+        } else if (p.x > rightmostX) {
+          rightmostX = p.x;
+        }
       }
 
-      if (rightmostX === -Infinity) {
-        spawnPipe(logicalW + 120);
-      } else if (rightmostX < logicalW + 320) {
-        spawnPipe(rightmostX + rightmostNextDist);
+      const spawnAnchor = rightmostX > -Infinity ? rightmostX : logicalW;
+      if (spawnAnchor < logicalW + 340) {
+        spawnPipeFromPool(spawnAnchor + getRandomSpacing(), score);
       }
-    }
-
-    function drawBird() {
-      ctx.save();
-      ctx.translate(bird.x, bird.y);
-      ctx.rotate(bird.rotation);
-
-      // Blit pre-rendered aura + body + eye + beak
-      ctx.drawImage(birdBodyCanvas, -32, -32);
-
-      // Animated flapping wing
-      const wingY = Math.sin(bird.wingPhase) * 4.5;
-      ctx.fillStyle = "#fff1cc";
-      ctx.beginPath();
-      ctx.ellipse(-4, 2 + wingY, 9, 5.5, -0.25, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#0c0906";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      ctx.restore();
     }
 
     function render() {
@@ -1053,84 +1109,74 @@
       ctx.save();
       ctx.scale(scale, scale);
 
-      // 1. Pre-rendered sky + horizon glow (1 single GPU drawImage call)
-      ctx.drawImage(bgCanvas, 0, 0, logicalW, LOGICAL_H);
+      // 1. Blit pre-rendered static background canvas
+      ctx.drawImage(bgCanvas, 0, 0);
 
-      // 2. Stars
-      for (let i = 0; i < stars.length; i++) {
-        const st = stars[i];
-        if (st.x <= logicalW + 10) {
-          ctx.fillStyle = `rgba(255, 210, 122, ${st.a})`;
-          ctx.beginPath();
-          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-          ctx.fill();
+      // 2. Render stars (batched by alpha bucket, zero string allocations)
+      for (let b = 0; b < 3; b++) {
+        ctx.fillStyle = STAR_FILLS[b];
+        for (let i = 0; i < STAR_COUNT; i++) {
+          const st = stars[i];
+          if (st.alphaIdx === b && st.x <= logicalW + 10) {
+            ctx.fillRect(Math.round(st.x), Math.round(st.y), st.r * 2, st.r * 2);
+          }
         }
       }
 
-      // 3. Pre-rendered Golden Cyber-Pillars (integer-snapped to avoid border shimmer/glitches)
-      const playableBottom = LOGICAL_H - GROUND_H;
+      // 3. Render full-height pre-rendered obstacle pillars with snapped coordinates
+      const playfieldBottom = LOGICAL_H - GROUND_H;
       for (let i = 0; i < PIPE_POOL_SIZE; i++) {
         const p = pipePool[i];
         if (!p.active) continue;
 
-        const drawX = Math.round(p.x - CAP_OVERHANG);
-        const topH = Math.max(0, Math.min(PIPE_SPRITE_H, Math.round(p.topH)));
-        if (topH > 0) {
-          ctx.drawImage(
-            pipeTopCanvas,
-            0, PIPE_SPRITE_H - topH, PIPE_SPRITE_W, topH,
-            drawX, 0, PIPE_SPRITE_W, topH
-          );
-        }
+        const drawX = Math.round(p.x - PIPE_CAP_OVERHANG);
+        const topH = Math.round(p.topH);
+        const bottomY = Math.round(p.topH + p.gap);
 
-        const bottomY = Math.round(p.topH + p.gapSize);
-        const bottomH = Math.max(0, Math.min(PIPE_SPRITE_H, playableBottom - bottomY));
-        if (bottomH > 0) {
-          ctx.drawImage(
-            pipeBottomCanvas,
-            0, 0, PIPE_SPRITE_W, bottomH,
-            drawX, bottomY, PIPE_SPRITE_W, bottomH
-          );
+        if (topH > 0) {
+          // Shift full-height sprite upward so its bottom cap aligns cleanly at topH
+          ctx.drawImage(pipeTopSprite, drawX, topH - PIPE_SPRITE_H);
+        }
+        if (bottomY < playfieldBottom) {
+          // Draw full-height sprite starting at bottomY (ground renders on top cleanly)
+          ctx.drawImage(pipeBottomSprite, drawX, bottomY);
         }
       }
 
-      // 4. Particles
+      // 4. Render active particles from pool
       for (let i = 0; i < PARTICLE_POOL_SIZE; i++) {
         const pt = particlePool[i];
         if (!pt.active) continue;
         const alpha = Math.max(0, pt.life / pt.maxLife);
-        ctx.fillStyle = `rgba(255, 210, 122, ${alpha * 0.85})`;
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, pt.r * alpha, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = alpha * 0.85;
+        ctx.fillStyle = "#ffd27a";
+        const size = Math.max(2, Math.round(pt.r * 2 * alpha));
+        ctx.fillRect(Math.round(pt.x - size * 0.5), Math.round(pt.y - size * 0.5), size, size);
       }
+      ctx.globalAlpha = 1;
 
-      // 5. Ground
+      // 5. Render seamless scrolling ground tiles
       const groundY = LOGICAL_H - GROUND_H;
-      ctx.fillStyle = "#120d08";
-      ctx.fillRect(0, groundY, logicalW, GROUND_H);
-
-      ctx.fillStyle = "#e0a030";
-      ctx.fillRect(0, groundY, logicalW, 4);
-
-      const gShift = Math.round(groundOffset);
-      ctx.fillStyle = "rgba(224, 160, 48, 0.15)";
-      for (let gx = -48 - gShift; gx < logicalW + 48; gx += 48) {
-        ctx.beginPath();
-        ctx.moveTo(gx, groundY + 6);
-        ctx.lineTo(gx + 22, groundY + 6);
-        ctx.lineTo(gx + 10, groundY + 22);
-        ctx.lineTo(gx - 12, groundY + 22);
-        ctx.closePath();
-        ctx.fill();
+      const startGx = -Math.round(groundOffset);
+      for (let gx = startGx; gx < logicalW + 96; gx += 96) {
+        ctx.drawImage(groundTileCanvas, gx, groundY);
       }
 
-      // 6. Bird
-      drawBird();
+      // 6. Render pre-rendered bird sprite with snapped position
+      ctx.save();
+      ctx.translate(Math.round(bird.x), Math.round(bird.y));
+      ctx.rotate(bird.rotation);
+      ctx.drawImage(birdBodySprite, -34, -34);
+      const wingY = Math.round(Math.sin(bird.wingPhase) * 4.5);
+      ctx.drawImage(birdWingSprite, -17, -7 + wingY);
+      ctx.restore();
 
+      // 7. Hit flash overlay
       if (flashAlpha > 0) {
-        ctx.fillStyle = `rgba(255, 210, 122, ${flashAlpha})`;
+        ctx.globalAlpha = flashAlpha;
+        ctx.fillStyle = "#ffd27a";
         ctx.fillRect(0, 0, logicalW, LOGICAL_H);
+        ctx.globalAlpha = 1;
       }
 
       ctx.restore();
