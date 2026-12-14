@@ -1,945 +1,1151 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>KLM Esports — Sky Rush</title>
-<style>
-  :root {
-    --bg-dark: #07070c;
-    --card-bg: rgba(16, 16, 26, 0.94);
-    --gold: #ffd27a;
-    --gold-strong: #ffb703;
-    --gold-dim: rgba(255, 210, 122, 0.22);
-    --text-main: #f5f5f7;
-    --text-muted: #9ca3af;
-    --danger: #ff4d6d;
-    --success: #2ec4b6;
-  }
-
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    -webkit-tap-highlight-color: transparent;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-
-  html, body {
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: var(--bg-dark);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    color: var(--text-main);
-    touch-action: manipulation;
-  }
-
-  #game-wrapper {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #07070c;
-  }
-
-  canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-    transform: translateZ(0);
-    will-change: transform;
-  }
-
-  #hud {
-    position: absolute;
-    top: max(12px, env(safe-area-inset-top));
-    left: 14px;
-    right: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    pointer-events: none;
-    z-index: 10;
-  }
-
-  .hud-pill {
-    background: rgba(12, 12, 20, 0.85);
-    border: 1px solid var(--gold-dim);
-    border-radius: 999px;
-    padding: 6px 14px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--gold);
-  }
-
-  .hud-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--success);
-  }
-
-  .hud-dot.guest {
-    background: var(--danger);
-  }
-
-  #live-score {
-    position: absolute;
-    top: max(56px, calc(env(safe-area-inset-top) + 46px));
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 46px;
-    font-weight: 900;
-    color: #ffffff;
-    text-shadow: 0 3px 0 #1a1408, 0 0 18px rgba(255, 210, 122, 0.45);
-    pointer-events: none;
-    z-index: 10;
-    letter-spacing: 1px;
-  }
-
-  .overlay {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    background: rgba(6, 6, 12, 0.78);
-    z-index: 20;
-    transition: opacity 0.18s ease;
-  }
-
-  .overlay.hidden {
-    display: none;
-    pointer-events: none;
-  }
-
-  .panel {
-    width: 100%;
-    max-width: 390px;
-    background: var(--card-bg);
-    border: 1px solid rgba(255, 210, 122, 0.35);
-    border-radius: 20px;
-    padding: 24px 20px;
-    text-align: center;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
-  }
-
-  .badge {
-    display: inline-block;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 1.4px;
-    text-transform: uppercase;
-    color: #0b0b12;
-    background: linear-gradient(135deg, #ffd27a, #f4a261);
-    padding: 4px 12px;
-    border-radius: 999px;
-    margin-bottom: 10px;
-  }
-
-  .panel h1 {
-    font-size: 24px;
-    font-weight: 800;
-    color: var(--gold);
-    margin-bottom: 6px;
-  }
-
-  .panel p {
-    font-size: 13.5px;
-    color: var(--text-muted);
-    line-height: 1.45;
-    margin-bottom: 18px;
-  }
-
-  .stat-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 18px;
-  }
-
-  .stat-box {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 210, 122, 0.18);
-    border-radius: 14px;
-    padding: 12px 10px;
-  }
-
-  .stat-label {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    color: var(--text-muted);
-    margin-bottom: 4px;
-  }
-
-  .stat-value {
-    font-size: 24px;
-    font-weight: 800;
-    color: var(--gold);
-  }
-
-  .btn {
-    width: 100%;
-    padding: 14px 18px;
-    border: none;
-    border-radius: 14px;
-    font-size: 15px;
-    font-weight: 800;
-    letter-spacing: 0.5px;
-    cursor: pointer;
-    transition: transform 0.1s ease, opacity 0.15s ease;
-    margin-bottom: 10px;
-  }
-
-  .btn:active {
-    transform: scale(0.97);
-  }
-
-  .btn-primary {
-    background: linear-gradient(135deg, #ffd27a 0%, #e09f3e 100%);
-    color: #0b0b12;
-  }
-
-  .btn-secondary {
-    background: rgba(255, 210, 122, 0.12);
-    border: 1px solid rgba(255, 210, 122, 0.35);
-    color: var(--gold);
-    margin-bottom: 0;
-  }
-
-  .btn:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-  }
-
-  .status-msg {
-    font-size: 12.5px;
-    min-height: 18px;
-    margin-bottom: 12px;
-    color: var(--gold);
-    font-weight: 600;
-  }
-
-  .status-msg.err {
-    color: var(--danger);
-  }
-
-  .status-msg.ok {
-    color: var(--success);
-  }
-
-  @media (min-width: 768px) {
-    #game-wrapper {
-      padding: 16px;
-      background: radial-gradient(circle at center, #141422 0%, #06060a 100%);
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>KLM Esports — Clumsy Bird 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c0906;
+      --panel: #17120c;
+      --border: #2c2217;
+      --gold: #e0a030;
+      --gold-hi: #ffd27a;
+      --text: #f7efe2;
+      --muted: #a6957c;
+      --danger: #ff5555;
+      --ok: #46d98a;
     }
-    canvas {
-      max-width: 480px;
-      max-height: 860px;
-      border-radius: 22px;
-      border: 1px solid rgba(255, 210, 122, 0.25);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
-    #hud {
-      max-width: 452px;
-      left: 50%;
-      right: auto;
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Rajdhani', 'Barlow Condensed', sans-serif;
+      font-size: 16px;
+      touch-action: manipulation;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      background: #0c0906;
+    }
+
+    /* Top HUD Bar (optimized without heavy live backdrop-filter over canvas to avoid mobile stutter) */
+    .hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: linear-gradient(180deg, rgba(12, 9, 6, 0.92) 0%, rgba(12, 9, 6, 0.45) 75%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .player-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(23, 18, 12, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      max-width: 58vw;
+    }
+
+    .badge-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--gold-hi);
+      box-shadow: 0 0 10px var(--gold);
+      flex-shrink: 0;
+    }
+
+    .player-meta {
+      overflow: hidden;
+      line-height: 1.15;
+    }
+
+    .player-ign {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--gold-hi);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-id {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .score-pill {
+      background: rgba(23, 18, 12, 0.94);
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      padding: 5px 14px;
+      text-align: center;
+      box-shadow: 0 0 18px rgba(224, 160, 48, 0.18);
+    }
+
+    .score-label {
+      font-size: 10px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      line-height: 1;
+    }
+
+    .score-val {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 24px;
+      color: var(--gold-hi);
+      line-height: 1.05;
+    }
+
+    .mute-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(23, 18, 12, 0.94);
+      color: var(--gold-hi);
+      font-size: 16px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: border-color 0.2s, transform 0.1s;
+    }
+
+    .mute-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Overlays */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(12, 9, 6, 0.85);
+    }
+
+    .overlay.hidden {
+      display: none !important;
+    }
+
+    .card {
       width: 100%;
-      transform: translateX(-50%);
-      top: 28px;
+      max-width: 390px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--gold);
+      border-radius: 16px;
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
     }
-    #live-score {
-      top: 72px;
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--gold-hi);
+      background: rgba(224, 160, 48, 0.12);
+      border: 1px solid rgba(224, 160, 48, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
     }
-  }
-</style>
+
+    .card h1 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: var(--gold-hi);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .card p {
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: #100c08;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+    }
+
+    .stat-box .lbl {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+    }
+
+    .stat-box .num {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--gold-hi);
+      margin-top: 2px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 18px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #0c0906;
+      background: linear-gradient(135deg, var(--gold-hi) 0%, var(--gold) 100%);
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(224, 160, 48, 0.28);
+      transition: transform 0.12s, filter 0.15s;
+    }
+
+    .btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .status-line {
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      min-height: 18px;
+    }
+
+    .status-line.ok { color: var(--ok); }
+    .status-line.err { color: var(--danger); }
+
+    .controls-hint {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .key-chip {
+      background: #100c08;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 8px;
+      color: var(--gold-hi);
+      font-weight: 700;
+    }
+  </style>
 </head>
 <body>
-
-<div id="game-wrapper">
   <canvas id="gameCanvas"></canvas>
 
-  <div id="hud">
-    <div class="hud-pill">
-      <span id="player-dot" class="hud-dot guest"></span>
-      <span id="player-label">Guest Mode</span>
+  <!-- Top HUD -->
+  <div class="hud">
+    <div class="player-badge">
+      <span class="badge-dot"></span>
+      <div class="player-meta">
+        <div class="player-ign" id="hudPlayerName">Guest Player</div>
+        <div class="player-id" id="hudPlayerId">ID: GUEST</div>
+      </div>
     </div>
-    <div class="hud-pill">
-      <span>BEST: <strong id="hud-best">0</strong></span>
+
+    <div class="hud-right">
+      <div class="score-pill">
+        <div class="score-label">Score</div>
+        <div class="score-val" id="hudScore">0</div>
+      </div>
+      <button class="mute-btn" id="muteBtn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
     </div>
   </div>
 
-  <div id="live-score">0</div>
-
-  <!-- Start / Login Gate Overlay -->
-  <div id="start-overlay" class="overlay">
-    <div class="panel">
-      <div class="badge">KLM ESPORTS ARCADE</div>
-      <h1>SKY RUSH</h1>
-      <p id="start-desc">Tap, Click, or Press Space to fly through dynamic neon gold gates. Dynamic spacing &amp; moving barriers.</p>
-      <div id="guest-warning" class="status-msg err" style="display:none;">
-        Login required on KLM Esports to play &amp; submit scores.
+  <!-- Guest Lock Overlay -->
+  <div class="overlay hidden" id="guestLockOverlay">
+    <div class="card">
+      <div class="tag">KLM Esports Arena</div>
+      <h1>Player Login Required</h1>
+      <p>Login required on KLM Esports to play and record your score.</p>
+      <div class="controls-hint">
+        <span>Authenticated Tournament Mode</span>
       </div>
-      <button id="start-btn" class="btn btn-primary">START GAME</button>
-      <button id="view-board-btn" class="btn btn-secondary">VIEW LEADERBOARD</button>
+    </div>
+  </div>
+
+  <!-- Start Overlay -->
+  <div class="overlay hidden" id="startOverlay">
+    <div class="card">
+      <div class="tag">2027 Tournament Edition</div>
+      <h1>Clumsy Bird</h1>
+      <p>Navigate through the golden cyber-pillars. Keep steady rhythm—each gate cleared adds +1 point to your tournament standing.</p>
+      <button class="btn" id="startBtn">Tap or Press Space to Fly</button>
+      <div class="controls-hint">
+        <span><span class="key-chip">TAP</span> Mobile</span>
+        <span><span class="key-chip">SPACE</span> / <span class="key-chip">CLICK</span> PC</span>
+      </div>
     </div>
   </div>
 
   <!-- Game Over Overlay -->
-  <div id="gameover-overlay" class="overlay hidden">
-    <div class="panel">
-      <div class="badge">RUN COMPLETE</div>
-      <h1>GAME OVER</h1>
+  <div class="overlay hidden" id="gameOverOverlay">
+    <div class="card">
+      <div class="tag">Run Completed</div>
+      <h1>Game Over</h1>
       <div class="stat-grid">
         <div class="stat-box">
-          <div class="stat-label">Score</div>
-          <div class="stat-value" id="final-score">0</div>
+          <div class="lbl">Final Score</div>
+          <div class="num" id="finalScore">0</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Best</div>
-          <div class="stat-value" id="final-best">0</div>
+          <div class="lbl">Session Best</div>
+          <div class="num" id="bestScore">0</div>
         </div>
       </div>
-      <div id="sync-status" class="status-msg">Ready</div>
-      <button id="retry-btn" class="btn btn-primary">PLAY AGAIN</button>
-      <button id="go-board-btn" class="btn btn-secondary">LEADERBOARD</button>
+      <button class="btn" id="playAgainBtn">Play Again</button>
+      <div class="status-line" id="submitStatus">Syncing score with KLM Esports...</div>
     </div>
   </div>
-</div>
 
-<script>
-(function() {
-  'use strict';
+  <script>
+    // =========================================================================
+    // 1. KLM ESPORTS CONFIGURATION & IDENTITY
+    // =========================================================================
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyLUpiEGhZqm7EA-uQabkqHtGyDvFWPrnOL5VSM2h4gCvWcHGXSG0plVf6URDrYObIO/exec";
+    const CLIENT_TOKEN = "KLM_CB_2027_VERIFIED";
+    const ALLOWED_ORIGINS = [
+      "https://klmesports.github.io",
+      "https://klm-esports.github.io",
+      window.location.origin
+    ];
 
-  // =========================================================
-  // 1. CONFIGURATION & SESSION HANDSHAKE
-  // =========================================================
-  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyLUpiEGhZqm7EA-uQabkqHtGyDvFWPrnOL5VSM2h4gCvWcHGXSG0plVf6URDrYObIO/exec';
+    const params = new URLSearchParams(window.location.search);
+    const player = {
+      gameId: params.get("gameId") || "CLUMSY_BIRD_2027",
+      userId: params.get("userId") || "",
+      name: params.get("name") || "",
+      ign: params.get("ign") || "",
+      isGuest: params.get("isGuest") === "true" || !params.get("userId")
+    };
 
-  const urlParams = new URLSearchParams(window.location.search);
-  const sessionState = {
-    userId: (urlParams.get('uid') || urlParams.get('userId') || '').trim(),
-    userName: (urlParams.get('name') || urlParams.get('userName') || '').trim(),
-    sessionToken: (urlParams.get('token') || urlParams.get('sessionToken') || '').trim(),
-    gameId: (urlParams.get('gameId') || 'sky_rush').trim(),
-    tournamentId: (urlParams.get('tid') || urlParams.get('tournamentId') || 'OPEN_ARCADE').trim(),
-    isGuest: true
-  };
+    const hudPlayerName = document.getElementById("hudPlayerName");
+    const hudPlayerId = document.getElementById("hudPlayerId");
+    const hudScore = document.getElementById("hudScore");
+    const guestLockOverlay = document.getElementById("guestLockOverlay");
+    const startOverlay = document.getElementById("startOverlay");
+    const gameOverOverlay = document.getElementById("gameOverOverlay");
+    const finalScoreEl = document.getElementById("finalScore");
+    const bestScoreEl = document.getElementById("bestScore");
+    const submitStatusEl = document.getElementById("submitStatus");
 
-  function refreshUserBadge() {
-    const dot = document.getElementById('player-dot');
-    const label = document.getElementById('player-label');
-    const guestWarn = document.getElementById('guest-warning');
-    const startBtn = document.getElementById('start-btn');
+    let gameState = "LOCKED"; // LOCKED | READY | PLAYING | GAMEOVER
+    let sessionBest = 0;
 
-    if (sessionState.userId && sessionState.userName) {
-      sessionState.isGuest = false;
-      dot.classList.remove('guest');
-      label.textContent = sessionState.userName;
-      guestWarn.style.display = 'none';
-      startBtn.disabled = false;
-      startBtn.textContent = 'START GAME';
-    } else {
-      sessionState.isGuest = true;
-      dot.classList.add('guest');
-      label.textContent = 'Guest (Login Required)';
-      guestWarn.style.display = 'block';
-      startBtn.disabled = true;
-      startBtn.textContent = 'LOGIN ON KLM ESPORTS';
-    }
-  }
+    function syncPlayerUI() {
+      const displayName = player.ign || player.name || "Guest Player";
+      hudPlayerName.textContent = displayName;
+      hudPlayerId.textContent = player.userId ? `ID: ${player.userId}` : "ID: GUEST";
 
-  window.addEventListener('message', function(event) {
-    const data = event.data;
-    if (!data || typeof data !== 'object') return;
-    if (data.type === 'KLM_USER_INFO' && data.payload) {
-      const p = data.payload;
-      if (p.userId || p.uid) sessionState.userId = String(p.userId || p.uid).trim();
-      if (p.userName || p.name) sessionState.userName = String(p.userName || p.name).trim();
-      if (p.sessionToken || p.token) sessionState.sessionToken = String(p.sessionToken || p.token).trim();
-      if (p.gameId) sessionState.gameId = String(p.gameId).trim();
-      if (p.tournamentId) sessionState.tournamentId = String(p.tournamentId).trim();
-      refreshUserBadge();
-    }
-  });
-
-  if (window.parent && window.parent !== window) {
-    try {
-      window.parent.postMessage({ type: 'KLM_GAME_READY' }, '*');
-    } catch (e) {}
-  }
-
-  refreshUserBadge();
-
-  // =========================================================
-  // 2. ANTI-CHEAT TELEMETRY
-  // =========================================================
-  const telemetry = {
-    runId: '',
-    startTime: 0,
-    flapCount: 0,
-    scoreEvents: [],
-    reset: function() {
-      this.runId = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
-      this.startTime = performance.now();
-      this.flapCount = 0;
-      this.scoreEvents.length = 0;
-    },
-    recordFlap: function() {
-      this.flapCount++;
-    },
-    recordScore: function() {
-      this.scoreEvents.push(Math.round(performance.now() - this.startTime));
-    },
-    buildPayload: function(finalScore) {
-      const durationMs = Math.max(1, Math.round(performance.now() - this.startTime));
-      const rawSig = [
-        sessionState.userId,
-        sessionState.gameId,
-        finalScore,
-        this.flapCount,
-        durationMs,
-        this.runId
-      ].join('|');
-      let hash = 2166136261;
-      for (let i = 0; i < rawSig.length; i++) {
-        hash ^= rawSig.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-      return {
-        action: 'submitGameScore',
-        userId: sessionState.userId,
-        userName: sessionState.userName,
-        sessionToken: sessionState.sessionToken,
-        gameId: sessionState.gameId,
-        tournamentId: sessionState.tournamentId,
-        score: finalScore,
-        flaps: this.flapCount,
-        durationMs: durationMs,
-        runId: this.runId,
-        checksum: (hash >>> 0).toString(16),
-        origin: window.location.origin
-      };
-    }
-  };
-
-  // =========================================================
-  // 3. ZERO-GC, PRE-RENDERED 60 FPS CANVAS ENGINE
-  // =========================================================
-  const canvas = document.getElementById('gameCanvas');
-  const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
-
-  const LOGICAL_W = 420;
-  const LOGICAL_H = 740;
-  let scaleFactor = 1;
-
-  const bgCanvas = document.createElement('canvas');
-  const birdCanvas = document.createElement('canvas');
-  const pipeTopCanvas = document.createElement('canvas');
-  const pipeBottomCanvas = document.createElement('canvas');
-
-  const PIPE_W = 68;
-  const BASE_PIPE_SPEED = 185;
-  const GRAVITY = 1380;
-  const FLAP_VELOCITY = -435;
-  const BIRD_X = 112;
-  const BIRD_R = 17;
-  const GROUND_H = 68;
-
-  function buildPreRenderedAssets() {
-    bgCanvas.width = LOGICAL_W;
-    bgCanvas.height = LOGICAL_H;
-    const bctx = bgCanvas.getContext('2d');
-    const skyGrad = bctx.createLinearGradient(0, 0, 0, LOGICAL_H);
-    skyGrad.addColorStop(0, '#07070f');
-    skyGrad.addColorStop(0.55, '#11101d');
-    skyGrad.addColorStop(1, '#1d1610');
-    bctx.fillStyle = skyGrad;
-    bctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
-
-    bctx.fillStyle = 'rgba(255, 210, 122, 0.35)';
-    for (let i = 0; i < 36; i++) {
-      const sx = (i * 97) % LOGICAL_W;
-      const sy = (i * 151) % (LOGICAL_H - 160);
-      const sr = (i % 2) + 1;
-      bctx.fillRect(sx, sy, sr, sr);
-    }
-
-    const sunGrad = bctx.createRadialGradient(LOGICAL_W * 0.5, LOGICAL_H - 120, 10, LOGICAL_W * 0.5, LOGICAL_H - 120, 220);
-    sunGrad.addColorStop(0, 'rgba(255, 183, 3, 0.16)');
-    sunGrad.addColorStop(1, 'rgba(255, 183, 3, 0)');
-    bctx.fillStyle = sunGrad;
-    bctx.fillRect(0, LOGICAL_H - 340, LOGICAL_W, 340);
-
-    birdCanvas.width = 48;
-    birdCanvas.height = 48;
-    const pctx = birdCanvas.getContext('2d');
-    pctx.translate(24, 24);
-
-    pctx.fillStyle = 'rgba(255, 210, 122, 0.22)';
-    pctx.beginPath();
-    pctx.arc(0, 0, 21, 0, Math.PI * 2);
-    pctx.fill();
-
-    const bodyGrad = pctx.createLinearGradient(-16, -16, 16, 16);
-    bodyGrad.addColorStop(0, '#ffe29a');
-    bodyGrad.addColorStop(0.6, '#ffb703');
-    bodyGrad.addColorStop(1, '#fb8500');
-    pctx.fillStyle = bodyGrad;
-    pctx.beginPath();
-    pctx.arc(0, 0, BIRD_R, 0, Math.PI * 2);
-    pctx.fill();
-
-    pctx.lineWidth = 2;
-    pctx.strokeStyle = '#fff3cc';
-    pctx.stroke();
-
-    pctx.fillStyle = '#0b0b12';
-    pctx.beginPath();
-    pctx.roundRect(2, -7, 13, 8, 4);
-    pctx.fill();
-
-    pctx.fillStyle = '#00f5d4';
-    pctx.beginPath();
-    pctx.arc(10, -3, 2.3, 0, Math.PI * 2);
-    pctx.fill();
-
-    pctx.fillStyle = '#fff3cc';
-    pctx.beginPath();
-    pctx.ellipse(-4, 3, 8, 5, -0.2, 0, Math.PI * 2);
-    pctx.fill();
-
-    renderPipeSprite(pipeTopCanvas, true);
-    renderPipeSprite(pipeBottomCanvas, false);
-  }
-
-  function renderPipeSprite(targetCanvas, isTop) {
-    const H = 600;
-    targetCanvas.width = PIPE_W + 8;
-    targetCanvas.height = H;
-    const g = targetCanvas.getContext('2d');
-    const bodyX = 4;
-
-    const grad = g.createLinearGradient(bodyX, 0, bodyX + PIPE_W, 0);
-    grad.addColorStop(0, '#1f1a12');
-    grad.addColorStop(0.28, '#4a3b1c');
-    grad.addColorStop(0.55, '#ffd27a');
-    grad.addColorStop(0.85, '#8c6623');
-    grad.addColorStop(1, '#1a150e');
-
-    g.fillStyle = grad;
-    g.fillRect(bodyX, 0, PIPE_W, H);
-
-    g.strokeStyle = '#ffd27a';
-    g.lineWidth = 1.5;
-    g.strokeRect(bodyX + 0.75, 0.75, PIPE_W - 1.5, H - 1.5);
-
-    const capH = 26;
-    const capY = isTop ? H - capH : 0;
-    g.fillStyle = grad;
-    g.fillRect(0, capY, PIPE_W + 8, capH);
-    g.strokeStyle = '#fff0c2';
-    g.lineWidth = 1.8;
-    g.strokeRect(1, capY + 1, PIPE_W + 6, capH - 2);
-  }
-
-  function resizeCanvas() {
-    const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    canvas.width = Math.round(rect.width * dpr);
-    canvas.height = Math.round(rect.height * dpr);
-    scaleFactor = canvas.height / LOGICAL_H;
-  }
-
-  window.addEventListener('resize', resizeCanvas, { passive: true });
-  buildPreRenderedAssets();
-  resizeCanvas();
-
-  // =========================================================
-  // 4. DYNAMIC PROCEDURAL PIPE GENERATOR (ZERO REPEAT PATTERNS)
-  // =========================================================
-  // Note: Only the 6 memory slots are reused to prevent lag; EVERY pipe gets
-  // brand-new random gap height, random gap width, random horizontal distance,
-  // and vertical oscillation at higher scores so pro players can never memorize!
-  const POOL_SIZE = 6;
-  const pipePool = [];
-  for (let i = 0; i < POOL_SIZE; i++) {
-    pipePool.push({
-      active: false,
-      x: 0,
-      baseGapY: 300,
-      gapY: 300,
-      gapSize: 164,
-      moveAmp: 0,
-      moveSpeed: 0,
-      movePhase: 0,
-      scored: false
-    });
-  }
-
-  let gameState = 'START';
-  let birdY = LOGICAL_H * 0.44;
-  let birdVy = 0;
-  let birdRot = 0;
-  let score = 0;
-  let bestScore = parseInt(localStorage.getItem('klm_skyrush_best') || '0', 10) || 0;
-  let groundOffset = 0;
-  let distSinceLastPipe = 0;
-  let targetNextSpawnDist = 250;
-  let lastSpawnedGapY = 260;
-  let lastTimestamp = 0;
-  let isSubmitting = false;
-
-  const liveScoreEl = document.getElementById('live-score');
-  const hudBestEl = document.getElementById('hud-best');
-  const startOverlay = document.getElementById('start-overlay');
-  const gameoverOverlay = document.getElementById('gameover-overlay');
-  const finalScoreEl = document.getElementById('final-score');
-  const finalBestEl = document.getElementById('final-best');
-  const syncStatusEl = document.getElementById('sync-status');
-
-  hudBestEl.textContent = bestScore;
-
-  function getCurrentSpeed() {
-    // Gradually ramps speed from 185 up to 245 as score rises
-    return Math.min(245, BASE_PIPE_SPEED + score * 1.4);
-  }
-
-  function spawnPipe(startX) {
-    for (let i = 0; i < POOL_SIZE; i++) {
-      const p = pipePool[i];
-      if (!p.active) {
-        // 1. Dynamic gap height (tightens slightly with score + random variance)
-        const difficultyShrink = Math.min(22, score * 0.55);
-        const randomVar = (Math.random() * 18) - 9;
-        const gapSize = Math.max(136, Math.round(168 - difficultyShrink + randomVar));
-
-        // 2. Anti-repeat vertical position (ensures each pipe shifts significantly from previous)
-        const minGapY = 125;
-        const maxGapY = LOGICAL_H - GROUND_H - gapSize - 85;
-        let newGapY = minGapY + Math.random() * (maxGapY - minGapY);
-
-        // Enforce at least 75px vertical difference from previous pipe so consecutive pipes never line up
-        if (Math.abs(newGapY - lastSpawnedGapY) < 75) {
-          if (lastSpawnedGapY > (minGapY + maxGapY) * 0.5) {
-            newGapY = minGapY + Math.random() * Math.max(40, (lastSpawnedGapY - minGapY - 75));
-          } else {
-            const lowBound = Math.min(maxGapY, lastSpawnedGapY + 75);
-            newGapY = lowBound + Math.random() * Math.max(40, (maxGapY - lowBound));
-          }
-        }
-        lastSpawnedGapY = newGapY;
-
-        // 3. Moving pipes (starts appearing randomly once score >= 6, more frequent as score grows)
-        let moveAmp = 0;
-        let moveSpeed = 0;
-        const moveChance = score < 6 ? 0 : Math.min(0.65, 0.22 + (score - 6) * 0.02);
-        if (Math.random() < moveChance) {
-          const maxSafeAmp = Math.min(48, Math.min(newGapY - 105, maxGapY - newGapY));
-          if (maxSafeAmp > 14) {
-            moveAmp = 14 + Math.random() * (maxSafeAmp - 14);
-            moveSpeed = 1.8 + Math.random() * 1.5;
-          }
-        }
-
-        // 4. Randomize horizontal distance to the NEXT pipe (215px to 305px)
-        const minHoriz = 218;
-        const maxHoriz = 305;
-        targetNextSpawnDist = minHoriz + Math.random() * (maxHoriz - minHoriz);
-
-        p.active = true;
-        p.x = startX;
-        p.baseGapY = newGapY;
-        p.gapY = newGapY;
-        p.gapSize = gapSize;
-        p.moveAmp = moveAmp;
-        p.moveSpeed = moveSpeed;
-        p.movePhase = Math.random() * Math.PI * 2;
-        p.scored = false;
-        return;
-      }
-    }
-  }
-
-  function startNewGame() {
-    if (sessionState.isGuest) return;
-
-    birdY = LOGICAL_H * 0.42;
-    birdVy = FLAP_VELOCITY * 0.72;
-    birdRot = -0.25;
-    score = 0;
-    distSinceLastPipe = 0;
-    lastSpawnedGapY = 180 + Math.random() * 200;
-
-    for (let i = 0; i < POOL_SIZE; i++) {
-      pipePool[i].active = false;
-    }
-    spawnPipe(LOGICAL_W + 90);
-
-    telemetry.reset();
-    telemetry.recordFlap();
-
-    liveScoreEl.textContent = '0';
-    startOverlay.classList.add('hidden');
-    gameoverOverlay.classList.add('hidden');
-    gameState = 'PLAYING';
-  }
-
-  function flap() {
-    if (gameState !== 'PLAYING') return;
-    birdVy = FLAP_VELOCITY;
-    telemetry.recordFlap();
-  }
-
-  function triggerGameOver() {
-    if (gameState === 'GAMEOVER') return;
-    gameState = 'GAMEOVER';
-
-    if (score > bestScore) {
-      bestScore = score;
-      localStorage.setItem('klm_skyrush_best', String(bestScore));
-      hudBestEl.textContent = bestScore;
-    }
-
-    finalScoreEl.textContent = score;
-    finalBestEl.textContent = bestScore;
-    gameoverOverlay.classList.remove('hidden');
-
-    if (score > 0 && !sessionState.isGuest) {
-      submitScoreToBackend(score);
-    } else if (score === 0) {
-      syncStatusEl.className = 'status-msg';
-      syncStatusEl.textContent = 'Score 0 — Not submitted';
-    }
-  }
-
-  async function submitScoreToBackend(finalScore) {
-    if (isSubmitting) return;
-    isSubmitting = true;
-    syncStatusEl.className = 'status-msg';
-    syncStatusEl.textContent = 'Syncing score to KLM Leaderboard...';
-
-    const payload = telemetry.buildPayload(finalScore);
-
-    try {
-      const response = await fetch(APPS_SCRIPT_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      const result = await response.json();
-      if (result && (result.status === 'success' || result.ok)) {
-        syncStatusEl.className = 'status-msg ok';
-        syncStatusEl.textContent = 'Score saved to KLM Leaderboard!';
+      if (player.isGuest || !player.userId) {
+        gameState = "LOCKED";
+        guestLockOverlay.classList.remove("hidden");
+        startOverlay.classList.add("hidden");
+        gameOverOverlay.classList.add("hidden");
       } else {
-        syncStatusEl.className = 'status-msg err';
-        syncStatusEl.textContent = (result && result.message) ? result.message : 'Score sync rejected.';
-      }
-    } catch (err) {
-      syncStatusEl.className = 'status-msg err';
-      syncStatusEl.textContent = 'Network error while saving score.';
-    } finally {
-      isSubmitting = false;
-    }
-  }
-
-  // =========================================================
-  // 5. INPUT LISTENERS
-  // =========================================================
-  canvas.addEventListener('pointerdown', function(e) {
-    e.preventDefault();
-    if (gameState === 'PLAYING') {
-      flap();
-    }
-  }, { passive: false });
-
-  window.addEventListener('keydown', function(e) {
-    if (e.code === 'Space' || e.code === 'ArrowUp') {
-      e.preventDefault();
-      if (gameState === 'PLAYING') {
-        flap();
-      } else if (gameState === 'START' && !sessionState.isGuest) {
-        startNewGame();
+        guestLockOverlay.classList.add("hidden");
+        if (gameState === "LOCKED") {
+          gameState = "READY";
+          startOverlay.classList.remove("hidden");
+        }
       }
     }
-  });
 
-  document.getElementById('start-btn').addEventListener('click', startNewGame);
-  document.getElementById('retry-btn').addEventListener('click', startNewGame);
-
-  function openLeaderboard() {
-    const query = window.location.search || '';
-    window.location.href = 'scoreboard.html' + query;
-  }
-
-  document.getElementById('view-board-btn').addEventListener('click', openLeaderboard);
-  document.getElementById('go-board-btn').addEventListener('click', openLeaderboard);
-
-  // =========================================================
-  // 6. MAIN FIXED-STEP UPDATE & RENDER LOOP
-  // =========================================================
-  function update(dt) {
-    const currentSpeed = getCurrentSpeed();
-
-    if (gameState !== 'PLAYING') {
-      if (gameState === 'START') {
-        birdY = LOGICAL_H * 0.42 + Math.sin(performance.now() * 0.005) * 7;
-        groundOffset = (groundOffset + BASE_PIPE_SPEED * 0.45 * dt) % 40;
+    window.addEventListener("message", (event) => {
+      const isLocal = event.origin.startsWith("http://localhost") || event.origin.startsWith("http://127.0.0.1");
+      if (!ALLOWED_ORIGINS.includes(event.origin) && !isLocal) return;
+      const data = event.data;
+      if (data && data.type === "KLM_USER_INFO") {
+        if (data.gameId) player.gameId = String(data.gameId);
+        player.userId = data.userId ? String(data.userId) : "";
+        player.name = data.name ? String(data.name) : "";
+        player.ign = data.ign ? String(data.ign) : "";
+        player.isGuest = Boolean(data.isGuest) || !player.userId;
+        syncPlayerUI();
       }
-      return;
-    }
+    });
 
-    groundOffset = (groundOffset + currentSpeed * dt) % 40;
+    // =========================================================================
+    // 2. BUILT-IN WEB AUDIO SYNTHESIZER (ZERO EXTERNAL FILES)
+    // =========================================================================
+    const AudioFX = (() => {
+      let ctx = null;
+      let muted = false;
 
-    birdVy += GRAVITY * dt;
-    if (birdVy > 680) birdVy = 680;
-    birdY += birdVy * dt;
-
-    const targetRot = birdVy < 0 ? -0.42 : Math.min(1.15, (birdVy / 520) * 1.15);
-    birdRot += (targetRot - birdRot) * Math.min(1, dt * 14);
-
-    if (birdY < BIRD_R + 4) {
-      birdY = BIRD_R + 4;
-      birdVy = 0;
-    }
-    if (birdY + BIRD_R >= LOGICAL_H - GROUND_H) {
-      birdY = LOGICAL_H - GROUND_H - BIRD_R;
-      triggerGameOver();
-      return;
-    }
-
-    // Dynamic horizontal pipe spacing
-    distSinceLastPipe += currentSpeed * dt;
-    if (distSinceLastPipe >= targetNextSpawnDist) {
-      distSinceLastPipe = 0;
-      spawnPipe(LOGICAL_W + 20);
-    }
-
-    const hitR = BIRD_R - 3;
-    for (let i = 0; i < POOL_SIZE; i++) {
-      const p = pipePool[i];
-      if (!p.active) continue;
-
-      p.x -= currentSpeed * dt;
-
-      // Vertical oscillation for moving gates
-      if (p.moveAmp > 0) {
-        p.movePhase += p.moveSpeed * dt;
-        p.gapY = p.baseGapY + Math.sin(p.movePhase) * p.moveAmp;
+      function ensureCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === "suspended") ctx.resume();
       }
 
-      if (!p.scored && p.x + PIPE_W * 0.5 < BIRD_X) {
-        p.scored = true;
-        score++;
-        liveScoreEl.textContent = score;
-        telemetry.recordScore();
+      function tone(freqStart, freqEnd, duration, type = "sine", vol = 0.14) {
+        if (muted) return;
+        ensureCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freqStart, now);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
       }
 
-      if (p.x + PIPE_W + 12 < 0) {
-        p.active = false;
-        continue;
-      }
+      return {
+        flap() { tone(340, 560, 0.11, "triangle", 0.14); },
+        score() {
+          tone(660, 880, 0.09, "sine", 0.15);
+          setTimeout(() => tone(880, 1180, 0.13, "sine", 0.14), 65);
+        },
+        hit() { tone(190, 55, 0.28, "sawtooth", 0.22); },
+        toggleMute() {
+          muted = !muted;
+          return muted;
+        }
+      };
+    })();
 
-      if (BIRD_X + hitR > p.x && BIRD_X - hitR < p.x + PIPE_W) {
-        if (birdY - hitR < p.gapY || birdY + hitR > p.gapY + p.gapSize) {
-          triggerGameOver();
+    const muteBtn = document.getElementById("muteBtn");
+    muteBtn.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      const isMuted = AudioFX.toggleMute();
+      muteBtn.textContent = isMuted ? "🔇" : "🔊";
+    });
+
+    // =========================================================================
+    // 3. ZERO-GC, PRE-RENDERED 2027 GAME ENGINE (NO FRAME LAG OR STUTTER)
+    // =========================================================================
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d", { alpha: false });
+
+    const LOGICAL_H = 720;
+    let logicalW = 405;
+    let dpr = 1;
+
+    const GRAVITY = 1650;         // px/s^2
+    const FLAP_VEL = -505;        // px/s
+    const BASE_PIPE_SPEED = 245;  // px/s
+    const PIPE_WIDTH = 74;
+    const CAP_OVERHANG = 6;
+    const CAP_H = 24;
+    const PIPE_SPRITE_W = PIPE_WIDTH + CAP_OVERHANG * 2;
+    const PIPE_SPRITE_H = LOGICAL_H;
+    const GROUND_H = 78;
+
+    // Offscreen sprite caches (eliminates per-frame gradient allocations & GC pauses)
+    const bgCanvas = document.createElement("canvas");
+    const pipeTopCanvas = document.createElement("canvas");
+    const pipeBottomCanvas = document.createElement("canvas");
+    const birdBodyCanvas = document.createElement("canvas");
+
+    function buildPreRenderedSprites() {
+      // 1. Pre-render Golden Cyber-Pillar Sprites (Top & Bottom, full height)
+      renderPillarSprite(pipeTopCanvas, true);
+      renderPillarSprite(pipeBottomCanvas, false);
+
+      // 2. Pre-render Bird Aura + Body + Eye + Beak (64x64)
+      birdBodyCanvas.width = 64;
+      birdBodyCanvas.height = 64;
+      const bctx = birdBodyCanvas.getContext("2d");
+      bctx.translate(32, 32);
+
+      const aura = bctx.createRadialGradient(0, 0, 4, 0, 0, 30);
+      aura.addColorStop(0, "rgba(255, 210, 122, 0.35)");
+      aura.addColorStop(1, "rgba(255, 210, 122, 0)");
+      bctx.fillStyle = aura;
+      bctx.beginPath();
+      bctx.arc(0, 0, 30, 0, Math.PI * 2);
+      bctx.fill();
+
+      const bodyGrad = bctx.createLinearGradient(-16, -16, 16, 16);
+      bodyGrad.addColorStop(0, "#ffe4a3");
+      bodyGrad.addColorStop(0.55, "#e0a030");
+      bodyGrad.addColorStop(1, "#9c6814");
+      bctx.fillStyle = bodyGrad;
+      bctx.beginPath();
+      bctx.ellipse(0, 0, 20, 17, 0, 0, Math.PI * 2);
+      bctx.fill();
+      bctx.lineWidth = 2;
+      bctx.strokeStyle = "#0c0906";
+      bctx.stroke();
+
+      bctx.fillStyle = "#ffffff";
+      bctx.beginPath();
+      bctx.arc(8, -5, 5.5, 0, Math.PI * 2);
+      bctx.fill();
+      bctx.fillStyle = "#0c0906";
+      bctx.beginPath();
+      bctx.arc(9.8, -5, 2.6, 0, Math.PI * 2);
+      bctx.fill();
+
+      bctx.fillStyle = "#ff6b35";
+      bctx.beginPath();
+      bctx.moveTo(15, -1);
+      bctx.lineTo(26, 3);
+      bctx.lineTo(15, 7);
+      bctx.closePath();
+      bctx.fill();
+    }
+
+    function renderPillarSprite(targetCanvas, isTop) {
+      targetCanvas.width = PIPE_SPRITE_W;
+      targetCanvas.height = PIPE_SPRITE_H;
+      const pctx = targetCanvas.getContext("2d");
+      const x = CAP_OVERHANG;
+
+      const grad = pctx.createLinearGradient(x, 0, x + PIPE_WIDTH, 0);
+      grad.addColorStop(0, "#1c150e");
+      grad.addColorStop(0.35, "#2f2316");
+      grad.addColorStop(0.7, "#1a130c");
+      grad.addColorStop(1, "#120d08");
+
+      pctx.fillStyle = grad;
+      pctx.fillRect(x, 0, PIPE_WIDTH, PIPE_SPRITE_H);
+
+      // Gold side trim lines
+      pctx.fillStyle = "#e0a030";
+      pctx.fillRect(x, 0, 2, PIPE_SPRITE_H);
+      pctx.fillRect(x + PIPE_WIDTH - 2, 0, 2, PIPE_SPRITE_H);
+
+      // Beveled Gold Cap
+      const capY = isTop ? PIPE_SPRITE_H - CAP_H : 0;
+      const capGrad = pctx.createLinearGradient(0, 0, PIPE_SPRITE_W, 0);
+      capGrad.addColorStop(0, "#8f6118");
+      capGrad.addColorStop(0.45, "#ffd27a");
+      capGrad.addColorStop(1, "#7a5112");
+
+      pctx.fillStyle = capGrad;
+      pctx.beginPath();
+      pctx.roundRect(0, capY, PIPE_SPRITE_W, CAP_H, 6);
+      pctx.fill();
+
+      pctx.strokeStyle = "#0c0906";
+      pctx.lineWidth = 1.5;
+      pctx.stroke();
+    }
+
+    function rebuildBackgroundCache() {
+      const w = Math.ceil(logicalW);
+      bgCanvas.width = w;
+      bgCanvas.height = LOGICAL_H;
+      const bctx = bgCanvas.getContext("2d");
+
+      const skyGrad = bctx.createLinearGradient(0, 0, 0, LOGICAL_H);
+      skyGrad.addColorStop(0, "#0c0906");
+      skyGrad.addColorStop(0.62, "#17110b");
+      skyGrad.addColorStop(1, "#22180e");
+      bctx.fillStyle = skyGrad;
+      bctx.fillRect(0, 0, w, LOGICAL_H);
+
+      const glow = bctx.createRadialGradient(w * 0.5, LOGICAL_H - GROUND_H, 20, w * 0.5, LOGICAL_H - GROUND_H, w * 0.7);
+      glow.addColorStop(0, "rgba(224, 160, 48, 0.14)");
+      glow.addColorStop(1, "rgba(12, 9, 6, 0)");
+      bctx.fillStyle = glow;
+      bctx.fillRect(0, 0, w, LOGICAL_H);
+    }
+
+    let bird = {
+      x: 110,
+      y: LOGICAL_H * 0.44,
+      vy: 0,
+      radius: 18,
+      rotation: 0,
+      wingPhase: 0
+    };
+
+    // Pre-allocated Object Pools (Zero runtime object allocation = Zero GC lag)
+    const PIPE_POOL_SIZE = 12;
+    const pipePool = [];
+    for (let i = 0; i < PIPE_POOL_SIZE; i++) {
+      pipePool.push({
+        active: false,
+        x: 0,
+        baseTopH: 200,
+        topH: 200,
+        gapSize: 168,
+        nextGapDist: 310,
+        moveAmp: 0,
+        moveSpeed: 0,
+        movePhase: 0,
+        passed: false
+      });
+    }
+
+    const PARTICLE_POOL_SIZE = 36;
+    const particlePool = [];
+    for (let i = 0; i < PARTICLE_POOL_SIZE; i++) {
+      particlePool.push({
+        active: false,
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: 0,
+        life: 0,
+        maxLife: 0.5,
+        r: 3
+      });
+    }
+
+    let stars = [];
+    let groundOffset = 0;
+    let score = 0;
+    let flashAlpha = 0;
+    let lastSpawnedTopH = 220;
+
+    let telemetry = {
+      startTime: 0,
+      taps: 0
+    };
+
+    function resizeCanvas() {
+      // Cap DPR at 1.5 so mid-range mobile GPUs stay locked at smooth 60 FPS
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      canvas.width = Math.floor(vw * dpr);
+      canvas.height = Math.floor(vh * dpr);
+      logicalW = Math.max(320, (vw / vh) * LOGICAL_H);
+
+      bird.x = Math.min(260, Math.max(96, logicalW * 0.24));
+      rebuildBackgroundCache();
+
+      if (stars.length === 0) {
+        for (let i = 0; i < 45; i++) {
+          stars.push({
+            x: Math.random() * 2400,
+            y: Math.random() * (LOGICAL_H - GROUND_H - 40),
+            r: 0.8 + Math.random() * 1.8,
+            a: 0.2 + Math.random() * 0.65,
+            s: 8 + Math.random() * 18
+          });
+        }
+      }
+    }
+
+    window.addEventListener("resize", resizeCanvas, { passive: true });
+    buildPreRenderedSprites();
+    resizeCanvas();
+
+    function getCurrentPipeSpeed() {
+      // Gradually increases from 245 up to 315 px/s as score rises
+      return Math.min(315, BASE_PIPE_SPEED + score * 1.6);
+    }
+
+    function spawnPipe(xPos) {
+      for (let i = 0; i < PIPE_POOL_SIZE; i++) {
+        const p = pipePool[i];
+        if (!p.active) {
+          // 1. Dynamic gap height (tightens slightly with score + random variance)
+          const difficultyShrink = Math.min(24, score * 0.55);
+          const randomVar = (Math.random() * 18) - 9;
+          const gapSize = Math.max(140, Math.round(172 - difficultyShrink + randomVar));
+
+          // 2. Anti-repeat vertical height (shifts at least 85px from previous gate)
+          const minTop = 92;
+          const maxTop = LOGICAL_H - GROUND_H - gapSize - 92;
+          let topH = minTop + Math.random() * Math.max(40, maxTop - minTop);
+
+          if (Math.abs(topH - lastSpawnedTopH) < 85) {
+            if (lastSpawnedTopH > (minTop + maxTop) * 0.5) {
+              topH = minTop + Math.random() * Math.max(40, (lastSpawnedTopH - minTop - 85));
+            } else {
+              const lowBound = Math.min(maxTop, lastSpawnedTopH + 85);
+              topH = lowBound + Math.random() * Math.max(40, (maxTop - lowBound));
+            }
+          }
+          lastSpawnedTopH = topH;
+
+          // 3. Moving pillars (starts appearing randomly at score >= 6 so pro players can't memorize)
+          let moveAmp = 0;
+          let moveSpeed = 0;
+          const moveChance = score < 6 ? 0 : Math.min(0.65, 0.22 + (score - 6) * 0.02);
+          if (Math.random() < moveChance) {
+            const maxSafeAmp = Math.min(48, Math.min(topH - 80, maxTop - topH));
+            if (maxSafeAmp > 14) {
+              moveAmp = 14 + Math.random() * (maxSafeAmp - 14);
+              moveSpeed = 1.8 + Math.random() * 1.5;
+            }
+          }
+
+          // 4. Randomized horizontal distance to the NEXT pillar (260px to 375px)
+          const nextGapDist = 260 + Math.random() * 115;
+
+          p.active = true;
+          p.x = xPos;
+          p.baseTopH = topH;
+          p.topH = topH;
+          p.gapSize = gapSize;
+          p.nextGapDist = nextGapDist;
+          p.moveAmp = moveAmp;
+          p.moveSpeed = moveSpeed;
+          p.movePhase = Math.random() * Math.PI * 2;
+          p.passed = false;
+          return p;
+        }
+      }
+      return null;
+    }
+
+    function spawnParticle(px, py) {
+      for (let i = 0; i < PARTICLE_POOL_SIZE; i++) {
+        const pt = particlePool[i];
+        if (!pt.active) {
+          pt.active = true;
+          pt.x = px;
+          pt.y = py;
+          pt.vx = -60 - Math.random() * 90;
+          pt.vy = (Math.random() - 0.5) * 120;
+          pt.life = 0.35 + Math.random() * 0.2;
+          pt.maxLife = 0.5;
+          pt.r = 2.5 + Math.random() * 2.5;
           return;
         }
       }
     }
-  }
 
-  function render() {
-    const cw = canvas.width;
-    const ch = canvas.height;
+    function resetRun() {
+      score = 0;
+      hudScore.textContent = "0";
+      bird.y = LOGICAL_H * 0.44;
+      bird.vy = 0;
+      bird.rotation = 0;
+      flashAlpha = 0;
+      lastSpawnedTopH = 180 + Math.random() * 180;
 
-    ctx.save();
-    const renderW = LOGICAL_W * scaleFactor;
-    const offsetX = (cw - renderW) * 0.5;
+      for (let i = 0; i < PIPE_POOL_SIZE; i++) pipePool[i].active = false;
+      for (let i = 0; i < PARTICLE_POOL_SIZE; i++) particlePool[i].active = false;
 
-    if (offsetX > 0) {
-      ctx.fillStyle = '#07070f';
-      ctx.fillRect(0, 0, cw, ch);
-    }
-
-    ctx.translate(offsetX, 0);
-    ctx.scale(scaleFactor, scaleFactor);
-
-    ctx.drawImage(bgCanvas, 0, 0);
-
-    for (let i = 0; i < POOL_SIZE; i++) {
-      const p = pipePool[i];
-      if (!p.active) continue;
-
-      const topH = Math.max(0, p.gapY);
-      if (topH > 0) {
-        ctx.drawImage(
-          pipeTopCanvas,
-          0, 600 - topH, PIPE_W + 8, topH,
-          p.x - 4, 0, PIPE_W + 8, topH
-        );
+      let cursorX = Math.max(logicalW * 0.82, bird.x + 360);
+      const count = Math.min(PIPE_POOL_SIZE - 2, Math.ceil((logicalW + 500) / 270));
+      for (let i = 0; i < count; i++) {
+        const spawned = spawnPipe(cursorX);
+        cursorX += spawned ? spawned.nextGapDist : 310;
       }
 
-      const botY = p.gapY + p.gapSize;
-      const botH = Math.max(0, LOGICAL_H - GROUND_H - botY);
-      if (botH > 0) {
-        ctx.drawImage(
-          pipeBottomCanvas,
-          0, 0, PIPE_W + 8, botH,
-          p.x - 4, botY, PIPE_W + 8, botH
-        );
+      telemetry.startTime = performance.now();
+      telemetry.taps = 0;
+    }
+
+    function startGame() {
+      if (player.isGuest || !player.userId) return;
+      resetRun();
+      gameState = "PLAYING";
+      startOverlay.classList.add("hidden");
+      gameOverOverlay.classList.add("hidden");
+      flap();
+    }
+
+    function flap() {
+      if (gameState !== "PLAYING") return;
+      bird.vy = FLAP_VEL;
+      telemetry.taps++;
+      AudioFX.flap();
+
+      for (let i = 0; i < 6; i++) {
+        spawnParticle(bird.x - 10, bird.y + 4);
       }
     }
 
-    const groundY = LOGICAL_H - GROUND_H;
-    ctx.fillStyle = '#121018';
-    ctx.fillRect(0, groundY, LOGICAL_W, GROUND_H);
+    function triggerGameOver() {
+      if (gameState === "GAMEOVER") return;
+      gameState = "GAMEOVER";
+      flashAlpha = 0.65;
+      AudioFX.hit();
 
-    ctx.fillStyle = '#ffd27a';
-    ctx.fillRect(0, groundY, LOGICAL_W, 3);
+      if (score > sessionBest) sessionBest = score;
+      finalScoreEl.textContent = String(score);
+      bestScoreEl.textContent = String(sessionBest);
+      gameOverOverlay.classList.remove("hidden");
 
-    ctx.fillStyle = 'rgba(255, 210, 122, 0.14)';
-    for (let gx = -40 - groundOffset; gx < LOGICAL_W + 40; gx += 40) {
+      const durationMs = Math.max(1, Math.round(performance.now() - telemetry.startTime));
+      const durationSec = Math.round((durationMs / 1000) * 100) / 100;
+      const payload = {
+        clientToken: CLIENT_TOKEN,
+        gameId: player.gameId,
+        userId: player.userId,
+        name: player.name,
+        ign: player.ign,
+        score: score,
+        playedAt: new Date().toISOString(),
+        durationMs: durationMs,
+        durationSec: durationSec,
+        taps: telemetry.taps,
+        tapCount: telemetry.taps
+      };
+
+      submitGameScore(payload);
+    }
+
+    // =========================================================================
+    // 4. BACKEND SCORE SUBMISSION
+    // =========================================================================
+    async function submitGameScore(payload) {
+      submitStatusEl.className = "status-line";
+      submitStatusEl.textContent = "Recording score to KLM Esports...";
+
+      if (!SCRIPT_URL || SCRIPT_URL.includes("PASTE_")) {
+        submitStatusEl.className = "status-line err";
+        submitStatusEl.textContent = "Backend URL not configured.";
+        return;
+      }
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data && (data.status === "success" || data.status === "updated" || data.status === "created" || data.status === "kept_best")) {
+          submitStatusEl.className = "status-line ok";
+          submitStatusEl.textContent = data.action === "updated"
+            ? `New High Score (${data.newHighScore}) saved!`
+            : (data.message || "Score verified & saved to leaderboard.");
+        } else {
+          submitStatusEl.className = "status-line err";
+          submitStatusEl.textContent = (data && data.message) || "Score rejected by server.";
+        }
+      } catch (err) {
+        submitStatusEl.className = "status-line err";
+        submitStatusEl.textContent = "Network error while saving score.";
+      }
+    }
+
+    // =========================================================================
+    // 5. INPUT CONTROLS (MOBILE TOUCH + PC KEYBOARD/MOUSE)
+    // =========================================================================
+    document.getElementById("startBtn").addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      startGame();
+    });
+
+    document.getElementById("playAgainBtn").addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      startGame();
+    });
+
+    canvas.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (gameState === "PLAYING") {
+        flap();
+      } else if (gameState === "READY") {
+        startGame();
+      }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+        e.preventDefault();
+        if (gameState === "PLAYING") {
+          flap();
+        } else if (gameState === "READY" || gameState === "GAMEOVER") {
+          startGame();
+        }
+      }
+    });
+
+    // =========================================================================
+    // 6. UPDATE & RENDER LOOP (60/120 FPS DELTA-TIME, ZERO-GC)
+    // =========================================================================
+    let lastTime = performance.now();
+
+    function update(dt) {
+      const currentSpeed = getCurrentPipeSpeed();
+      const scrollMult = gameState === "GAMEOVER" ? 0 : (gameState === "PLAYING" ? 1 : 0.45);
+      groundOffset = (groundOffset + currentSpeed * scrollMult * dt) % 48;
+
+      const starWrapW = Math.max(logicalW + 200, 1600);
+      for (let i = 0; i < stars.length; i++) {
+        const st = stars[i];
+        st.x -= st.s * scrollMult * dt;
+        if (st.x < 0) st.x += starWrapW;
+      }
+
+      if (flashAlpha > 0) {
+        flashAlpha = Math.max(0, flashAlpha - dt * 2.2);
+      }
+
+      for (let i = 0; i < PARTICLE_POOL_SIZE; i++) {
+        const p = particlePool[i];
+        if (!p.active) continue;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) p.active = false;
+      }
+
+      if (gameState === "READY" || gameState === "LOCKED") {
+        bird.wingPhase += dt * 10;
+        bird.y = LOGICAL_H * 0.44 + Math.sin(performance.now() * 0.005) * 10;
+        return;
+      }
+
+      if (gameState !== "PLAYING") return;
+
+      bird.vy += GRAVITY * dt;
+      bird.y += bird.vy * dt;
+      bird.wingPhase += dt * (bird.vy < 0 ? 18 : 9);
+
+      const targetRot = Math.max(-0.48, Math.min(1.25, bird.vy / 580));
+      bird.rotation += (targetRot - bird.rotation) * Math.min(1, dt * 14);
+
+      if (bird.y - bird.radius < 12) {
+        bird.y = 12 + bird.radius;
+        bird.vy = 0;
+      }
+
+      if (bird.y + bird.radius >= LOGICAL_H - GROUND_H) {
+        bird.y = LOGICAL_H - GROUND_H - bird.radius;
+        triggerGameOver();
+        return;
+      }
+
+      let rightmostX = -Infinity;
+      let rightmostNextDist = 310;
+      const hitR = bird.radius * 0.82;
+
+      for (let i = 0; i < PIPE_POOL_SIZE; i++) {
+        const p = pipePool[i];
+        if (!p.active) continue;
+
+        p.x -= currentSpeed * dt;
+
+        // Vertical oscillation for moving cyber-pillars
+        if (p.moveAmp > 0) {
+          p.movePhase += p.moveSpeed * dt;
+          p.topH = p.baseTopH + Math.sin(p.movePhase) * p.moveAmp;
+        }
+
+        if (!p.passed && p.x + PIPE_WIDTH * 0.5 < bird.x) {
+          p.passed = true;
+          score++;
+          hudScore.textContent = String(score);
+          AudioFX.score();
+        }
+
+        if (p.x + PIPE_WIDTH < -40) {
+          p.active = false;
+          continue;
+        }
+
+        if (p.x > rightmostX) {
+          rightmostX = p.x;
+          rightmostNextDist = p.nextGapDist;
+        }
+
+        const inPipeX = bird.x + hitR > p.x && bird.x - hitR < p.x + PIPE_WIDTH;
+        if (inPipeX) {
+          const hitTop = bird.y - hitR < p.topH;
+          const hitBottom = bird.y + hitR > p.topH + p.gapSize;
+          if (hitTop || hitBottom) {
+            triggerGameOver();
+            return;
+          }
+        }
+      }
+
+      if (rightmostX === -Infinity) {
+        spawnPipe(logicalW + 120);
+      } else if (rightmostX < logicalW + 320) {
+        spawnPipe(rightmostX + rightmostNextDist);
+      }
+    }
+
+    function drawBird() {
+      ctx.save();
+      ctx.translate(bird.x, bird.y);
+      ctx.rotate(bird.rotation);
+
+      // Blit pre-rendered aura + body + eye + beak
+      ctx.drawImage(birdBodyCanvas, -32, -32);
+
+      // Animated flapping wing
+      const wingY = Math.sin(bird.wingPhase) * 4.5;
+      ctx.fillStyle = "#fff1cc";
       ctx.beginPath();
-      ctx.moveTo(gx, groundY + 6);
-      ctx.lineTo(gx + 20, groundY + 6);
-      ctx.lineTo(gx + 8, groundY + 24);
-      ctx.lineTo(gx - 12, groundY + 24);
-      ctx.closePath();
+      ctx.ellipse(-4, 2 + wingY, 9, 5.5, -0.25, 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = "#0c0906";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.restore();
     }
 
-    ctx.save();
-    ctx.translate(BIRD_X, birdY);
-    ctx.rotate(birdRot);
-    ctx.drawImage(birdCanvas, -24, -24);
-    ctx.restore();
+    function render() {
+      const scale = canvas.height / LOGICAL_H;
+      ctx.save();
+      ctx.scale(scale, scale);
 
-    ctx.restore();
-  }
+      // 1. Pre-rendered sky + horizon glow (1 single GPU drawImage call)
+      ctx.drawImage(bgCanvas, 0, 0, logicalW, LOGICAL_H);
 
-  function gameLoop(timestamp) {
-    if (!lastTimestamp) lastTimestamp = timestamp;
-    const dt = Math.min((timestamp - lastTimestamp) * 0.001, 0.05);
-    lastTimestamp = timestamp;
+      // 2. Stars
+      for (let i = 0; i < stars.length; i++) {
+        const st = stars[i];
+        if (st.x <= logicalW + 10) {
+          ctx.fillStyle = `rgba(255, 210, 122, ${st.a})`;
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
 
-    update(dt);
-    render();
+      // 3. Pre-rendered Golden Cyber-Pillars (integer-snapped to avoid border shimmer/glitches)
+      const playableBottom = LOGICAL_H - GROUND_H;
+      for (let i = 0; i < PIPE_POOL_SIZE; i++) {
+        const p = pipePool[i];
+        if (!p.active) continue;
 
-    requestAnimationFrame(gameLoop);
-  }
+        const drawX = Math.round(p.x - CAP_OVERHANG);
+        const topH = Math.max(0, Math.min(PIPE_SPRITE_H, Math.round(p.topH)));
+        if (topH > 0) {
+          ctx.drawImage(
+            pipeTopCanvas,
+            0, PIPE_SPRITE_H - topH, PIPE_SPRITE_W, topH,
+            drawX, 0, PIPE_SPRITE_W, topH
+          );
+        }
 
-  requestAnimationFrame(gameLoop);
-})();
-</script>
+        const bottomY = Math.round(p.topH + p.gapSize);
+        const bottomH = Math.max(0, Math.min(PIPE_SPRITE_H, playableBottom - bottomY));
+        if (bottomH > 0) {
+          ctx.drawImage(
+            pipeBottomCanvas,
+            0, 0, PIPE_SPRITE_W, bottomH,
+            drawX, bottomY, PIPE_SPRITE_W, bottomH
+          );
+        }
+      }
+
+      // 4. Particles
+      for (let i = 0; i < PARTICLE_POOL_SIZE; i++) {
+        const pt = particlePool[i];
+        if (!pt.active) continue;
+        const alpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = `rgba(255, 210, 122, ${alpha * 0.85})`;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r * alpha, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 5. Ground
+      const groundY = LOGICAL_H - GROUND_H;
+      ctx.fillStyle = "#120d08";
+      ctx.fillRect(0, groundY, logicalW, GROUND_H);
+
+      ctx.fillStyle = "#e0a030";
+      ctx.fillRect(0, groundY, logicalW, 4);
+
+      const gShift = Math.round(groundOffset);
+      ctx.fillStyle = "rgba(224, 160, 48, 0.15)";
+      for (let gx = -48 - gShift; gx < logicalW + 48; gx += 48) {
+        ctx.beginPath();
+        ctx.moveTo(gx, groundY + 6);
+        ctx.lineTo(gx + 22, groundY + 6);
+        ctx.lineTo(gx + 10, groundY + 22);
+        ctx.lineTo(gx - 12, groundY + 22);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 6. Bird
+      drawBird();
+
+      if (flashAlpha > 0) {
+        ctx.fillStyle = `rgba(255, 210, 122, ${flashAlpha})`;
+        ctx.fillRect(0, 0, logicalW, LOGICAL_H);
+      }
+
+      ctx.restore();
+    }
+
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    syncPlayerUI();
+    requestAnimationFrame(loop);
+  </script>
 </body>
 </html>
