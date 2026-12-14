@@ -1,419 +1,395 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KLM Esports — Live Leaderboard</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #0c0906;
-      --panel: #17120c;
-      --border: #2c2217;
-      --gold: #e0a030;
-      --gold-hi: #ffd27a;
-      --text: #f7efe2;
-      --muted: #a6957c;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>KLM Esports — Sky Rush Leaderboard</title>
+<style>
+  :root {
+    --bg-dark: #07070c;
+    --card-bg: #11111b;
+    --row-bg: rgba(255, 255, 255, 0.03);
+    --gold: #ffd27a;
+    --gold-strong: #ffb703;
+    --gold-border: rgba(255, 210, 122, 0.28);
+    --text-main: #f5f5f7;
+    --text-muted: #9ca3af;
+    --danger: #ff4d6d;
+    --success: #2ec4b6;
+  }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
 
-    html, body {
-      min-height: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Rajdhani', 'Barlow Condensed', sans-serif;
-      font-size: 16px;
-    }
+  html, body {
+    width: 100%;
+    min-height: 100%;
+    background: var(--bg-dark);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
 
-    .wrap {
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 16px 14px 28px;
-    }
+  .container {
+    width: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 18px 14px 36px;
+  }
 
-    /* Top HUD Bar */
-    .hud-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-top: 2px solid var(--gold);
-      border-radius: 14px;
-      padding: 12px 16px;
-      margin-bottom: 14px;
-    }
+  .header {
+    background: var(--card-bg);
+    border: 1px solid var(--gold-border);
+    border-radius: 18px;
+    padding: 18px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
 
+  .title-group .tag {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    color: #0b0b12;
+    background: linear-gradient(135deg, #ffd27a, #f4a261);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+
+  .title-group h1 {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--gold);
+  }
+
+  .actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s ease, opacity 0.15s ease;
+  }
+
+  .btn:active {
+    transform: scale(0.96);
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, #ffd27a, #e09f3e);
+    color: #0b0b12;
+  }
+
+  .btn-outline {
+    background: rgba(255, 210, 122, 0.1);
+    border: 1px solid var(--gold-border);
+    color: var(--gold);
+  }
+
+  .my-rank-banner {
+    background: rgba(255, 210, 122, 0.1);
+    border: 1px solid var(--gold);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13.5px;
+  }
+
+  .my-rank-banner.visible {
+    display: flex;
+  }
+
+  .my-rank-banner strong {
+    color: var(--gold);
+    font-size: 15px;
+  }
+
+  .board-card {
+    background: var(--card-bg);
+    border: 1px solid var(--gold-border);
+    border-radius: 18px;
+    overflow: hidden;
+  }
+
+  .board-head {
+    display: grid;
+    grid-template-columns: 54px 1fr 84px;
+    padding: 12px 14px;
+    background: rgba(255, 210, 122, 0.08);
+    border-bottom: 1px solid var(--gold-border);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--gold);
+  }
+
+  .board-head span:last-child {
+    text-align: right;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 54px 1fr 84px;
+    align-items: center;
+    padding: 13px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    font-size: 14px;
+  }
+
+  .row:last-child {
+    border-bottom: none;
+  }
+
+  /* Highlight logged-in user row in signature #ffd27a gold */
+  .row.me {
+    background: rgba(255, 210, 122, 0.16);
+    border-left: 3px solid #ffd27a;
+  }
+
+  .row.me .player-name {
+    color: #ffd27a;
+    font-weight: 800;
+  }
+
+  .rank-badge {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 13px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-muted);
+  }
+
+  .rank-1 {
+    background: linear-gradient(135deg, #ffd27a, #ffb703);
+    color: #0b0b12;
+  }
+
+  .rank-2 {
+    background: linear-gradient(135deg, #e5e7eb, #9ca3af);
+    color: #0b0b12;
+  }
+
+  .rank-3 {
+    background: linear-gradient(135deg, #f4a261, #b5651d);
+    color: #0b0b12;
+  }
+
+  .player-info {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-right: 8px;
+  }
+
+  .player-name {
+    font-weight: 600;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .player-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .score-val {
+    text-align: right;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--gold);
+  }
+
+  .state-box {
+    padding: 36px 16px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  @media (min-width: 768px) {
+    .container {
+      padding: 28px 20px 48px;
+    }
+    .header {
+      padding: 22px 24px;
+    }
     .title-group h1 {
-      font-family: 'Barlow Condensed', sans-serif;
       font-size: 24px;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      color: var(--gold-hi);
-      line-height: 1.1;
     }
-
-    .title-group .sub {
-      font-size: 12px;
-      color: var(--muted);
-      letter-spacing: 0.6px;
+    .board-head, .row {
+      grid-template-columns: 72px 1fr 110px;
+      padding: 15px 22px;
     }
-
-    .hud-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .player-chip {
-      background: #100c08;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 12px;
-      text-align: right;
-      line-height: 1.15;
-    }
-
-    .player-chip .ign {
-      font-weight: 700;
-      font-size: 14px;
-      color: var(--gold-hi);
-    }
-
-    .player-chip .uid {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .refresh-btn {
-      border: 1px solid var(--gold);
-      background: rgba(224, 160, 48, 0.14);
-      color: var(--gold-hi);
-      font-family: 'Barlow Condensed', sans-serif;
-      font-weight: 700;
-      font-size: 14px;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      padding: 8px 13px;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: background 0.15s, transform 0.1s;
-    }
-
-    .refresh-btn:hover {
-      background: rgba(224, 160, 48, 0.25);
-    }
-
-    .refresh-btn:active {
-      transform: scale(0.96);
-    }
-
-    /* Table Card */
-    .board-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-    }
-
-    .table-scroll {
-      width: 100%;
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-    }
-
-    thead {
-      background: #120d08;
-      border-bottom: 1px solid var(--border);
-    }
-
-    th {
-      padding: 12px 14px;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    th.num, td.num {
-      text-align: right;
-    }
-
-    th.rank-col, td.rank-col {
-      width: 68px;
-      text-align: center;
-    }
-
-    tbody tr {
-      border-bottom: 1px solid rgba(44, 34, 23, 0.65);
-      transition: background 0.15s;
-    }
-
-    tbody tr:last-child {
-      border-bottom: none;
-    }
-
-    tbody tr:hover {
-      background: rgba(255, 210, 122, 0.04);
-    }
-
-    td {
-      padding: 12px 14px;
-      font-size: 15px;
-      vertical-align: middle;
-    }
-
-    /* Highlight logged-in player's row in gold (#ffd27a) */
-    tbody tr.me-row {
-      background: rgba(255, 210, 122, 0.16) !important;
-      box-shadow: inset 3px 0 0 #ffd27a;
-    }
-
-    tbody tr.me-row td {
-      color: #ffd27a;
-      font-weight: 700;
-    }
-
-    .rank-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 30px;
-      height: 26px;
-      padding: 0 7px;
-      border-radius: 7px;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-weight: 800;
-      font-size: 15px;
-      background: #100c08;
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-
-    .rank-1 {
-      background: linear-gradient(135deg, #ffd27a, #e0a030);
-      color: #0c0906;
-      border-color: #ffd27a;
-    }
-
-    .rank-2 {
-      background: rgba(235, 235, 240, 0.16);
-      border-color: rgba(235, 235, 240, 0.45);
-      color: #f4f4f8;
-    }
-
-    .rank-3 {
-      background: rgba(205, 133, 63, 0.2);
-      border-color: rgba(205, 133, 63, 0.55);
-      color: #f0b67f;
-    }
-
-    .p-name {
-      font-weight: 700;
-      font-size: 16px;
-      line-height: 1.15;
-    }
-
-    .p-sub {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    tbody tr.me-row .p-sub {
-      color: rgba(255, 210, 122, 0.85);
-    }
-
-    .you-pill {
-      display: inline-block;
-      margin-left: 6px;
-      padding: 1px 6px;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      border-radius: 5px;
-      background: #ffd27a;
-      color: #0c0906;
-      vertical-align: middle;
-    }
-
-    .score-cell {
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 22px;
-      font-weight: 800;
-      color: var(--gold-hi);
-    }
-
-    .state-box {
-      padding: 36px 18px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 15px;
-    }
-  </style>
+  }
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="hud-bar">
-      <div class="title-group">
-        <h1>Clumsy Bird — Standings</h1>
-        <div class="sub" id="gameIdLabel">KLM ESPORTS LIVE LEADERBOARD</div>
-      </div>
 
-      <div class="hud-right">
-        <div class="player-chip">
-          <div class="ign" id="hudIgn">Spectator / Guest</div>
-          <div class="uid" id="hudUid">ID: GUEST</div>
-        </div>
-        <button class="refresh-btn" id="refreshBtn">Refresh</button>
-      </div>
+<div class="container">
+  <div class="header">
+    <div class="title-group">
+      <div class="tag">KLM ESPORTS</div>
+      <h1>SKY RUSH LEADERBOARD</h1>
     </div>
-
-    <div class="board-card">
-      <div class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th class="rank-col">Rank</th>
-              <th>Player</th>
-              <th class="num">Best Score</th>
-            </tr>
-          </thead>
-          <tbody id="boardBody">
-            <tr>
-              <td colspan="3" class="state-box">Loading tournament standings...</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+    <div class="actions">
+      <button id="refresh-btn" class="btn btn-outline">Refresh</button>
+      <button id="play-btn" class="btn btn-gold">Play Game</button>
     </div>
   </div>
 
-  <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyLUpiEGhZqm7EA-uQabkqHtGyDvFWPrnOL5VSM2h4gCvWcHGXSG0plVf6URDrYObIO/exec";
-    const ALLOWED_ORIGINS = [
-      "https://klmesports.github.io",
-      "https://klm-esports.github.io",
-      window.location.origin
-    ];
+  <div id="my-rank-banner" class="my-rank-banner">
+    <span>Your Best Rank: <strong id="my-rank-text">#-</strong></span>
+    <span>Best Score: <strong id="my-score-text">0</strong></span>
+  </div>
 
-    const params = new URLSearchParams(window.location.search);
-    const viewer = {
-      gameId: params.get("gameId") || "",
-      userId: params.get("userId") || "",
-      name: params.get("name") || "",
-      ign: params.get("ign") || "",
-      isGuest: params.get("isGuest") === "true" || !params.get("userId")
-    };
+  <div class="board-card">
+    <div class="board-head">
+      <span>Rank</span>
+      <span>Player</span>
+      <span>Score</span>
+    </div>
+    <div id="board-body">
+      <div class="state-box">Loading live rankings...</div>
+    </div>
+  </div>
+</div>
 
-    const hudIgn = document.getElementById("hudIgn");
-    const hudUid = document.getElementById("hudUid");
-    const gameIdLabel = document.getElementById("gameIdLabel");
-    const boardBody = document.getElementById("boardBody");
-    let cachedRows = [];
+<script>
+(function() {
+  'use strict';
 
-    function updateViewerHUD() {
-      const display = viewer.ign || viewer.name || "Guest Spectator";
-      hudIgn.textContent = display;
-      hudUid.textContent = viewer.userId ? `ID: ${viewer.userId}` : "ID: GUEST";
-      if (viewer.gameId) {
-        gameIdLabel.textContent = `TOURNAMENT • ${viewer.gameId}`;
-      }
-      if (cachedRows.length) renderRows(cachedRows);
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyLUpiEGhZqm7EA-uQabkqHtGyDvFWPrnOL5VSM2h4gCvWcHGXSG0plVf6URDrYObIO/exec';
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const currentUser = {
+    userId: (urlParams.get('uid') || urlParams.get('userId') || '').trim(),
+    userName: (urlParams.get('name') || urlParams.get('userName') || '').trim(),
+    gameId: (urlParams.get('gameId') || 'sky_rush').trim(),
+    tournamentId: (urlParams.get('tid') || urlParams.get('tournamentId') || 'OPEN_ARCADE').trim()
+  };
+
+  window.addEventListener('message', function(event) {
+    const data = event.data;
+    if (!data || typeof data !== 'object') return;
+    if (data.type === 'KLM_USER_INFO' && data.payload) {
+      const p = data.payload;
+      if (p.userId || p.uid) currentUser.userId = String(p.userId || p.uid).trim();
+      if (p.userName || p.name) currentUser.userName = String(p.userName || p.name).trim();
+      if (p.gameId) currentUser.gameId = String(p.gameId).trim();
+      if (p.tournamentId) currentUser.tournamentId = String(p.tournamentId).trim();
+      loadLeaderboard();
     }
+  });
 
-    window.addEventListener("message", (event) => {
-      const isLocal = event.origin.startsWith("http://localhost") || event.origin.startsWith("http://127.0.0.1");
-      if (!ALLOWED_ORIGINS.includes(event.origin) && !isLocal) return;
-      const data = event.data;
-      if (data && data.type === "KLM_USER_INFO") {
-        if (data.gameId) viewer.gameId = String(data.gameId);
-        viewer.userId = data.userId ? String(data.userId) : "";
-        viewer.name = data.name ? String(data.name) : "";
-        viewer.ign = data.ign ? String(data.ign) : "";
-        viewer.isGuest = Boolean(data.isGuest) || !viewer.userId;
-        updateViewerHUD();
-      }
-    });
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+  async function loadLeaderboard() {
+    const boardBody = document.getElementById('board-body');
+    const banner = document.getElementById('my-rank-banner');
+    boardBody.innerHTML = '<div class="state-box">Loading live rankings...</div>';
 
-    function renderRows(rows) {
-      if (!rows || rows.length === 0) {
-        boardBody.innerHTML = `<tr><td colspan="3" class="state-box">No scores recorded yet. Be the first to set a record!</td></tr>`;
+    try {
+      const queryUrl = APPS_SCRIPT_URL
+        + '?action=getGameLeaderboard'
+        + '&gameId=' + encodeURIComponent(currentUser.gameId)
+        + '&tournamentId=' + encodeURIComponent(currentUser.tournamentId)
+        + '&t=' + Date.now();
+
+      const res = await fetch(queryUrl);
+      const data = await res.json();
+
+      const rows = (data && Array.isArray(data.leaderboard)) ? data.leaderboard
+                 : (data && Array.isArray(data.scores)) ? data.scores
+                 : Array.isArray(data) ? data : [];
+
+      if (!rows.length) {
+        boardBody.innerHTML = '<div class="state-box">No scores recorded yet. Be the first to set a record!</div>';
+        banner.classList.remove('visible');
         return;
       }
 
-      boardBody.innerHTML = rows.map((row, idx) => {
-        const rank = row.rank || idx + 1;
-        const isMe = Boolean(viewer.userId) && String(row.userId) === String(viewer.userId);
-        const rankClass = rank === 1 ? "rank-1" : rank === 2 ? "rank-2" : rank === 3 ? "rank-3" : "";
-        const displayIgn = escapeHtml(row.ign || row.name || "Player");
-        const subMeta = row.name && row.ign && row.name !== row.ign
-          ? `${escapeHtml(row.name)} • ${escapeHtml(row.userId || "")}`
-          : escapeHtml(row.userId || "");
+      let html = '';
+      let foundMe = false;
 
-        return `
-          <tr class="${isMe ? "me-row" : ""}">
-            <td class="rank-col"><span class="rank-badge ${rankClass}">#${rank}</span></td>
-            <td>
-              <div class="p-name">
-                ${displayIgn}
-                ${isMe ? '<span class="you-pill">YOU</span>' : ""}
-              </div>
-              <div class="p-sub">${subMeta}</div>
-            </td>
-            <td class="num score-cell">${Number(row.score || 0)}</td>
-          </tr>
-        `;
-      }).join("");
-    }
+      rows.forEach(function(item, idx) {
+        const rank = idx + 1;
+        const uid = String(item.userId || item.uid || '').trim();
+        const name = String(item.userName || item.name || 'Player').trim();
+        const score = Number(item.score || item.bestScore || 0);
+        const updated = item.updatedAt || item.date || '';
 
-    async function loadLeaderboard() {
-      boardBody.innerHTML = `<tr><td colspan="3" class="state-box">Fetching latest standings...</td></tr>`;
-      try {
-        const url = new URL(SCRIPT_URL);
-        if (viewer.gameId) url.searchParams.set("gameId", viewer.gameId);
-        const res = await fetch(url.toString());
-        const data = await res.json();
-        if (data && data.status === "success" && Array.isArray(data.leaderboard)) {
-          cachedRows = data.leaderboard;
-          renderRows(cachedRows);
-        } else {
-          boardBody.innerHTML = `<tr><td colspan="3" class="state-box">Unable to load standings right now.</td></tr>`;
+        const isMe = (currentUser.userId && uid === currentUser.userId)
+                  || (!currentUser.userId && currentUser.userName && name.toLowerCase() === currentUser.userName.toLowerCase());
+
+        if (isMe && !foundMe) {
+          foundMe = true;
+          document.getElementById('my-rank-text').textContent = '#' + rank;
+          document.getElementById('my-score-text').textContent = score;
+          banner.classList.add('visible');
         }
-      } catch (err) {
-        boardBody.innerHTML = `<tr><td colspan="3" class="state-box">Network error while loading leaderboard.</td></tr>`;
+
+        const rankClass = rank === 1 ? 'rank-1' : rank === 2 ? 'rank-2' : rank === 3 ? 'rank-3' : '';
+        html += '<div class="row' + (isMe ? ' me' : '') + '">'
+              + '  <div><span class="rank-badge ' + rankClass + '">' + rank + '</span></div>'
+              + '  <div class="player-info">'
+              + '    <span class="player-name">' + escapeHtml(name) + (isMe ? ' (You)' : '') + '</span>'
+              + (updated ? '    <span class="player-sub">' + escapeHtml(updated) + '</span>' : '')
+              + '  </div>'
+              + '  <div class="score-val">' + score + '</div>'
+              + '</div>';
+      });
+
+      if (!foundMe) {
+        banner.classList.remove('visible');
       }
+
+      boardBody.innerHTML = html;
+    } catch (err) {
+      boardBody.innerHTML = '<div class="state-box">Failed to load leaderboard. Tap Refresh to try again.</div>';
     }
+  }
 
-    document.getElementById("refreshBtn").addEventListener("click", loadLeaderboard);
+  document.getElementById('refresh-btn').addEventListener('click', loadLeaderboard);
+  document.getElementById('play-btn').addEventListener('click', function() {
+    window.location.href = 'game.html' + (window.location.search || '');
+  });
 
-    updateViewerHUD();
-    loadLeaderboard();
-  </script>
+  loadLeaderboard();
+})();
+</script>
 </body>
 </html>
