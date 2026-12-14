@@ -70,7 +70,7 @@
       background: rgba(23, 18, 12, 0.94);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 6px 12px;
+      padding: 8px 14px;
       max-width: 58vw;
     }
 
@@ -92,15 +92,6 @@
       font-weight: 700;
       font-size: 15px;
       color: var(--gold-hi);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .player-id {
-      font-size: 11px;
-      color: var(--muted);
-      letter-spacing: 0.4px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -156,7 +147,7 @@
       transform: scale(0.94);
     }
 
-    /* Overlays (No live backdrop-filter blur over active canvas for 60 FPS mobile performance) */
+    /* Overlays */
     .overlay {
       position: fixed;
       inset: 0;
@@ -302,13 +293,12 @@
 <body>
   <canvas id="gameCanvas"></canvas>
 
-  <!-- Top HUD -->
+  <!-- Top HUD (User ID Hidden) -->
   <div class="hud">
     <div class="player-badge">
       <span class="badge-dot"></span>
       <div class="player-meta">
         <div class="player-ign" id="hudPlayerName">Guest Player</div>
-        <div class="player-id" id="hudPlayerId">ID: GUEST</div>
       </div>
     </div>
 
@@ -389,7 +379,6 @@
     };
 
     const hudPlayerName = document.getElementById("hudPlayerName");
-    const hudPlayerId = document.getElementById("hudPlayerId");
     const hudScore = document.getElementById("hudScore");
     const guestLockOverlay = document.getElementById("guestLockOverlay");
     const startOverlay = document.getElementById("startOverlay");
@@ -404,7 +393,6 @@
     function syncPlayerUI() {
       const displayName = player.ign || player.name || "Guest Player";
       hudPlayerName.textContent = displayName;
-      hudPlayerId.textContent = player.userId ? `ID: ${player.userId}` : "ID: GUEST";
 
       if (player.isGuest || !player.userId) {
         gameState = "LOCKED";
@@ -435,45 +423,92 @@
     });
 
     // =========================================================================
-    // 2. BUILT-IN WEB AUDIO SYNTHESIZER (ZERO EXTERNAL FILES)
+    // 2. ZERO-STALL PRE-BUFFERED WEB AUDIO ENGINE (NO REALTIME OSCILLATOR LOCK)
     // =========================================================================
     const AudioFX = (() => {
       let ctx = null;
       let muted = false;
+      let buffersReady = false;
+      const buffers = { flap: null, score: null, hit: null };
 
-      function ensureCtx() {
-        if (!ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) ctx = new AudioCtx();
+      function buildSynthBuffer(sampleRate, duration, fn) {
+        const len = Math.max(1, Math.floor(sampleRate * duration));
+        const buf = ctx.createBuffer(1, len, sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          const t = i / sampleRate;
+          data[i] = fn(t, duration);
         }
-        if (ctx && ctx.state === "suspended") ctx.resume();
+        return buf;
       }
 
-      function tone(freqStart, freqEnd, duration, type = "sine", vol = 0.14) {
-        if (muted) return;
-        ensureCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freqStart, now);
-        osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
-        gain.gain.setValueAtTime(vol, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + duration);
+      function initBuffers() {
+        if (buffersReady) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!ctx) ctx = new AudioCtx();
+        const sr = ctx.sampleRate || 44100;
+
+        // Flap sound (triangle sweep 340Hz -> 560Hz)
+        let phase = 0;
+        buffers.flap = buildSynthBuffer(sr, 0.11, (t, d) => {
+          const freq = 340 * Math.pow(560 / 340, t / d);
+          phase += freq / sr;
+          const tri = 4 * Math.abs((phase % 1) - 0.5) - 1;
+          const env = 0.14 * Math.pow(0.001 / 0.14, t / d);
+          return tri * env;
+        });
+
+        // Score chime (two-step sine)
+        let p1 = 0, p2 = 0;
+        buffers.score = buildSynthBuffer(sr, 0.20, (t) => {
+          if (t < 0.07) {
+            const f = 660 * Math.pow(880 / 660, t / 0.07);
+            p1 += f / sr;
+            const env = 0.15 * Math.pow(0.01, t / 0.07);
+            return Math.sin(p1 * Math.PI * 2) * env;
+          } else {
+            const t2 = t - 0.07;
+            const f = 880 * Math.pow(1180 / 880, t2 / 0.13);
+            p2 += f / sr;
+            const env = 0.14 * Math.pow(0.005, t2 / 0.13);
+            return Math.sin(p2 * Math.PI * 2) * env;
+          }
+        });
+
+        // Hit sound (sawtooth drop 190Hz -> 55Hz)
+        let p3 = 0;
+        buffers.hit = buildSynthBuffer(sr, 0.28, (t, d) => {
+          const freq = 190 * Math.pow(55 / 190, t / d);
+          p3 += freq / sr;
+          const saw = 2 * ((p3 % 1) - 0.5);
+          const env = 0.22 * Math.pow(0.001 / 0.22, t / d);
+          return saw * env;
+        });
+
+        buffersReady = true;
+      }
+
+      function unlock() {
+        initBuffers();
+        if (ctx && ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
+        }
+      }
+
+      function play(buf) {
+        if (muted || !ctx || !buf || ctx.state !== "running") return;
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        src.start(0);
       }
 
       return {
-        flap() { tone(340, 560, 0.11, "triangle", 0.14); },
-        score() {
-          tone(660, 880, 0.09, "sine", 0.15);
-          setTimeout(() => tone(880, 1180, 0.13, "sine", 0.14), 65);
-        },
-        hit() { tone(190, 55, 0.28, "sawtooth", 0.22); },
+        unlock,
+        flap() { play(buffers.flap); },
+        score() { play(buffers.score); },
+        hit() { play(buffers.hit); },
         toggleMute() {
           muted = !muted;
           return muted;
@@ -484,20 +519,21 @@
     const muteBtn = document.getElementById("muteBtn");
     muteBtn.addEventListener("pointerdown", (e) => {
       e.stopPropagation();
+      AudioFX.unlock();
       const isMuted = AudioFX.toggleMute();
       muteBtn.textContent = isMuted ? "🔇" : "🔊";
     });
 
     // =========================================================================
-    // 3. ZERO-LAG 60 FPS ENGINE & PRE-RENDERED OFFSCREEN SPRITES
+    // 3. ZERO-FREEZE 60 FPS DIRECT VECTOR ENGINE (LOW GPU BANDWIDTH)
     // =========================================================================
     const canvas = document.getElementById("gameCanvas");
-    // Avoid desynchronized: true to prevent iframe tearing/flicker
     const ctx = canvas.getContext("2d", { alpha: false });
 
     const LOGICAL_H = 720;
     let logicalW = 405;
     let dpr = 1;
+    let cachedSkyGrad = null;
 
     // Physics & Progressive Difficulty Constants
     const GRAVITY = 1650;            // px/s^2
@@ -509,7 +545,7 @@
     const MIN_PIPE_GAP = 136;
     const MIN_PIPE_SPACING = 260;
     const MAX_PIPE_SPACING = 375;
-    const MIN_VERTICAL_SHIFT = 88;   // Anti-repeat minimum shift (px)
+    const MIN_VERTICAL_SHIFT = 88;
     const GROUND_H = 78;
 
     const bird = {
@@ -521,7 +557,7 @@
       wingPhase: 0
     };
 
-    // Pre-allocated Object Pools (Zero runtime push/splice inside 60 FPS loop)
+    // Pre-allocated Object Pools (Zero runtime GC spikes)
     const PIPE_POOL_SIZE = 16;
     const pipePool = Array.from({ length: PIPE_POOL_SIZE }, () => ({
       active: false,
@@ -536,7 +572,7 @@
       movePhase: 0
     }));
 
-    const PARTICLE_POOL_SIZE = 48;
+    const PARTICLE_POOL_SIZE = 42;
     const particlePool = Array.from({ length: PARTICLE_POOL_SIZE }, () => ({
       active: false,
       x: 0,
@@ -548,18 +584,18 @@
       r: 3
     }));
 
-    const STAR_COUNT = 55;
+    const STAR_COUNT = 48;
     const stars = Array.from({ length: STAR_COUNT }, () => ({
       x: Math.random() * 2400,
       y: Math.random() * (LOGICAL_H - GROUND_H - 40),
-      r: Math.round(1 + Math.random() * 1.6),
+      r: Math.round(1 + Math.random() * 1.5),
       alphaIdx: Math.floor(Math.random() * 3),
       s: 8 + Math.random() * 18
     }));
     const STAR_FILLS = [
-      "rgba(255, 210, 122, 0.28)",
-      "rgba(255, 210, 122, 0.52)",
-      "rgba(255, 210, 122, 0.80)"
+      "rgba(255, 210, 122, 0.26)",
+      "rgba(255, 210, 122, 0.48)",
+      "rgba(255, 210, 122, 0.76)"
     ];
 
     let groundOffset = 0;
@@ -572,72 +608,24 @@
       taps: 0
     };
 
-    // =========================================================================
-    // OFFSCREEN CANVAS SPRITES (PRE-RENDERED AT STARTUP / RESIZE)
-    // =========================================================================
-    const bgCanvas = document.createElement("canvas");
-    const bgCtx = bgCanvas.getContext("2d", { alpha: false });
-
-    const groundTileCanvas = document.createElement("canvas");
-    const groundTileCtx = groundTileCanvas.getContext("2d", { alpha: false });
-
-    const pipeTopSprite = document.createElement("canvas");
-    const pipeTopCtx = pipeTopSprite.getContext("2d");
-
-    const pipeBottomSprite = document.createElement("canvas");
-    const pipeBottomCtx = pipeBottomSprite.getContext("2d");
-
+    // Lightweight small sprites (only small elements, zero full-screen texture blits)
     const birdBodySprite = document.createElement("canvas");
     const birdBodyCtx = birdBodySprite.getContext("2d");
-
     const birdWingSprite = document.createElement("canvas");
     const birdWingCtx = birdWingSprite.getContext("2d");
 
-    const PIPE_CAP_OVERHANG = 6;
-    const PIPE_SPRITE_W = PIPE_WIDTH + PIPE_CAP_OVERHANG * 2;
-    const PIPE_SPRITE_H = LOGICAL_H; // Full-height sprite to prevent slicing glitches
-
-    function buildStaticSprites() {
-      // 1. Ground Seamless Pattern Tile (96px wide x GROUND_H)
-      groundTileCanvas.width = 96;
-      groundTileCanvas.height = GROUND_H;
-      groundTileCtx.fillStyle = "#120d08";
-      groundTileCtx.fillRect(0, 0, 96, GROUND_H);
-      groundTileCtx.fillStyle = "#e0a030";
-      groundTileCtx.fillRect(0, 0, 96, 4);
-      groundTileCtx.fillStyle = "rgba(224, 160, 48, 0.16)";
-      for (let gx = 0; gx < 96; gx += 48) {
-        groundTileCtx.beginPath();
-        groundTileCtx.moveTo(gx + 12, 6);
-        groundTileCtx.lineTo(gx + 34, 6);
-        groundTileCtx.lineTo(gx + 22, 22);
-        groundTileCtx.lineTo(gx, 22);
-        groundTileCtx.closePath();
-        groundTileCtx.fill();
-      }
-
-      // 2. Full-Height Top Obstacle Pillar Sprite (cap at bottom edge of sprite)
-      pipeTopSprite.width = PIPE_SPRITE_W;
-      pipeTopSprite.height = PIPE_SPRITE_H;
-      drawPipeToOffscreen(pipeTopCtx, PIPE_CAP_OVERHANG, 0, PIPE_WIDTH, PIPE_SPRITE_H, true);
-
-      // 3. Full-Height Bottom Obstacle Pillar Sprite (cap at top edge of sprite)
-      pipeBottomSprite.width = PIPE_SPRITE_W;
-      pipeBottomSprite.height = PIPE_SPRITE_H;
-      drawPipeToOffscreen(pipeBottomCtx, PIPE_CAP_OVERHANG, 0, PIPE_WIDTH, PIPE_SPRITE_H, false);
-
-      // 4. Bird Body & Aura Sprite (68x68)
-      birdBodySprite.width = 68;
-      birdBodySprite.height = 68;
+    function buildBirdSprites() {
+      birdBodySprite.width = 64;
+      birdBodySprite.height = 64;
       birdBodyCtx.save();
-      birdBodyCtx.translate(34, 34);
+      birdBodyCtx.translate(32, 32);
 
-      const aura = birdBodyCtx.createRadialGradient(0, 0, 4, 0, 0, 30);
-      aura.addColorStop(0, "rgba(255, 210, 122, 0.35)");
+      const aura = birdBodyCtx.createRadialGradient(0, 0, 4, 0, 0, 28);
+      aura.addColorStop(0, "rgba(255, 210, 122, 0.32)");
       aura.addColorStop(1, "rgba(255, 210, 122, 0)");
       birdBodyCtx.fillStyle = aura;
       birdBodyCtx.beginPath();
-      birdBodyCtx.arc(0, 0, 30, 0, Math.PI * 2);
+      birdBodyCtx.arc(0, 0, 28, 0, Math.PI * 2);
       birdBodyCtx.fill();
 
       const bodyGrad = birdBodyCtx.createLinearGradient(-16, -16, 16, 16);
@@ -670,7 +658,6 @@
       birdBodyCtx.fill();
       birdBodyCtx.restore();
 
-      // 5. Bird Wing Sprite (26x18)
       birdWingSprite.width = 26;
       birdWingSprite.height = 18;
       birdWingCtx.save();
@@ -686,73 +673,9 @@
       birdWingCtx.restore();
     }
 
-    function drawPipeToOffscreen(targetCtx, x, y, w, h, isTop) {
-      targetCtx.clearRect(0, 0, PIPE_SPRITE_W, PIPE_SPRITE_H);
-
-      const grad = targetCtx.createLinearGradient(x, 0, x + w, 0);
-      grad.addColorStop(0, "#1c150e");
-      grad.addColorStop(0.35, "#2f2316");
-      grad.addColorStop(0.7, "#1a130c");
-      grad.addColorStop(1, "#120d08");
-
-      targetCtx.fillStyle = grad;
-      targetCtx.fillRect(x, y, w, h);
-
-      // Subtle inner vertical cyber-trim lines
-      targetCtx.fillStyle = "rgba(255, 210, 122, 0.08)";
-      targetCtx.fillRect(x + 8, y, 3, h);
-      targetCtx.fillRect(x + w - 11, y, 2, h);
-
-      targetCtx.strokeStyle = "#e0a030";
-      targetCtx.lineWidth = 2;
-      targetCtx.strokeRect(x + 1, y + 1, w - 2, h - 2);
-
-      const capH = 24;
-      const capY = isTop ? y + h - capH : y;
-
-      const capGrad = targetCtx.createLinearGradient(x - PIPE_CAP_OVERHANG, 0, x + w + PIPE_CAP_OVERHANG, 0);
-      capGrad.addColorStop(0, "#8f6118");
-      capGrad.addColorStop(0.45, "#ffd27a");
-      capGrad.addColorStop(1, "#7a5112");
-
-      targetCtx.fillStyle = capGrad;
-      targetCtx.beginPath();
-      targetCtx.roundRect(x - PIPE_CAP_OVERHANG, capY, w + PIPE_CAP_OVERHANG * 2, capH, 6);
-      targetCtx.fill();
-
-      targetCtx.strokeStyle = "#0c0906";
-      targetCtx.lineWidth = 1.5;
-      targetCtx.stroke();
-    }
-
-    function rebuildBackgroundCache() {
-      bgCanvas.width = Math.ceil(logicalW);
-      bgCanvas.height = LOGICAL_H;
-
-      const skyGrad = bgCtx.createLinearGradient(0, 0, 0, LOGICAL_H);
-      skyGrad.addColorStop(0, "#0c0906");
-      skyGrad.addColorStop(0.62, "#17110b");
-      skyGrad.addColorStop(1, "#22180e");
-      bgCtx.fillStyle = skyGrad;
-      bgCtx.fillRect(0, 0, bgCanvas.width, LOGICAL_H);
-
-      const glow = bgCtx.createRadialGradient(
-        bgCanvas.width * 0.5,
-        LOGICAL_H - GROUND_H,
-        20,
-        bgCanvas.width * 0.5,
-        LOGICAL_H - GROUND_H,
-        bgCanvas.width * 0.7
-      );
-      glow.addColorStop(0, "rgba(224, 160, 48, 0.14)");
-      glow.addColorStop(1, "rgba(12, 9, 6, 0)");
-      bgCtx.fillStyle = glow;
-      bgCtx.fillRect(0, 0, bgCanvas.width, LOGICAL_H);
-    }
-
     function resizeCanvas() {
-      // Cap devicePixelRatio at 1.5 for crisp visuals without Android GPU fill-rate drops
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      // Cap DPR at 1.25 for rock-solid 60 FPS on mid-range Android GPUs without frame queue stalls
+      dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       canvas.width = Math.round(vw * dpr);
@@ -760,10 +683,14 @@
       logicalW = Math.max(320, (vw / vh) * LOGICAL_H);
 
       bird.x = Math.round(Math.min(260, Math.max(96, logicalW * 0.24)));
-      rebuildBackgroundCache();
+
+      cachedSkyGrad = ctx.createLinearGradient(0, 0, 0, LOGICAL_H);
+      cachedSkyGrad.addColorStop(0, "#0c0906");
+      cachedSkyGrad.addColorStop(0.65, "#16100a");
+      cachedSkyGrad.addColorStop(1, "#21170d");
     }
 
-    buildStaticSprites();
+    buildBirdSprites();
     window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
 
@@ -771,14 +698,12 @@
     // 4. DYNAMIC ANTI-REPEAT OBSTACLES & PROGRESSIVE DIFFICULTY
     // =========================================================================
     function getDifficultyParams(currentScore) {
-      // Smoothly ramp scroll speed and tighten gap as score increases
       const speedRamp = Math.min(1, currentScore / 42);
       const speed = BASE_PIPE_SPEED + (MAX_PIPE_SPEED - BASE_PIPE_SPEED) * speedRamp;
 
       const gapRamp = Math.min(1, currentScore / 36);
       const gap = Math.round(BASE_PIPE_GAP - (BASE_PIPE_GAP - MIN_PIPE_GAP) * gapRamp);
 
-      // Moving obstacles unlock at score >= 6 with increasing frequency
       let moveChance = 0;
       if (currentScore >= 6) {
         moveChance = Math.min(0.78, 0.24 + (currentScore - 6) * 0.025);
@@ -810,7 +735,6 @@
       const minTop = margin;
       const maxTop = Math.max(minTop + 40, LOGICAL_H - GROUND_H - diff.gap - margin);
 
-      // Anti-Repeat Positioning: enforce >= 88px vertical shift from previous obstacle
       let candidateTop = minTop + Math.random() * (maxTop - minTop);
       if (Math.abs(candidateTop - lastSpawnTopH) < MIN_VERTICAL_SHIFT) {
         const canGoUp = lastSpawnTopH - MIN_VERTICAL_SHIFT >= minTop;
@@ -883,6 +807,7 @@
 
     function startGame() {
       if (player.isGuest || !player.userId) return;
+      AudioFX.unlock();
       resetRun();
       gameState = "PLAYING";
       startOverlay.classList.add("hidden");
@@ -896,14 +821,14 @@
       telemetry.taps++;
       AudioFX.flap();
 
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 5; i++) {
         spawnParticleFromPool(
           bird.x - 10,
           bird.y + 4,
           -60 - Math.random() * 90,
           (Math.random() - 0.5) * 120,
-          0.35 + Math.random() * 0.15,
-          2.5 + Math.random() * 2
+          0.32 + Math.random() * 0.14,
+          2.5 + Math.random() * 1.8
         );
       }
     }
@@ -1007,7 +932,45 @@
     });
 
     // =========================================================================
-    // 7. ZERO-GC UPDATE & SNAPPED OFFSCREEN RENDER LOOP
+    // 7. DIRECT VECTOR PIPE HELPER (ZERO HEAVY TEXTURE BLITS)
+    // =========================================================================
+    function drawCyberPillar(x, y, w, h, isTop) {
+      if (h <= 0) return;
+
+      // Outer gold frame
+      ctx.fillStyle = "#e0a030";
+      ctx.fillRect(x, y, w, h);
+
+      // Inner dark bronze core
+      ctx.fillStyle = "#1b140d";
+      ctx.fillRect(x + 2, y, w - 4, h);
+
+      // Metallic highlight stripe
+      ctx.fillStyle = "#2b2015";
+      ctx.fillRect(x + 10, y, 16, h);
+
+      // Subtle cyber-trim line
+      ctx.fillStyle = "rgba(255, 210, 122, 0.14)";
+      ctx.fillRect(x + 8, y, 2, h);
+
+      // Cap
+      const capH = 22;
+      const capY = isTop ? y + h - capH : y;
+      const capX = x - 6;
+      const capW = w + 12;
+
+      ctx.fillStyle = "#0c0906";
+      ctx.fillRect(capX - 1, capY - 1, capW + 2, capH + 2);
+
+      ctx.fillStyle = "#e0a030";
+      ctx.fillRect(capX, capY, capW, capH);
+
+      ctx.fillStyle = "#ffd27a";
+      ctx.fillRect(capX + 10, capY + 2, 22, capH - 4);
+    }
+
+    // =========================================================================
+    // 8. FREEZE-GUARDED UPDATE & RENDER LOOP
     // =========================================================================
     let lastTime = performance.now();
 
@@ -1106,13 +1069,13 @@
 
     function render() {
       const scale = canvas.height / LOGICAL_H;
-      ctx.save();
-      ctx.scale(scale, scale);
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
 
-      // 1. Blit pre-rendered static background canvas
-      ctx.drawImage(bgCanvas, 0, 0);
+      // 1. Direct GPU sky fill
+      ctx.fillStyle = cachedSkyGrad || "#0c0906";
+      ctx.fillRect(0, 0, logicalW, LOGICAL_H);
 
-      // 2. Render stars (batched by alpha bucket, zero string allocations)
+      // 2. Render stars batched by alpha
       for (let b = 0; b < 3; b++) {
         ctx.fillStyle = STAR_FILLS[b];
         for (let i = 0; i < STAR_COUNT; i++) {
@@ -1123,27 +1086,25 @@
         }
       }
 
-      // 3. Render full-height pre-rendered obstacle pillars with snapped coordinates
+      // 3. Direct vector cyber-pillars
       const playfieldBottom = LOGICAL_H - GROUND_H;
       for (let i = 0; i < PIPE_POOL_SIZE; i++) {
         const p = pipePool[i];
         if (!p.active) continue;
 
-        const drawX = Math.round(p.x - PIPE_CAP_OVERHANG);
+        const drawX = Math.round(p.x);
         const topH = Math.round(p.topH);
         const bottomY = Math.round(p.topH + p.gap);
 
         if (topH > 0) {
-          // Shift full-height sprite upward so its bottom cap aligns cleanly at topH
-          ctx.drawImage(pipeTopSprite, drawX, topH - PIPE_SPRITE_H);
+          drawCyberPillar(drawX, 0, PIPE_WIDTH, topH, true);
         }
         if (bottomY < playfieldBottom) {
-          // Draw full-height sprite starting at bottomY (ground renders on top cleanly)
-          ctx.drawImage(pipeBottomSprite, drawX, bottomY);
+          drawCyberPillar(drawX, bottomY, PIPE_WIDTH, playfieldBottom - bottomY, false);
         }
       }
 
-      // 4. Render active particles from pool
+      // 4. Render active particles
       for (let i = 0; i < PARTICLE_POOL_SIZE; i++) {
         const pt = particlePool[i];
         if (!pt.active) continue;
@@ -1155,18 +1116,24 @@
       }
       ctx.globalAlpha = 1;
 
-      // 5. Render seamless scrolling ground tiles
+      // 5. Direct vector scrolling ground
       const groundY = LOGICAL_H - GROUND_H;
+      ctx.fillStyle = "#120d08";
+      ctx.fillRect(0, groundY, logicalW, GROUND_H);
+      ctx.fillStyle = "#e0a030";
+      ctx.fillRect(0, groundY, logicalW, 4);
+
+      ctx.fillStyle = "rgba(224, 160, 48, 0.16)";
       const startGx = -Math.round(groundOffset);
-      for (let gx = startGx; gx < logicalW + 96; gx += 96) {
-        ctx.drawImage(groundTileCanvas, gx, groundY);
+      for (let gx = startGx; gx < logicalW + 48; gx += 48) {
+        ctx.fillRect(gx + 10, groundY + 8, 22, 12);
       }
 
-      // 6. Render pre-rendered bird sprite with snapped position
+      // 6. Render bird sprite
       ctx.save();
       ctx.translate(Math.round(bird.x), Math.round(bird.y));
       ctx.rotate(bird.rotation);
-      ctx.drawImage(birdBodySprite, -34, -34);
+      ctx.drawImage(birdBodySprite, -32, -32);
       const wingY = Math.round(Math.sin(bird.wingPhase) * 4.5);
       ctx.drawImage(birdWingSprite, -17, -7 + wingY);
       ctx.restore();
@@ -1178,13 +1145,13 @@
         ctx.fillRect(0, 0, logicalW, LOGICAL_H);
         ctx.globalAlpha = 1;
       }
-
-      ctx.restore();
     }
 
     function loop(now) {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      const rawDt = (now - lastTime) / 1000;
       lastTime = now;
+      // Freeze-recovery guard: if OS/WebView stalls > 33ms, clamp to 1 frame (16.7ms) so game resumes smoothly without jumping
+      const dt = rawDt > 0.033 ? 0.0167 : Math.max(0.001, rawDt);
       update(dt);
       render();
       requestAnimationFrame(loop);
