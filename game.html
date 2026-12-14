@@ -374,6 +374,7 @@
     // 1. KLM ESPORTS CONFIGURATION & IDENTITY
     // =========================================================================
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyLUpiEGhZqm7EA-uQabkqHtGyDvFWPrnOL5VSM2h4gCvWcHGXSG0plVf6URDrYObIO/exec";
+    const CLIENT_TOKEN = "KLM_CB_2027_VERIFIED";
     const ALLOWED_ORIGINS = [
       "https://klmesports.github.io",
       "https://klm-esports.github.io",
@@ -495,12 +496,10 @@
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
 
-    // Fixed logical vertical scale guarantees fair-play parity across mobile & PC
     const LOGICAL_H = 720;
     let logicalW = 405;
     let dpr = 1;
 
-    // Physics constants calibrated to LOGICAL_H = 720
     const GRAVITY = 1650;      // px/s^2
     const FLAP_VEL = -505;     // px/s
     const PIPE_SPEED = 245;    // px/s
@@ -525,7 +524,6 @@
     let score = 0;
     let flashAlpha = 0;
 
-    // Anti-cheat telemetry counters
     let telemetry = {
       startTime: 0,
       taps: 0
@@ -539,7 +537,6 @@
       canvas.height = Math.floor(vh * dpr);
       logicalW = Math.max(320, (vw / vh) * LOGICAL_H);
 
-      // Position bird proportionally on wide PC vs narrow mobile screens
       bird.x = Math.min(260, Math.max(96, logicalW * 0.24));
 
       if (stars.length === 0) {
@@ -629,7 +626,9 @@
       gameOverOverlay.classList.remove("hidden");
 
       const durationMs = Math.max(1, Math.round(performance.now() - telemetry.startTime));
+      const durationSec = Math.round((durationMs / 1000) * 100) / 100;
       const payload = {
+        clientToken: CLIENT_TOKEN,
         gameId: player.gameId,
         userId: player.userId,
         name: player.name,
@@ -637,7 +636,9 @@
         score: score,
         playedAt: new Date().toISOString(),
         durationMs: durationMs,
-        taps: telemetry.taps
+        durationSec: durationSec,
+        taps: telemetry.taps,
+        tapCount: telemetry.taps
       };
 
       submitGameScore(payload);
@@ -663,9 +664,11 @@
           body: JSON.stringify(payload)
         });
         const data = await res.json();
-        if (data && data.status === "success") {
+        if (data && (data.status === "success" || data.status === "updated" || data.status === "created" || data.status === "kept_best")) {
           submitStatusEl.className = "status-line ok";
-          submitStatusEl.textContent = "Score verified & saved to leaderboard.";
+          submitStatusEl.textContent = data.action === "updated"
+            ? `New High Score (${data.newHighScore}) saved!`
+            : (data.message || "Score verified & saved to leaderboard.");
         } else {
           submitStatusEl.className = "status-line err";
           submitStatusEl.textContent = (data && data.message) || "Score rejected by server.";
@@ -715,7 +718,6 @@
     let lastTime = performance.now();
 
     function update(dt) {
-      // Ambient stars & ground scroll
       const scrollMult = gameState === "GAMEOVER" ? 0 : (gameState === "PLAYING" ? 1 : 0.45);
       groundOffset = (groundOffset + PIPE_SPEED * scrollMult * dt) % 48;
 
@@ -744,7 +746,6 @@
 
       if (gameState !== "PLAYING") return;
 
-      // Bird physics
       bird.vy += GRAVITY * dt;
       bird.y += bird.vy * dt;
       bird.wingPhase += dt * (bird.vy < 0 ? 18 : 9);
@@ -752,24 +753,20 @@
       const targetRot = Math.max(-0.48, Math.min(1.25, bird.vy / 580));
       bird.rotation += (targetRot - bird.rotation) * Math.min(1, dt * 14);
 
-      // Ceiling clamp
       if (bird.y - bird.radius < 12) {
         bird.y = 12 + bird.radius;
         bird.vy = 0;
       }
 
-      // Ground collision
       if (bird.y + bird.radius >= LOGICAL_H - GROUND_H) {
         bird.y = LOGICAL_H - GROUND_H - bird.radius;
         triggerGameOver();
         return;
       }
 
-      // Pipes movement & collision
       for (const p of pipes) {
         p.x -= PIPE_SPEED * dt;
 
-        // Score check
         if (!p.passed && p.x + PIPE_WIDTH * 0.5 < bird.x) {
           p.passed = true;
           score++;
@@ -777,7 +774,6 @@
           AudioFX.score();
         }
 
-        // Forgiving hitbox (82% of visual radius) for crisp feel
         const hitR = bird.radius * 0.82;
         const inPipeX = bird.x + hitR > p.x && bird.x - hitR < p.x + PIPE_WIDTH;
         if (inPipeX) {
@@ -790,7 +786,6 @@
         }
       }
 
-      // Recycle off-screen pipes & keep horizon filled on wide PC monitors
       if (pipes.length && pipes[0].x + PIPE_WIDTH < -40) {
         pipes.shift();
       }
@@ -810,12 +805,10 @@
       ctx.fillStyle = grad;
       ctx.fillRect(x, y, w, h);
 
-      // Gold neon edge trim
       ctx.strokeStyle = "#e0a030";
       ctx.lineWidth = 2;
       ctx.strokeRect(x + 1, y, w - 2, h);
 
-      // Pipe lip cap
       const capH = 24;
       const capOverhang = 6;
       const capY = isTop ? y + h - capH : y;
@@ -840,7 +833,6 @@
       ctx.translate(bird.x, bird.y);
       ctx.rotate(bird.rotation);
 
-      // Outer golden aura
       const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, 30);
       aura.addColorStop(0, "rgba(255, 210, 122, 0.35)");
       aura.addColorStop(1, "rgba(255, 210, 122, 0)");
@@ -849,7 +841,6 @@
       ctx.arc(0, 0, 30, 0, Math.PI * 2);
       ctx.fill();
 
-      // Body
       const bodyGrad = ctx.createLinearGradient(-16, -16, 16, 16);
       bodyGrad.addColorStop(0, "#ffe4a3");
       bodyGrad.addColorStop(0.55, "#e0a030");
@@ -862,7 +853,6 @@
       ctx.strokeStyle = "#0c0906";
       ctx.stroke();
 
-      // Visor / Eye
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
       ctx.arc(8, -5, 5.5, 0, Math.PI * 2);
@@ -872,7 +862,6 @@
       ctx.arc(9.8, -5, 2.6, 0, Math.PI * 2);
       ctx.fill();
 
-      // Beak
       ctx.fillStyle = "#ff6b35";
       ctx.beginPath();
       ctx.moveTo(15, -1);
@@ -881,7 +870,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Animated Wing
       const wingY = Math.sin(bird.wingPhase) * 4.5;
       ctx.fillStyle = "#fff1cc";
       ctx.beginPath();
@@ -899,7 +887,6 @@
       ctx.save();
       ctx.scale(scale, scale);
 
-      // Deep dark-gold atmospheric background
       const skyGrad = ctx.createLinearGradient(0, 0, 0, LOGICAL_H);
       skyGrad.addColorStop(0, "#0c0906");
       skyGrad.addColorStop(0.62, "#17110b");
@@ -907,14 +894,12 @@
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, logicalW, LOGICAL_H);
 
-      // Subtle horizon glow
       const glow = ctx.createRadialGradient(logicalW * 0.5, LOGICAL_H - GROUND_H, 20, logicalW * 0.5, LOGICAL_H - GROUND_H, logicalW * 0.7);
       glow.addColorStop(0, "rgba(224, 160, 48, 0.14)");
       glow.addColorStop(1, "rgba(12, 9, 6, 0)");
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, logicalW, LOGICAL_H);
 
-      // Ambient gold dust particles / stars
       for (const st of stars) {
         if (st.x <= logicalW + 10) {
           ctx.fillStyle = `rgba(255, 210, 122, ${st.a})`;
@@ -924,14 +909,12 @@
         }
       }
 
-      // Pipes
       for (const p of pipes) {
         drawPipe(p.x, 0, PIPE_WIDTH, p.topH, true);
         const bottomY = p.topH + PIPE_GAP;
         drawPipe(p.x, bottomY, PIPE_WIDTH, LOGICAL_H - GROUND_H - bottomY, false);
       }
 
-      // Thruster trail particles
       for (const pt of particles) {
         const alpha = Math.max(0, pt.life / pt.maxLife);
         ctx.fillStyle = `rgba(255, 210, 122, ${alpha * 0.85})`;
@@ -940,16 +923,13 @@
         ctx.fill();
       }
 
-      // Ground strip
       const groundY = LOGICAL_H - GROUND_H;
       ctx.fillStyle = "#120d08";
       ctx.fillRect(0, groundY, logicalW, GROUND_H);
 
-      // Gold top rail on ground
       ctx.fillStyle = "#e0a030";
       ctx.fillRect(0, groundY, logicalW, 4);
 
-      // Diagonal hazard stripes
       ctx.fillStyle = "rgba(224, 160, 48, 0.15)";
       for (let gx = -48 - groundOffset; gx < logicalW + 48; gx += 48) {
         ctx.beginPath();
@@ -961,10 +941,8 @@
         ctx.fill();
       }
 
-      // Bird
       drawBird();
 
-      // Hit impact flash
       if (flashAlpha > 0) {
         ctx.fillStyle = `rgba(255, 210, 122, ${flashAlpha})`;
         ctx.fillRect(0, 0, logicalW, LOGICAL_H);
@@ -981,7 +959,6 @@
       requestAnimationFrame(loop);
     }
 
-    // Boot
     syncPlayerUI();
     requestAnimationFrame(loop);
   </script>
