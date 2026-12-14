@@ -342,11 +342,11 @@
     <div class="card">
       <div class="tag">KLM Esports Engine</div>
       <h1>Loading Arena</h1>
-      <p>Caching graphics &amp; audio buffers locally for zero-lag gameplay...</p>
+      <p>Preparing graphics &amp; audio buffers for zero-lag gameplay...</p>
       <div class="progress-track">
         <div class="progress-fill" id="loaderBar"></div>
       </div>
-      <div class="progress-text" id="loaderText">Initializing GPU Memory... 0%</div>
+      <div class="progress-text" id="loaderText">Initializing Arena... 0%</div>
     </div>
   </div>
 
@@ -367,7 +367,7 @@
     <div class="card">
       <div class="tag">2027 Tournament Edition</div>
       <h1>Clumsy Bird</h1>
-      <p>Navigate through the golden cyber-pillars. Adapt to shifting lanes and moving gates—each gate cleared adds +1 point to your tournament standing.</p>
+      <p>Navigate through the golden cyber-pillars. Adapt to shifting lanes and moving gates—new session high scores sync automatically to the leaderboard.</p>
       <button class="btn" id="startBtn">Tap or Press Space to Fly</button>
       <div class="controls-hint">
         <span><span class="key-chip">TAP</span> Mobile</span>
@@ -391,8 +391,8 @@
           <div class="num" id="bestScore">0</div>
         </div>
       </div>
-      <button class="btn" id="playAgainBtn" disabled>Saving Score...</button>
-      <div class="status-line" id="submitStatus">Syncing score with KLM Esports...</div>
+      <button class="btn" id="playAgainBtn">Play Again</button>
+      <div class="status-line" id="submitStatus"></div>
     </div>
   </div>
 
@@ -402,7 +402,7 @@
     // =========================================================================
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyLUpiEGhZqm7EA-uQabkqHtGyDvFWPrnOL5VSM2h4gCvWcHGXSG0plVf6URDrYObIO/exec";
     const CLIENT_TOKEN = "KLM_CB_2027_VERIFIED";
-    const CACHE_NAME = "klm-clumsy-bird-v3";
+    const CACHE_NAME = "klm-clumsy-bird-v4";
     const ALLOWED_ORIGINS = [
       "https://klmesports.github.io",
       "https://klm-esports.github.io",
@@ -473,13 +473,21 @@
     });
 
     // =========================================================================
-    // 2. OFFLINE AUDIO CONTEXT PRE-RENDERED ENGINE (ZERO RUNTIME STALLS)
+    // 2. INSTANT-WAKE PRE-BUFFERED AUDIO ENGINE (NO FIRST-TAP SILENCE)
     // =========================================================================
     const AudioFX = (() => {
       let ctx = null;
       let muted = false;
       let buffersReady = false;
       const buffers = { flap: null, score: null, hit: null };
+
+      function ensureCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        return ctx;
+      }
 
       function renderOfflineBuffer(sampleRate, duration, fn) {
         const len = Math.max(1, Math.floor(sampleRate * duration));
@@ -493,12 +501,9 @@
           }
           return buf;
         }
-        if (!ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) ctx = new AudioCtx();
-        }
-        if (!ctx) return null;
-        const buf = ctx.createBuffer(1, len, sampleRate);
+        const c = ensureCtx();
+        if (!c) return null;
+        const buf = c.createBuffer(1, len, sampleRate);
         const data = buf.getChannelData(0);
         for (let i = 0; i < len; i++) {
           data[i] = fn(i / sampleRate, duration);
@@ -516,7 +521,7 @@
           const freq = 340 * Math.pow(560 / 340, t / d);
           phase += freq / sr;
           const tri = 4 * Math.abs((phase % 1) - 0.5) - 1;
-          const env = 0.14 * Math.pow(0.001 / 0.14, t / d);
+          const env = 0.15 * Math.pow(0.001 / 0.15, t / d);
           return tri * env;
         });
 
@@ -526,13 +531,13 @@
           if (t < 0.07) {
             const f = 660 * Math.pow(880 / 660, t / 0.07);
             p1 += f / sr;
-            const env = 0.15 * Math.pow(0.01, t / 0.07);
+            const env = 0.16 * Math.pow(0.01, t / 0.07);
             return Math.sin(p1 * Math.PI * 2) * env;
           } else {
             const t2 = t - 0.07;
             const f = 880 * Math.pow(1180 / 880, t2 / 0.13);
             p2 += f / sr;
-            const env = 0.14 * Math.pow(0.005, t2 / 0.13);
+            const env = 0.15 * Math.pow(0.005, t2 / 0.13);
             return Math.sin(p2 * Math.PI * 2) * env;
           }
         });
@@ -551,21 +556,32 @@
       }
 
       function unlock() {
-        if (!ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) ctx = new AudioCtx();
-        }
-        if (ctx && ctx.state === "suspended") {
-          ctx.resume().catch(() => {});
+        const c = ensureCtx();
+        if (c && c.state === "suspended") {
+          c.resume().catch(() => {});
         }
       }
 
       function play(buf) {
-        if (muted || !ctx || !buf || ctx.state !== "running") return;
-        const src = ctx.createBufferSource();
-        src.buffer = buf;
-        src.connect(ctx.destination);
-        src.start(0);
+        if (muted || !buf) return;
+        const c = ensureCtx();
+        if (!c || c.state === "closed") return;
+
+        const triggerSource = () => {
+          try {
+            const src = c.createBufferSource();
+            src.buffer = buf;
+            src.connect(c.destination);
+            src.start(0);
+          } catch (e) {}
+        };
+
+        // Never drop the first tap sound while AudioContext transitions from 'suspended' to 'running'
+        if (c.state === "suspended") {
+          c.resume().then(triggerSource).catch(() => {});
+        } else {
+          triggerSource();
+        }
       }
 
       return {
@@ -590,7 +606,7 @@
     });
 
     // =========================================================================
-    // 3. GPU IMAGEBITMAP PRELOADER & LOCAL CACHE ENGINE
+    // 3. ZERO-BLANK-SCREEN DIRECT SPRITE & VECTOR ENGINE
     // =========================================================================
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d", { alpha: false });
@@ -599,6 +615,8 @@
     let logicalW = 405;
     let dpr = 1;
     let cachedSkyGrad = null;
+    let lastMeasuredVw = 0;
+    let lastMeasuredVh = 0;
 
     // Physics & Progressive Difficulty Constants
     const GRAVITY = 1650;            // px/s^2
@@ -673,23 +691,10 @@
       taps: 0
     };
 
-    // GPU-resident ImageBitmaps (fallback to canvas if createImageBitmap unavailable)
-    const gpuSprites = {
-      birdBody: null,
-      birdWing: null,
-      pillarCap: null
-    };
-
-    async function toGpuBitmap(sourceCanvas) {
-      if (typeof createImageBitmap === "function") {
-        try {
-          return await createImageBitmap(sourceCanvas);
-        } catch (e) {
-          return sourceCanvas;
-        }
-      }
-      return sourceCanvas;
-    }
+    // Reliable Offscreen Canvas Sprites (Always valid across all Android WebViews)
+    const birdBodySprite = document.createElement("canvas");
+    const birdWingSprite = document.createElement("canvas");
+    const pillarCapSprite = document.createElement("canvas");
 
     async function buildAndCacheAssets() {
       const updateProgress = (pct, label) => {
@@ -697,18 +702,17 @@
         loaderText.textContent = `${label} ${pct}%`;
       };
 
-      updateProgress(15, "Pre-rendering Audio Buffers...");
-      await new Promise(r => setTimeout(r, 30));
+      updateProgress(20, "Pre-rendering Audio Buffers...");
+      await new Promise(r => setTimeout(r, 25));
       AudioFX.prebuildBuffers();
 
-      updateProgress(45, "Decoding Bird GPU Textures...");
-      await new Promise(r => setTimeout(r, 30));
+      updateProgress(55, "Rendering Arena Sprites...");
+      await new Promise(r => setTimeout(r, 25));
 
-      // 1. Bird Body
-      const bCanvas = document.createElement("canvas");
-      bCanvas.width = 64;
-      bCanvas.height = 64;
-      const bCtx = bCanvas.getContext("2d");
+      // 1. Bird Body Sprite
+      birdBodySprite.width = 64;
+      birdBodySprite.height = 64;
+      const bCtx = birdBodySprite.getContext("2d");
       bCtx.save();
       bCtx.translate(32, 32);
 
@@ -749,13 +753,11 @@
       bCtx.closePath();
       bCtx.fill();
       bCtx.restore();
-      gpuSprites.birdBody = await toGpuBitmap(bCanvas);
 
-      // 2. Bird Wing
-      const wCanvas = document.createElement("canvas");
-      wCanvas.width = 26;
-      wCanvas.height = 18;
-      const wCtx = wCanvas.getContext("2d");
+      // 2. Bird Wing Sprite
+      birdWingSprite.width = 26;
+      birdWingSprite.height = 18;
+      const wCtx = birdWingSprite.getContext("2d");
       wCtx.save();
       wCtx.translate(13, 9);
       wCtx.rotate(-0.25);
@@ -767,27 +769,21 @@
       wCtx.lineWidth = 1.5;
       wCtx.stroke();
       wCtx.restore();
-      gpuSprites.birdWing = await toGpuBitmap(wCanvas);
 
-      updateProgress(75, "Caching Pillar Caps to GPU...");
-      await new Promise(r => setTimeout(r, 30));
-
-      // 3. Pillar Cap Sprite (88x24)
-      const capCanvas = document.createElement("canvas");
-      capCanvas.width = PIPE_WIDTH + 14;
-      capCanvas.height = 24;
-      const cCtx = capCanvas.getContext("2d");
+      // 3. Pillar Cap Sprite
+      pillarCapSprite.width = PIPE_WIDTH + 14;
+      pillarCapSprite.height = 24;
+      const cCtx = pillarCapSprite.getContext("2d");
       cCtx.fillStyle = "#0c0906";
-      cCtx.fillRect(0, 0, capCanvas.width, 24);
-      const capGrad = cCtx.createLinearGradient(0, 0, capCanvas.width, 0);
+      cCtx.fillRect(0, 0, pillarCapSprite.width, 24);
+      const capGrad = cCtx.createLinearGradient(0, 0, pillarCapSprite.width, 0);
       capGrad.addColorStop(0, "#8f6118");
       capGrad.addColorStop(0.45, "#ffd27a");
       capGrad.addColorStop(1, "#7a5112");
       cCtx.fillStyle = capGrad;
-      cCtx.fillRect(1, 1, capCanvas.width - 2, 22);
-      gpuSprites.pillarCap = await toGpuBitmap(capCanvas);
+      cCtx.fillRect(1, 1, pillarCapSprite.width - 2, 22);
 
-      updateProgress(92, "Saving Game Shell to Browser Cache...");
+      updateProgress(85, "Caching Game Shell...");
       if ("caches" in window) {
         try {
           const cache = await caches.open(CACHE_NAME);
@@ -796,22 +792,28 @@
           if (!cached) {
             await cache.add(pageUrl);
           }
-        } catch (err) {
-          // Ignore cache errors in restricted iframes
-        }
+        } catch (err) {}
       }
 
       updateProgress(100, "Arena Ready!");
-      await new Promise(r => setTimeout(r, 120));
+      await new Promise(r => setTimeout(r, 80));
 
+      resizeCanvas(true);
       assetsLoaded = true;
       syncPlayerUI();
     }
 
-    function resizeCanvas() {
+    function resizeCanvas(force = false) {
+      const vw = window.innerWidth || document.documentElement.clientWidth || 0;
+      const vh = window.innerHeight || document.documentElement.clientHeight || 0;
+      if (vw <= 0 || vh <= 0) return false;
+      if (!force && vw === lastMeasuredVw && vh === lastMeasuredVh && canvas.width > 0 && canvas.height > 0) {
+        return true;
+      }
+
+      lastMeasuredVw = vw;
+      lastMeasuredVh = vh;
       dpr = Math.min(window.devicePixelRatio || 1, 1.25);
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
       canvas.width = Math.round(vw * dpr);
       canvas.height = Math.round(vh * dpr);
       logicalW = Math.max(320, (vw / vh) * LOGICAL_H);
@@ -822,10 +824,11 @@
       cachedSkyGrad.addColorStop(0, "#0c0906");
       cachedSkyGrad.addColorStop(0.65, "#16100a");
       cachedSkyGrad.addColorStop(1, "#21170d");
+      return true;
     }
 
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
+    window.addEventListener("resize", () => resizeCanvas(true));
+    resizeCanvas(true);
 
     // =========================================================================
     // 4. DYNAMIC ANTI-REPEAT OBSTACLES & PROGRESSIVE DIFFICULTY
@@ -916,6 +919,7 @@
     }
 
     function resetRun() {
+      resizeCanvas(true);
       score = 0;
       hudScore.textContent = "0";
       bird.y = LOGICAL_H * 0.44;
@@ -934,7 +938,9 @@
         nextX += getRandomSpacing();
       }
 
-      telemetry.startTime = performance.now();
+      const now = performance.now();
+      lastTime = now;
+      telemetry.startTime = now;
       telemetry.taps = 0;
     }
 
@@ -972,41 +978,55 @@
       flashAlpha = 0.65;
       AudioFX.hit();
 
-      if (score > sessionBest) sessionBest = score;
+      const isNewSessionHigh = score > sessionBest && score > 0;
+      if (score > sessionBest) {
+        sessionBest = score;
+      }
+
       finalScoreEl.textContent = String(score);
       bestScoreEl.textContent = String(sessionBest);
-
-      // Lock Play Again button until score is saved to leaderboard
-      isSubmittingScore = true;
-      playAgainBtn.disabled = true;
-      playAgainBtn.textContent = "Saving Score...";
       gameOverOverlay.classList.remove("hidden");
 
-      const durationMs = Math.max(1, Math.round(performance.now() - telemetry.startTime));
-      const durationSec = Math.round((durationMs / 1000) * 100) / 100;
-      const payload = {
-        clientToken: CLIENT_TOKEN,
-        gameId: player.gameId,
-        userId: player.userId,
-        name: player.name,
-        ign: player.ign,
-        score: score,
-        playedAt: new Date().toISOString(),
-        durationMs: durationMs,
-        durationSec: durationSec,
-        taps: telemetry.taps,
-        tapCount: telemetry.taps
-      };
+      // Only save to Google Sheet when player beats their Session Best (> 0)
+      if (isNewSessionHigh) {
+        isSubmittingScore = true;
+        playAgainBtn.disabled = true;
+        playAgainBtn.textContent = "Saving High Score...";
 
-      submitGameScore(payload);
+        const durationMs = Math.max(1, Math.round(performance.now() - telemetry.startTime));
+        const durationSec = Math.round((durationMs / 1000) * 100) / 100;
+        const payload = {
+          clientToken: CLIENT_TOKEN,
+          gameId: player.gameId,
+          userId: player.userId,
+          name: player.name,
+          ign: player.ign,
+          score: score,
+          playedAt: new Date().toISOString(),
+          durationMs: durationMs,
+          durationSec: durationSec,
+          taps: telemetry.taps,
+          tapCount: telemetry.taps
+        };
+
+        submitGameScore(payload);
+      } else {
+        isSubmittingScore = false;
+        playAgainBtn.disabled = false;
+        playAgainBtn.textContent = "Play Again";
+        submitStatusEl.className = "status-line";
+        submitStatusEl.textContent = score === 0
+          ? "Score 0 — Beat your best to sync!"
+          : `Session Best: ${sessionBest} (Beat ${sessionBest} to update leaderboard)`;
+      }
     }
 
     // =========================================================================
-    // 5. BACKEND SCORE SUBMISSION (UNLOCKS PLAY AGAIN ONLY AFTER COMPLETION)
+    // 5. HIGH-SCORE-ONLY BACKEND SCORE SUBMISSION
     // =========================================================================
     async function submitGameScore(payload) {
       submitStatusEl.className = "status-line";
-      submitStatusEl.textContent = "Recording score to KLM Esports...";
+      submitStatusEl.textContent = `New Session High (${payload.score})! Syncing...`;
 
       if (!SCRIPT_URL || SCRIPT_URL.includes("PASTE_")) {
         submitStatusEl.className = "status-line err";
@@ -1027,15 +1047,15 @@
         if (data && (data.status === "success" || data.status === "updated" || data.status === "created" || data.status === "kept_best")) {
           submitStatusEl.className = "status-line ok";
           submitStatusEl.textContent = data.action === "updated"
-            ? `New High Score (${data.newHighScore}) saved!`
-            : (data.message || "Score verified & saved to leaderboard.");
+            ? `New All-Time High Score (${data.newHighScore}) saved!`
+            : (data.message || `Session Best (${payload.score}) synced!`);
         } else {
           submitStatusEl.className = "status-line err";
           submitStatusEl.textContent = (data && data.message) || "Score rejected by server.";
         }
       } catch (err) {
         submitStatusEl.className = "status-line err";
-        submitStatusEl.textContent = "Network error while saving score.";
+        submitStatusEl.textContent = "Network error while saving high score.";
       } finally {
         isSubmittingScore = false;
         playAgainBtn.disabled = false;
@@ -1096,13 +1116,11 @@
       ctx.fillRect(x + 8, y, 2, h);
 
       const capY = isTop ? y + h - 24 : y;
-      if (gpuSprites.pillarCap) {
-        ctx.drawImage(gpuSprites.pillarCap, x - 7, capY);
-      }
+      ctx.drawImage(pillarCapSprite, x - 7, capY);
     }
 
     // =========================================================================
-    // 8. FREEZE-GUARDED UPDATE & RENDER LOOP
+    // 8. ZERO-BLANK-SCREEN UPDATE & RENDER LOOP
     // =========================================================================
     let lastTime = performance.now();
 
@@ -1198,6 +1216,11 @@
     }
 
     function render() {
+      // Self-heal if iframe was initialized while hidden (0x0 viewport)
+      if (canvas.width === 0 || canvas.height === 0 || window.innerWidth !== lastMeasuredVw || window.innerHeight !== lastMeasuredVh) {
+        if (!resizeCanvas(true)) return;
+      }
+
       const scale = canvas.height / LOGICAL_H;
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
 
@@ -1259,16 +1282,14 @@
         ctx.fillRect(gx + 10, groundY + 8, 22, 12);
       }
 
-      // 6. Render GPU-resident bird sprites
-      if (gpuSprites.birdBody && gpuSprites.birdWing) {
-        ctx.save();
-        ctx.translate(Math.round(bird.x), Math.round(bird.y));
-        ctx.rotate(bird.rotation);
-        ctx.drawImage(gpuSprites.birdBody, -32, -32);
-        const wingY = Math.round(Math.sin(bird.wingPhase) * 4.5);
-        ctx.drawImage(gpuSprites.birdWing, -17, -7 + wingY);
-        ctx.restore();
-      }
+      // 6. Render bird sprites
+      ctx.save();
+      ctx.translate(Math.round(bird.x), Math.round(bird.y));
+      ctx.rotate(bird.rotation);
+      ctx.drawImage(birdBodySprite, -32, -32);
+      const wingY = Math.round(Math.sin(bird.wingPhase) * 4.5);
+      ctx.drawImage(birdWingSprite, -17, -7 + wingY);
+      ctx.restore();
 
       // 7. Hit flash overlay
       if (flashAlpha > 0) {
