@@ -87,14 +87,13 @@
     position: fixed;
     inset: 0;
     z-index: 500;
-    background: radial-gradient(circle at center, rgba(23, 18, 12, 0.92) 0%, #0c0906 100%);
+    background: radial-gradient(circle at center, rgba(23, 18, 12, 0.94) 0%, #0c0906 100%);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     padding: 18px;
     text-align: center;
-    backdrop-filter: blur(4px);
   }
   .hidden { display: none !important; }
 
@@ -185,7 +184,7 @@
   .btn-gold:active { transform: scale(0.96); }
 
   .btn-outline {
-    background: rgba(23, 18, 12, 0.9);
+    background: rgba(23, 18, 12, 0.92);
     color: var(--gold-bright);
     border: 1px solid var(--border-gold);
     padding: 6px 11px;
@@ -220,9 +219,8 @@
   }
 
   .hud-pill {
-    background: rgba(23, 18, 12, 0.88);
+    background: rgba(23, 18, 12, 0.9);
     border: 1px solid var(--border-gold);
-    backdrop-filter: blur(6px);
     padding: 6px 12px;
     border-radius: 6px;
     display: flex;
@@ -261,7 +259,7 @@
     top: 62px;
     left: 12px;
     max-width: 360px;
-    background: rgba(23, 18, 12, 0.88);
+    background: rgba(23, 18, 12, 0.9);
     border-left: 3px solid var(--gold-main);
     border-top: 1px solid var(--border-gold);
     border-right: 1px solid var(--border-gold);
@@ -303,14 +301,14 @@
     color: var(--success);
   }
 
-  /* Dialogue Toast with Read-Aloud Replay Button */
+  /* Dialogue Toast */
   #dialogue-box {
     position: absolute;
     bottom: 88px;
     left: 50%;
     transform: translateX(-50%);
     width: min(580px, 86vw);
-    background: rgba(23, 18, 12, 0.95);
+    background: rgba(23, 18, 12, 0.96);
     border: 1px solid var(--gold-main);
     border-radius: 8px;
     padding: 10px 14px;
@@ -352,7 +350,7 @@
     top: 62px;
     right: 12px;
     width: 165px;
-    background: rgba(23, 18, 12, 0.88);
+    background: rgba(23, 18, 12, 0.9);
     border: 1px solid var(--border-gold);
     padding: 6px 10px;
     border-radius: 6px;
@@ -394,7 +392,7 @@
     width: 126px;
     height: 126px;
     border-radius: 50%;
-    background: rgba(23, 18, 12, 0.48);
+    background: rgba(23, 18, 12, 0.5);
     border: 2px solid rgba(224, 160, 48, 0.45);
     pointer-events: auto;
     display: flex;
@@ -433,7 +431,7 @@
     width: 66px;
     height: 66px;
     border-radius: 50%;
-    background: rgba(23, 18, 12, 0.88);
+    background: rgba(23, 18, 12, 0.9);
     border: 2px solid var(--gold-main);
     color: var(--gold-bright);
     font-size: 11px;
@@ -516,7 +514,63 @@
     height: 74px;
     border-radius: 50%;
     border: 2px solid var(--gold-main);
-    background: rgba(12, 9, 6, 0.9);
+    background: rgba(12, 9, 6, 0.92);
+  }
+
+
+  /* BGMI-Style Graphics Settings Modal */
+  .settings-group {
+    text-align: left;
+    margin-bottom: 14px;
+    background: #0c0906;
+    border: 1px solid var(--border-gold);
+    padding: 10px 12px;
+    border-radius: 8px;
+  }
+  .settings-label {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--gold-bright);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .pill-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .pill-row.two-col {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .seg-btn {
+    background: #17120c;
+    border: 1px solid var(--border-gold);
+    color: var(--text-muted);
+    padding: 8px 6px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.12s;
+  }
+  .seg-btn.selected {
+    background: linear-gradient(135deg, var(--gold-main), #b97d1c);
+    color: #0c0906;
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 10px rgba(224, 160, 48, 0.35);
+  }
+  .fps-badge {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--success);
+    background: #0c0906;
+    border: 1px solid var(--border-gold);
+    padding: 3px 8px;
+    border-radius: 4px;
   }
 
   .stat-grid {
@@ -597,7 +651,7 @@
     <div style="font-size:12px; color:var(--text-muted); background:#0c0906; padding:9px; border-radius:6px; border:1px solid var(--border-gold); margin-bottom:16px; line-height:1.45;">
       <b>നിയന്ത്രണങ്ങൾ:</b> ഇടത് ജോയ്സ്റ്റിക് / WASD (നടക്കാൻ) &bull; സ്ക്രീനിൽ സ്വൈപ്പ് ചെയ്യുക (ചുറ്റും നോക്കാൻ) &bull; കുനിയുക (C) &bull; ചാടുക (Space) &bull; സംസാരിക്കുക/എടുക്കുക (E)
     </div>
-    <button id="btn-start-mission" class="btn-gold">കളി തുടങ്ങാം</button>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;"><button id="btn-start-mission" class="btn-gold">കളി തുടങ്ങാം</button><button id="btn-open-gfx-start" class="btn-outline" style="padding:10px 16px; font-size:14px;">⚙️ ഗ്രാഫിക്സ് / FPS</button></div>
   </div>
 </div>
 
@@ -649,6 +703,57 @@
   </div>
 </div>
 
+
+<!-- BGMI-Style Graphics & FPS Settings Modal -->
+<div id="graphics-modal" class="overlay-screen hidden" style="z-index: 650;">
+  <div class="modal-card">
+    <div class="klm-badge">BGMI-STYLE DISPLAY &amp; PERFORMANCE</div>
+    <div class="game-title" style="font-size:24px; margin-bottom:12px;">ഗ്രാഫിക്സ് &amp; FPS സെറ്റിംഗ്സ്</div>
+
+    <div class="settings-group">
+      <div class="settings-label">
+        <span>ഗ്രാഫിക്സ് (Graphics Quality)</span>
+        <span id="gfx-desc-tag" style="font-size:11px; color:var(--success);">4GB RAM / Smooth</span>
+      </div>
+      <div class="pill-row" id="gfx-quality-row" style="grid-template-columns: repeat(5, 1fr);">
+        <button class="seg-btn" data-val="supersmooth">Super Smooth<br><span style="font-size:10px;">സൂപ്പർ സ്മൂത്ത്</span></button>
+        <button class="seg-btn" data-val="smooth">Smooth<br><span style="font-size:10px;">സ്മൂത്ത്</span></button>
+        <button class="seg-btn selected" data-val="balanced">Balanced<br><span style="font-size:10px;">ബാലൻസ്ഡ്</span></button>
+        <button class="seg-btn" data-val="hd">HD<br><span style="font-size:10px;">ഹൈ</span></button>
+        <button class="seg-btn" data-val="hdr">HDR<br><span style="font-size:10px;">അൾട്രാ</span></button>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <div class="settings-label">
+        <span>ഫ്രെയിം റേറ്റ് (Frame Rate / FPS)</span>
+        <span id="fps-desc-tag" style="font-size:11px; color:var(--gold-bright);">60 FPS Target</span>
+      </div>
+      <div class="pill-row" id="fps-limit-row">
+        <button class="seg-btn" data-val="30">Low<br><span style="font-size:10px;">30 FPS</span></button>
+        <button class="seg-btn" data-val="40">Medium<br><span style="font-size:10px;">40 FPS</span></button>
+        <button class="seg-btn selected" data-val="60">High<br><span style="font-size:10px;">60 FPS</span></button>
+        <button class="seg-btn" data-val="120">Extreme<br><span style="font-size:10px;">Max FPS</span></button>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <div class="settings-label">
+        <span>നിഴലുകൾ (Shadows)</span>
+        <span style="font-size:11px; color:var(--text-muted);">ഓഫ് ചെയ്താൽ വേഗത കൂടും</span>
+      </div>
+      <div class="pill-row two-col" id="shadows-row">
+        <button class="seg-btn" data-val="off">Disable (ഓഫ്)</button>
+        <button class="seg-btn selected" data-val="on">Enable (ഓൺ)</button>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:10px; justify-content:center; margin-top:14px;">
+      <button id="btn-close-graphics" class="btn-gold">സേവ് ചെയ്ത് തുടരുക</button>
+    </div>
+  </div>
+</div>
+
 <!-- Active HUD Layer -->
 <div id="hud-layer" class="hidden">
   <div class="top-hud">
@@ -669,6 +774,8 @@
     </div>
 
     <div class="hud-pill">
+      <span class="fps-badge" id="hud-fps-counter">60 FPS</span>
+      <button id="btn-open-graphics" class="btn-outline" title="ഗ്രാഫിക്സ് & FPS സെറ്റിംഗ്സ്">⚙️ ഗ്രാഫിക്സ്</button>
       <button id="btn-voice-toggle" class="btn-outline active" title="ശബ്ദ വായന ഓൺ/ഓഫ്">ശബ്ദം: ഓൺ</button>
       <button id="btn-toggle-touch" class="btn-outline">ടച്ച്: ഓട്ടോ</button>
       <button id="btn-camera-mode" class="btn-outline">ക്യാമറ: 3RD</button>
@@ -739,7 +846,7 @@
 <script>
 /**
  * ============================================================================
- * CIRCUIT BREAK: GPTC PUNALUR - HIGH-DETAIL 3D CAMPUS ENGINE (MALAYALAM + TTS)
+ * CIRCUIT BREAK: GPTC PUNALUR - 60 FPS OPTIMIZED ENGINE + FIXED STAIR PHYSICS
  * Integrated with KLM Esports iframe specification & Apps Script Backend
  * ============================================================================
  */
@@ -801,7 +908,7 @@ window.addEventListener("message", (event) => {
   }
 });
 
-// 2. Malayalam Voice Narrator (Web Speech API TTS + Fallback Tone)
+// 2. Malayalam Voice Narrator (Web Speech API TTS)
 let voiceEnabled = true;
 let lastSpokenText = "";
 let malayalamVoice = null;
@@ -831,9 +938,7 @@ function speakMalayalam(text, force = false) {
     utter.rate = 0.96;
     utter.pitch = 1.02;
     window.speechSynthesis.speak(utter);
-  } catch (e) {
-    // Silent fallback if browser blocks speech
-  }
+  } catch (e) {}
 }
 
 document.getElementById("btn-voice-toggle").addEventListener("click", (e) => {
@@ -857,7 +962,7 @@ document.getElementById("btn-read-obj").addEventListener("click", () => {
 });
 
 // 3. Touch Controls Auto-Detection & iPad Toggle
-let touchModeState = "AUTO"; // AUTO, ON, OFF
+let touchModeState = "AUTO";
 function updateTouchVisibility() {
   const isTouchDevice = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0);
   const showTouch = touchModeState === "ON" || (touchModeState === "AUTO" && isTouchDevice);
@@ -882,9 +987,7 @@ document.getElementById("btn-toggle-touch").addEventListener("click", () => {
 
 // 4. Web Audio Procedural Sound Effects
 class SoundEngine {
-  constructor() {
-    this.ctx = null;
-  }
+  constructor() { this.ctx = null; }
   init() {
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -916,7 +1019,7 @@ class SoundEngine {
 }
 const sfx = new SoundEngine();
 
-// 5. High-Detail Procedural PBR Textures (Diffuse + Bump Maps Cached in RAM)
+// 5. Procedural PBR Textures (Cached in RAM, Balanced Resolution for 60 FPS)
 const TextureCache = {};
 function createProceduralTexture(key, width, height, drawFn, repeatX = 1, repeatY = 1) {
   if (TextureCache[key]) return TextureCache[key];
@@ -929,75 +1032,114 @@ function createProceduralTexture(key, width, height, drawFn, repeatX = 1, repeat
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(repeatX, repeatY);
-  tex.anisotropy = 4;
+  tex.anisotropy = 2;
   TextureCache[key] = tex;
   return tex;
 }
 
 function buildAllTextures() {
-  // Laterite Red Kerala Soil + Pebbles & Grass Blades
-  createProceduralTexture("laterite", 512, 512, (ctx, w, h) => {
-    ctx.fillStyle = "#8a3c2a";
+  // BGMI Erangel-style Blended Laterite Soil + Grass Patches
+  createProceduralTexture("laterite", 256, 256, (ctx, w, h) => {
+    ctx.fillStyle = "#7d442d";
     ctx.fillRect(0, 0, w, h);
-    for (let i = 0; i < 4500; i++) {
+    for (let i = 0; i < 2200; i++) {
       const x = Math.random() * w;
       const y = Math.random() * h;
-      const r = 1 + Math.random() * 3.5;
-      ctx.fillStyle = Math.random() > 0.5 ? "#69281a" : "#a64d38";
+      const r = 1 + Math.random() * 2.8;
+      ctx.fillStyle = Math.random() > 0.5 ? "#5e301e" : "#96563b";
+      ctx.fillRect(x, y, r, r);
+    }
+    // Natural grass clusters blended into soil
+    for (let g = 0; g < 480; g++) {
+      ctx.fillStyle = Math.random() > 0.4 ? "rgba(58, 96, 44, 0.52)" : "rgba(78, 118, 54, 0.42)";
       ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.arc(Math.random() * w, Math.random() * h, 2 + Math.random() * 5, 0, Math.PI * 2);
       ctx.fill();
     }
-    // Subtle moss & grass tufts
-    for (let g = 0; g < 350; g++) {
-      ctx.fillStyle = "rgba(56, 102, 52, 0.45)";
-      ctx.fillRect(Math.random() * w, Math.random() * h, 3, 6);
-    }
-  }, 26, 26);
+  }, 28, 28);
 
-  // Laterite Bump Map for realistic 3D surface relief
-  createProceduralTexture("laterite_bump", 256, 256, (ctx, w, h) => {
+  createProceduralTexture("laterite_bump", 128, 128, (ctx, w, h) => {
     ctx.fillStyle = "#808080";
     ctx.fillRect(0, 0, w, h);
-    for (let i = 0; i < 2000; i++) {
-      const v = Math.floor(80 + Math.random() * 140);
+    for (let i = 0; i < 1100; i++) {
+      const v = Math.floor(75 + Math.random() * 150);
       ctx.fillStyle = `rgb(${v},${v},${v})`;
-      ctx.beginPath();
-      ctx.arc(Math.random() * w, Math.random() * h, 1.5 + Math.random() * 2.5, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
     }
-  }, 26, 26);
+  }, 28, 28);
 
-  // Realistic Curved Mangalore Terracotta Roof Tiles
-  createProceduralTexture("terracotta", 256, 256, (ctx, w, h) => {
+  // BGMI Fabric Weave & Wrinkle Bump Map for Realistic Clothing
+  createProceduralTexture("fabric_bump", 128, 128, (ctx, w, h) => {
+    ctx.fillStyle = "#808080";
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(105,105,105,0.45)";
+    ctx.lineWidth = 1;
+    for (let i = 0; i < w; i += 4) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, h); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(w, i); ctx.stroke();
+    }
+    // Subtle cloth folds
+    for (let f = 0; f < 14; f++) {
+      ctx.strokeStyle = f % 2 === 0 ? "rgba(165,165,165,0.35)" : "rgba(90,90,90,0.35)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, Math.random() * h);
+      ctx.quadraticCurveTo(w * 0.5, Math.random() * h, w, Math.random() * h);
+      ctx.stroke();
+    }
+  }, 2, 2);
+
+  // Concrete Walkway & Courtyard Paving Texture
+  createProceduralTexture("concrete_path", 128, 128, (ctx, w, h) => {
+    ctx.fillStyle = "#9e988e";
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "#787269";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(2, 2, w - 4, h - 4);
+    for (let i = 0; i < 450; i++) {
+      ctx.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)";
+      ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+    }
+  }, 4, 18);
+
+  // Wooden Classroom Door Texture
+  createProceduralTexture("wood_door", 128, 256, (ctx, w, h) => {
+    ctx.fillStyle = "#59351a";
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "#3b210e";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(4, 4, w - 8, h - 8);
+    ctx.strokeRect(16, 18, w - 32, h * 0.38);
+    ctx.strokeRect(16, h * 0.46, w - 32, h * 0.44);
+    ctx.fillStyle = "#d4af37";
+    ctx.beginPath();
+    ctx.arc(w - 22, h * 0.52, 5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  createProceduralTexture("terracotta", 128, 128, (ctx, w, h) => {
     const grad = ctx.createLinearGradient(0, 0, 0, h);
     grad.addColorStop(0, "#c44d27");
     grad.addColorStop(1, "#963316");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
-    for (let y = 0; y < h; y += 24) {
+    for (let y = 0; y < h; y += 16) {
       ctx.fillStyle = "rgba(40, 12, 4, 0.42)";
-      ctx.fillRect(0, y, w, 4);
-      for (let x = 0; x < w; x += 24) {
-        const tileGrad = ctx.createLinearGradient(x, y, x + 24, y);
-        tileGrad.addColorStop(0, "rgba(255,190,150,0.18)");
-        tileGrad.addColorStop(0.5, "rgba(0,0,0,0)");
-        tileGrad.addColorStop(1, "rgba(30,10,5,0.28)");
-        ctx.fillStyle = tileGrad;
-        ctx.fillRect(x, y, 24, 24);
+      ctx.fillRect(0, y, w, 3);
+      for (let x = 0; x < w; x += 16) {
+        ctx.fillStyle = "rgba(255,190,150,0.14)";
+        ctx.fillRect(x, y, 8, 16);
       }
     }
   }, 10, 5);
 
-  // Cream/Off-White Textured Wall Plaster with Subtle Weathering
-  createProceduralTexture("wall_cream", 256, 256, (ctx, w, h) => {
+  createProceduralTexture("wall_cream", 128, 128, (ctx, w, h) => {
     ctx.fillStyle = "#efe8da";
     ctx.fillRect(0, 0, w, h);
-    for (let i = 0; i < 1400; i++) {
+    for (let i = 0; i < 500; i++) {
       ctx.fillStyle = Math.random() > 0.5 ? "rgba(180,165,140,0.14)" : "rgba(255,255,255,0.2)";
       ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
     }
-    // Lower wall dampness gradient
     const damp = ctx.createLinearGradient(0, h * 0.75, 0, h);
     damp.addColorStop(0, "rgba(110, 75, 55, 0)");
     damp.addColorStop(1, "rgba(110, 75, 55, 0.18)");
@@ -1005,118 +1147,110 @@ function buildAllTextures() {
     ctx.fillRect(0, h * 0.75, w, h * 0.25);
   }, 8, 2);
 
-  // Verandah Vitrified Floor Tiles
-  createProceduralTexture("floor_tiles", 256, 256, (ctx, w, h) => {
+  createProceduralTexture("floor_tiles", 128, 128, (ctx, w, h) => {
     ctx.fillStyle = "#cfc6b4";
     ctx.fillRect(0, 0, w, h);
     ctx.strokeStyle = "#9c9280";
     ctx.lineWidth = 2;
-    for (let i = 0; i <= w; i += 64) {
+    for (let i = 0; i <= w; i += 32) {
       ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, h); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(w, i); ctx.stroke();
     }
   }, 14, 4);
 
-  // Detailed Window Frame + Glass + Iron Security Grills
-  createProceduralTexture("window_grill", 256, 256, (ctx, w, h) => {
-    ctx.fillStyle = "#5c381c"; // Wooden frame
+  createProceduralTexture("window_grill", 128, 128, (ctx, w, h) => {
+    ctx.fillStyle = "#5c381c";
     ctx.fillRect(0, 0, w, h);
-    // Reflective blue-tinted window glass
     const glass = ctx.createLinearGradient(0, 0, w, h);
     glass.addColorStop(0, "#1c3347");
     glass.addColorStop(0.5, "#365f80");
     glass.addColorStop(1, "#162636");
     ctx.fillStyle = glass;
-    ctx.fillRect(16, 16, w - 32, h - 32);
-    // Center wooden mullion
+    ctx.fillRect(8, 8, w - 16, h - 16);
     ctx.fillStyle = "#5c381c";
-    ctx.fillRect(w / 2 - 6, 16, 12, h - 32);
-    // Iron grill bars
+    ctx.fillRect(w / 2 - 3, 8, 6, h - 16);
     ctx.fillStyle = "#22252a";
-    for (let x = 32; x < w - 24; x += 28) {
-      ctx.fillRect(x, 16, 4, h - 32);
-    }
-    for (let y = 48; y < h - 32; y += 52) {
-      ctx.fillRect(16, y, w - 32, 4);
+    for (let x = 16; x < w - 12; x += 14) {
+      ctx.fillRect(x, 8, 2, h - 16);
     }
   });
 
-  // Blackboard with Electronics Schematic
-  createProceduralTexture("blackboard", 512, 256, (ctx, w, h) => {
+  createProceduralTexture("blackboard", 384, 192, (ctx, w, h) => {
     ctx.fillStyle = "#16281f";
     ctx.fillRect(0, 0, w, h);
     ctx.strokeStyle = "#7a4b24";
-    ctx.lineWidth = 12;
+    ctx.lineWidth = 10;
     ctx.strokeRect(0, 0, w, h);
     ctx.strokeStyle = "rgba(240,248,255,0.88)";
     ctx.lineWidth = 2;
-    ctx.font = "bold 20px sans-serif";
+    ctx.font = "bold 16px sans-serif";
     ctx.fillStyle = "#ffd27a";
-    ctx.fillText("GPTC PUNALUR - S6 ELECTRONICS", 28, 42);
+    ctx.fillText("GPTC PUNALUR - S6 ELECTRONICS", 20, 32);
     ctx.fillStyle = "#ffffff";
-    ctx.font = "15px monospace";
-    ctx.fillText("ESP32 -> 3.3V | TX/RX CROSS | PWM", 28, 74);
-    ctx.strokeRect(40, 98, 120, 82);
-    ctx.fillText("ESP32", 72, 144);
+    ctx.font = "12px monospace";
+    ctx.fillText("ESP32 -> 3.3V | TX/RX CROSS | PWM", 20, 56);
+    ctx.strokeRect(28, 72, 92, 64);
+    ctx.fillText("ESP32", 52, 108);
     ctx.beginPath();
-    ctx.moveTo(160, 124); ctx.lineTo(250, 124);
-    ctx.moveTo(160, 154); ctx.lineTo(250, 154);
+    ctx.moveTo(120, 94); ctx.lineTo(190, 94);
+    ctx.moveTo(120, 116); ctx.lineTo(190, 116);
     ctx.stroke();
-    ctx.strokeRect(250, 98, 140, 82);
-    ctx.fillText("GRID RELAY", 272, 144);
+    ctx.strokeRect(190, 72, 110, 64);
+    ctx.fillText("GRID RELAY", 208, 108);
   });
 
-  // College Name Board
-  createProceduralTexture("college_sign", 512, 128, (ctx, w, h) => {
+  createProceduralTexture("college_sign", 384, 96, (ctx, w, h) => {
     ctx.fillStyle = "#17120c";
     ctx.fillRect(0, 0, w, h);
     ctx.strokeStyle = "#e0a030";
-    ctx.lineWidth = 6;
-    ctx.strokeRect(4, 4, w - 8, h - 8);
+    ctx.lineWidth = 5;
+    ctx.strokeRect(3, 3, w - 6, h - 6);
     ctx.fillStyle = "#ffd27a";
-    ctx.font = "bold 25px sans-serif";
+    ctx.font = "bold 19px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("GOVERNMENT POLYTECHNIC COLLEGE", w / 2, 54);
+    ctx.fillText("GOVERNMENT POLYTECHNIC COLLEGE", w / 2, 40);
     ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 21px sans-serif";
-    ctx.fillText("PUNALUR  |  DEPT. OF ELECTRONICS", w / 2, 92);
+    ctx.font = "bold 16px sans-serif";
+    ctx.fillText("PUNALUR  |  DEPT. OF ELECTRONICS", w / 2, 70);
   });
 }
 
-// 6. Three.js Scene, Renderer & Cinematic Sky / Lighting
+// 6. Three.js Scene, High-FPS Renderer & Static Shadow Caching
 const canvas = document.getElementById("game-canvas");
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: false,
+  powerPreference: "high-performance",
+  stencil: false
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.BasicShadowMap;
+renderer.shadowMap.autoUpdate = false; // Static shadows baked once for 60 FPS!
 renderer.outputEncoding = THREE.sRGBEncoding;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.08;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x7fb3d5);
 scene.fog = new THREE.FogExp2(0x8ec1de, 0.0068);
 
-const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.2, 280);
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.25, 240);
 
-// Natural Kerala Daylight + Warm Bounce Light
-const hemiLight = new THREE.HemisphereLight(0xfff6e5, 0x694228, 0.78);
+const hemiLight = new THREE.HemisphereLight(0xfff6e5, 0x694228, 0.85);
 scene.add(hemiLight);
 
-const sunLight = new THREE.DirectionalLight(0xfff0d4, 1.25);
+const sunLight = new THREE.DirectionalLight(0xfff0d4, 1.15);
 sunLight.position.set(48, 72, 42);
 sunLight.castShadow = true;
-sunLight.shadow.mapSize.width = 2048;
-sunLight.shadow.mapSize.height = 2048;
+sunLight.shadow.mapSize.width = 1024;
+sunLight.shadow.mapSize.height = 1024;
 sunLight.shadow.camera.near = 10;
-sunLight.shadow.camera.far = 190;
-const d = 64;
+sunLight.shadow.camera.far = 175;
+const d = 58;
 sunLight.shadow.camera.left = -d;
 sunLight.shadow.camera.right = d;
 sunLight.shadow.camera.top = d;
 sunLight.shadow.camera.bottom = -d;
-sunLight.shadow.bias = -0.0004;
 scene.add(sunLight);
 
 // 7. Physics & Collision World Registry
@@ -1141,7 +1275,7 @@ function createMesh(geo, mat, x, y, z, castShadow = true, receiveShadow = true, 
   return m;
 }
 
-// 8. Build High-Detail 3D GPTC Punalur Campus (Smooth Cylinders, Windows, Arches, Foliage)
+// 8. Build High-Detail 3D GPTC Punalur Campus with Clear Stairway Access
 const ceilingFans = [];
 
 function buildCampusWorld() {
@@ -1150,7 +1284,7 @@ function buildCampusWorld() {
   const matLaterite = new THREE.MeshStandardMaterial({
     map: TextureCache["laterite"],
     bumpMap: TextureCache["laterite_bump"],
-    bumpScale: 0.08,
+    bumpScale: 0.06,
     roughness: 0.92
   });
   const matWall = new THREE.MeshStandardMaterial({ map: TextureCache["wall_cream"], roughness: 0.72 });
@@ -1160,17 +1294,17 @@ function buildCampusWorld() {
   const matPillar = new THREE.MeshStandardMaterial({ color: 0xf7f2e7, roughness: 0.5 });
   const matGreenWall = new THREE.MeshStandardMaterial({ color: 0x2a593a, roughness: 0.85 });
   const matWood = new THREE.MeshStandardMaterial({ color: 0x6e4322, roughness: 0.55 });
-  const matMetal = new THREE.MeshStandardMaterial({ color: 0x2f353d, metalness: 0.65, roughness: 0.3 });
-  const matWindow = new THREE.MeshStandardMaterial({ map: TextureCache["window_grill"], roughness: 0.25, metalness: 0.2 });
+  const matMetal = new THREE.MeshStandardMaterial({ color: 0x2f353d, metalness: 0.5, roughness: 0.35 });
+  const matWindow = new THREE.MeshStandardMaterial({ map: TextureCache["window_grill"], roughness: 0.3 });
 
-  // Ground (Red Laterite Courtyard + Lush Green Hill Backdrop)
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), matLaterite);
+  // Ground
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), matLaterite);
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
 
-  // Distant Lush Kerala Western Ghats Hills around Campus
-  const hillGeo = new THREE.ConeGeometry(34, 18, 24);
+  // Distant Kerala Hills
+  const hillGeo = new THREE.ConeGeometry(34, 18, 16);
   const hillMat = new THREE.MeshStandardMaterial({ color: 0x295c34, roughness: 0.95 });
   [[-65, -75], [0, -85], [68, -72], [-80, 15], [82, 20]].forEach((h) => {
     const hill = new THREE.Mesh(hillGeo, hillMat);
@@ -1178,11 +1312,11 @@ function buildCampusWorld() {
     scene.add(hill);
   });
 
-  // Compound Perimeter Green Walls with Top Coping
-  createMesh(new THREE.BoxGeometry(110, 3.2, 0.8), matGreenWall, 0, 1.6, 46, true, true, true);
-  createMesh(new THREE.BoxGeometry(110, 3.2, 0.8), matGreenWall, 0, 1.6, -48, true, true, true);
-  createMesh(new THREE.BoxGeometry(0.8, 3.2, 94), matGreenWall, -55, 1.6, -1, true, true, true);
-  createMesh(new THREE.BoxGeometry(0.8, 3.2, 94), matGreenWall, 55, 1.6, -1, true, true, true);
+  // Perimeter Walls
+  createMesh(new THREE.BoxGeometry(110, 3.2, 0.8), matGreenWall, 0, 1.6, 46, false, true, true);
+  createMesh(new THREE.BoxGeometry(110, 3.2, 0.8), matGreenWall, 0, 1.6, -48, false, true, true);
+  createMesh(new THREE.BoxGeometry(0.8, 3.2, 94), matGreenWall, -55, 1.6, -1, false, true, true);
+  createMesh(new THREE.BoxGeometry(0.8, 3.2, 94), matGreenWall, 55, 1.6, -1, false, true, true);
 
   // === MAIN U-SHAPED ACADEMIC BUILDING (2 FLOORS) ===
   createMesh(new THREE.BoxGeometry(56, 4.2, 0.6), matWall, 0, 2.1, -24, true, true, true);
@@ -1190,14 +1324,25 @@ function buildCampusWorld() {
   createMesh(new THREE.BoxGeometry(0.5, 4.2, 7.5), matWall, 14, 2.1, -20.2, true, true, true);
   createMesh(new THREE.BoxGeometry(58, 0.3, 10), matFloor, 0, 0.15, -19, false, true, false);
 
-  // First Floor Slab
-  createMesh(new THREE.BoxGeometry(58, 0.4, 10), matFloor, 0, 4.2, -19, true, true, true);
+  // First Floor Slab (Visual Mesh + Split Colliders leaving Stairwell Opening at x=17.4..21.4)
+  const upperSlabMesh = new THREE.Mesh(new THREE.BoxGeometry(58, 0.4, 10), matFloor);
+  upperSlabMesh.position.set(0, 4.2, -19);
+  upperSlabMesh.castShadow = true;
+  upperSlabMesh.receiveShadow = true;
+  scene.add(upperSlabMesh);
+  // Left & Center Slab Collider (x = -29 to +17.4)
+  addBoxCollider(-5.8, 4.0, -19, 46.4, 0.4, 10);
+  // Right Slab Collider (x = +21.4 to +29)
+  addBoxCollider(25.2, 4.0, -19, 7.6, 0.4, 10);
+
+  // First Floor Back Wall & Classroom Dividers
   createMesh(new THREE.BoxGeometry(56, 4.2, 0.6), matWall, 0, 6.4, -24, true, true, true);
   createMesh(new THREE.BoxGeometry(0.5, 4.2, 7.5), matWall, -12, 6.4, -20.2, true, true, true);
   createMesh(new THREE.BoxGeometry(0.5, 4.2, 7.5), matWall, 12, 6.4, -20.2, true, true, true);
-  // First Floor Balcony Railing + Top Handrail
-  createMesh(new THREE.BoxGeometry(58, 0.95, 0.25), matOrange, 0, 4.88, -14.2, true, true, true);
-  createMesh(new THREE.BoxGeometry(58.2, 0.14, 0.38), matPillar, 0, 5.4, -14.2, true, true, false);
+
+  // First Floor Balcony Railing (Open gap at x=17.4..21.4 for Staircase Entry)
+  createMesh(new THREE.BoxGeometry(46.4, 0.95, 0.25), matOrange, -5.8, 4.88, -14.2, true, true, true);
+  createMesh(new THREE.BoxGeometry(7.6, 0.95, 0.25), matOrange, 25.2, 4.88, -14.2, true, true, true);
 
   // Sloped Terracotta Roof over North Wing
   const northRoof = new THREE.Mesh(new THREE.BoxGeometry(60, 0.4, 12.6), matRoof);
@@ -1206,7 +1351,7 @@ function buildCampusWorld() {
   northRoof.castShadow = true;
   scene.add(northRoof);
 
-  // Classroom Windows with Grills (Ground & 1st Floor)
+  // Classroom Windows with Grills
   const winGeo = new THREE.PlaneGeometry(2.4, 1.8);
   [-20, -8, 8, 20].forEach((wx) => {
     const wG = new THREE.Mesh(winGeo, matWindow);
@@ -1217,7 +1362,7 @@ function buildCampusWorld() {
     scene.add(w1);
   });
 
-  // Iconic Orange Portico (Center Entrance at z = -10.5)
+  // Iconic Orange Portico
   createMesh(new THREE.BoxGeometry(10, 0.35, 7.5), matFloor, 0, 0.17, -10.5, false, true, false);
   createMesh(new THREE.BoxGeometry(10.4, 4.4, 7.8), matOrange, 0, 4.4, -10.5, true, true, true);
   const porticoRoof = new THREE.Mesh(new THREE.ConeGeometry(7.6, 2.4, 4), matRoof);
@@ -1234,13 +1379,13 @@ function buildCampusWorld() {
   signMesh.position.set(0, 5.2, -6.55);
   scene.add(signMesh);
 
-  // Iconic Round Balcony Projection (Left-Center at x = -16, z = -13)
-  const roundBalcony = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 0.4, 32), matFloor);
+  // Iconic Round Balcony Projection
+  const roundBalcony = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 0.4, 24), matFloor);
   roundBalcony.position.set(-16, 4.2, -13);
   roundBalcony.castShadow = true;
   scene.add(roundBalcony);
   const roundRail = new THREE.Mesh(
-    new THREE.CylinderGeometry(3.35, 3.35, 1.0, 32, 1, true),
+    new THREE.CylinderGeometry(3.35, 3.35, 1.0, 24, 1, true),
     new THREE.MeshStandardMaterial({ color: 0xd96b27, side: THREE.DoubleSide })
   );
   roundRail.position.set(-16, 4.9, -13);
@@ -1249,24 +1394,24 @@ function buildCampusWorld() {
   // === WEST WING (ELECTRONICS LAB & WORKSHOPS) ===
   createMesh(new THREE.BoxGeometry(0.6, 4.4, 38), matWall, -30, 2.2, 5, true, true, true);
   createMesh(new THREE.BoxGeometry(9, 0.3, 38), matFloor, -25.5, 0.15, 5, false, true, false);
-  createMesh(new THREE.BoxGeometry(9.5, 0.45, 38.5), matRoof, -25.5, 4.5, 5, true, true, false);
+  createMesh(new THREE.BoxGeometry(9.5, 0.45, 38.5), matRoof, -25.5, 4.5, 5, false, true, false);
   createMesh(new THREE.BoxGeometry(8.5, 4.2, 0.5), matWall, -25.5, 2.1, 10, true, true, true);
   createMesh(new THREE.BoxGeometry(0.5, 4.2, 12), matWall, -21.2, 2.1, 17, true, true, true);
 
   // === EAST WING (CLASSROOMS & CANTEEN BLOCK) ===
   createMesh(new THREE.BoxGeometry(0.6, 4.4, 38), matWall, 30, 2.2, 5, true, true, true);
   createMesh(new THREE.BoxGeometry(9, 0.3, 38), matFloor, 25.5, 0.15, 5, false, true, false);
-  createMesh(new THREE.BoxGeometry(9.5, 0.45, 38.5), matRoof, 25.5, 4.5, 5, true, true, false);
+  createMesh(new THREE.BoxGeometry(9.5, 0.45, 38.5), matRoof, 25.5, 4.5, 5, false, true, false);
   createMesh(new THREE.BoxGeometry(8.5, 4.2, 0.5), matWall, 25.5, 2.1, 6, true, true, true);
 
-  // === INSTANCED COLONNADE PILLARS WITH PEDESTAL BASES ===
+  // === INSTANCED COLONNADE PILLARS (Staircase Entrance at x=19.4, z=-14 kept completely clear!) ===
   const pillarPositions = [
     [-26, -14.3], [-18, -14.3], [-10, -14.3], [-4.6, -6.8], [4.6, -6.8],
-    [10, -14.3], [18, -14.3], [26, -14.3],
+    [10, -14.3], [16.5, -14.3], [26, -14.3],
     [-21.3, -8], [-21.3, 0], [-21.3, 8], [-21.3, 22],
     [21.3, -8], [21.3, 0], [21.3, 8], [21.3, 16], [21.3, 22]
   ];
-  const pillarGeo = new THREE.CylinderGeometry(0.32, 0.36, 4.2, 20);
+  const pillarGeo = new THREE.CylinderGeometry(0.32, 0.36, 4.2, 14);
   const instPillars = new THREE.InstancedMesh(pillarGeo, matPillar, pillarPositions.length);
   instPillars.castShadow = true;
   instPillars.receiveShadow = true;
@@ -1275,18 +1420,29 @@ function buildCampusWorld() {
     dummy.position.set(pos[0], 2.1, pos[1]);
     dummy.updateMatrix();
     instPillars.setMatrixAt(idx, dummy.matrix);
-    addBoxCollider(pos[0], 2.1, pos[1], 0.7, 4.2, 0.7);
+    addBoxCollider(pos[0], 2.1, pos[1], 0.65, 4.2, 0.65);
   });
   scene.add(instPillars);
 
-  // === STAIRCASE TO FIRST FLOOR ===
-  for (let s = 0; s < 14; s++) {
-    const stepY = (s + 1) * 0.3;
-    const stepZ = -14.5 - s * 0.45;
-    createMesh(new THREE.BoxGeometry(2.6, 0.3, 0.5), matFloor, 19.5, stepY - 0.15, stepZ, true, true, false);
+  // === WIDE, EASY-TO-CLIMB STAIRCASE TO FIRST FLOOR (x = 17.6..21.2, z = -13.5..-21.0) ===
+  const stepCount = 16;
+  for (let s = 0; s < stepCount; s++) {
+    const progress = (s + 1) / stepCount;
+    const stepY = progress * 4.4;
+    const stepZ = -13.6 - progress * 7.2;
+    createMesh(new THREE.BoxGeometry(3.4, 0.32, 0.55), matFloor, 19.4, stepY - 0.16, stepZ, false, true, false);
   }
+  // Staircase Handrails (Left & Right)
+  const railLeft = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.9, 8.2), matOrange);
+  railLeft.position.set(17.7, 2.6, -17.2);
+  railLeft.rotation.x = 0.54;
+  scene.add(railLeft);
+  const railRight = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.9, 8.2), matOrange);
+  railRight.position.set(21.1, 2.6, -17.2);
+  railRight.rotation.x = 0.54;
+  scene.add(railRight);
 
-  // === CLASSROOM WRITING-PAD CHAIRS, BLACKBOARDS & ROTATING CEILING FANS ===
+  // === CLASSROOM CHAIRS, BLACKBOARDS & CEILING FANS ===
   const chairPositions = [
     [-25, -18], [-23, -18], [-25, -20], [-23, -20],
     [24, -18], [26, -18], [24, -20], [26, -20],
@@ -1294,7 +1450,6 @@ function buildCampusWorld() {
   ];
   const chairGeo = new THREE.BoxGeometry(0.75, 0.85, 0.75);
   const instChairs = new THREE.InstancedMesh(chairGeo, matWood, chairPositions.length);
-  instChairs.castShadow = true;
   chairPositions.forEach((p, idx) => {
     dummy.position.set(p[0], 0.42, p[1]);
     dummy.updateMatrix();
@@ -1303,7 +1458,6 @@ function buildCampusWorld() {
   });
   scene.add(instChairs);
 
-  // Rotating Ceiling Fans
   [[-6, 3.9, -19], [6, 3.9, -19], [-25.5, 4.1, 17]].forEach((fc) => {
     const fanGroup = new THREE.Group();
     fanGroup.position.set(fc[0], fc[1], fc[2]);
@@ -1314,7 +1468,6 @@ function buildCampusWorld() {
     ceilingFans.push(fanGroup);
   });
 
-  // Blackboards
   const bbMat = new THREE.MeshBasicMaterial({ map: TextureCache["blackboard"] });
   const bb1 = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.8), bbMat);
   bb1.position.set(0, 2.2, -23.65);
@@ -1325,7 +1478,7 @@ function buildCampusWorld() {
   scene.add(bb2);
 
   // Electronics Lab Workbenches & Oscilloscopes
-  createMesh(new THREE.BoxGeometry(5.5, 0.95, 1.4), matMetal, -26, 0.48, 18, true, true, true);
+  createMesh(new THREE.BoxGeometry(5.5, 0.95, 1.4), matMetal, -26, 0.48, 18, false, true, true);
   const oscScreen = new THREE.Mesh(
     new THREE.BoxGeometry(0.95, 0.68, 0.62),
     new THREE.MeshStandardMaterial({ color: 0x102a22, emissive: 0x2ec4b6, emissiveIntensity: 0.85 })
@@ -1333,24 +1486,76 @@ function buildCampusWorld() {
   oscScreen.position.set(-27.2, 1.3, 18);
   scene.add(oscScreen);
 
-  // Canteen Counter & Kattan Chaya Stall
-  createMesh(new THREE.BoxGeometry(4.2, 1.1, 1.6), matOrange, 25.5, 0.55, 14, true, true, true);
+  // Canteen Counter
+  createMesh(new THREE.BoxGeometry(4.2, 1.1, 1.6), matOrange, 25.5, 0.55, 14, false, true, true);
 
-  // Overhead Water Tank Tower
-  createMesh(new THREE.BoxGeometry(3.2, 7.5, 3.2), matPillar, -36, 3.75, -28, true, true, true);
-  const tank = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 2.6, 24), matOrange);
+  // Water Tank Tower
+  createMesh(new THREE.BoxGeometry(3.2, 7.5, 3.2), matPillar, -36, 3.75, -28, false, true, true);
+  const tank = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 2.6, 16), matOrange);
   tank.position.set(-36, 8.8, -28);
   scene.add(tank);
 
-  // Lush Courtyard Shade Trees (Smooth Organic Canopies)
+  // === BGMI-STYLE ARCHITECTURAL TRIM: PLINTHS, SUNSHADES, DOORS, WALKWAYS & PILLAR CAPS ===
+  const matPlinth = new THREE.MeshStandardMaterial({ color: 0x5c5852, roughness: 0.88 });
+  const matPath = new THREE.MeshStandardMaterial({ map: TextureCache["concrete_path"], roughness: 0.78 });
+  const matDoor = new THREE.MeshStandardMaterial({ map: TextureCache["wood_door"], roughness: 0.6 });
+
+  // Concrete Plinth Base around Main U-Block
+  createMesh(new THREE.BoxGeometry(58.4, 0.36, 10.4), matPlinth, 0, 0.12, -19, false, true, false);
+  createMesh(new THREE.BoxGeometry(9.4, 0.36, 38.4), matPlinth, -25.5, 0.12, 5, false, true, false);
+  createMesh(new THREE.BoxGeometry(9.4, 0.36, 38.4), matPlinth, 25.5, 0.12, 5, false, true, false);
+
+  // Courtyard Concrete Walkways (Connecting Main Gate -> Portico -> Labs)
+  const mainWalkway = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 46), matPath);
+  mainWalkway.rotation.x = -Math.PI / 2;
+  mainWalkway.position.set(0, 0.03, 16);
+  mainWalkway.receiveShadow = true;
+  scene.add(mainWalkway);
+
+  const crossWalkway = new THREE.Mesh(new THREE.PlaneGeometry(44, 3.4), matPath);
+  crossWalkway.rotation.x = -Math.PI / 2;
+  crossWalkway.position.set(0, 0.03, 8);
+  crossWalkway.receiveShadow = true;
+  scene.add(crossWalkway);
+
+  // 3D Window Sunshades (Chajjas) & Wooden Classroom Doors
+  [-20, -8, 8, 20].forEach((wx) => {
+    createMesh(new THREE.BoxGeometry(2.8, 0.14, 0.55), matOrange, wx, 3.28, -23.45, true, true, false);
+    createMesh(new THREE.BoxGeometry(2.8, 0.14, 0.55), matOrange, wx, 7.48, -23.45, true, true, false);
+  });
+  [-18, -5, 5, 18].forEach((dx) => {
+    const door = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 2.5), matDoor);
+    door.position.set(dx, 1.45, -23.66);
+    scene.add(door);
+  });
+
+  // Pillar Pedestal Bases & Top Capitals (Instanced for 60 FPS)
+  const capGeo = new THREE.BoxGeometry(0.84, 0.24, 0.84);
+  const instBaseCaps = new THREE.InstancedMesh(capGeo, matPlinth, pillarPositions.length);
+  const instTopCaps = new THREE.InstancedMesh(capGeo, matOrange, pillarPositions.length);
+  pillarPositions.forEach((pos, idx) => {
+    dummy.position.set(pos[0], 0.28, pos[1]);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    instBaseCaps.setMatrixAt(idx, dummy.matrix);
+
+    dummy.position.set(pos[0], 4.05, pos[1]);
+    dummy.updateMatrix();
+    instTopCaps.setMatrixAt(idx, dummy.matrix);
+  });
+  scene.add(instBaseCaps, instTopCaps);
+
+  // Courtyard Shade Trees + Multi-Layered Foliage & Campus Bushes
   const treeCoords = [
     [-12, 6], [12, 8], [-14, 24], [13, 25], [-38, 12], [38, -8], [38, 18]
   ];
-  const trunkGeo = new THREE.CylinderGeometry(0.32, 0.48, 3.8, 16);
-  const leafGeo = new THREE.SphereGeometry(2.6, 18, 14);
-  const matLeaf = new THREE.MeshStandardMaterial({ color: 0x2a6f37, roughness: 0.82 });
+  const trunkGeo = new THREE.CylinderGeometry(0.30, 0.48, 3.8, 12);
+  const leafGeo = new THREE.SphereGeometry(2.5, 14, 12);
+  const matLeaf = new THREE.MeshStandardMaterial({ color: 0x2b6e35, roughness: 0.84 });
+  const matLeafTop = new THREE.MeshStandardMaterial({ color: 0x3a8744, roughness: 0.80 });
   const instTrunks = new THREE.InstancedMesh(trunkGeo, matWood, treeCoords.length);
   const instLeaves = new THREE.InstancedMesh(leafGeo, matLeaf, treeCoords.length);
+  const instLeavesUpper = new THREE.InstancedMesh(leafGeo, matLeafTop, treeCoords.length);
   instTrunks.castShadow = true;
   instLeaves.castShadow = true;
 
@@ -1360,138 +1565,254 @@ function buildCampusWorld() {
     dummy.updateMatrix();
     instTrunks.setMatrixAt(i, dummy.matrix);
 
-    dummy.position.set(tc[0], 4.8, tc[1]);
-    dummy.scale.set(1.15, 0.88, 1.15);
+    dummy.position.set(tc[0], 4.6, tc[1]);
+    dummy.scale.set(1.22, 0.82, 1.22);
     dummy.updateMatrix();
     instLeaves.setMatrixAt(i, dummy.matrix);
+
+    dummy.position.set(tc[0] + 0.3, 5.7, tc[1] - 0.2);
+    dummy.scale.set(0.85, 0.72, 0.85);
+    dummy.updateMatrix();
+    instLeavesUpper.setMatrixAt(i, dummy.matrix);
+
     addBoxCollider(tc[0], 1.9, tc[1], 0.9, 3.8, 0.9);
   });
-  scene.add(instTrunks);
-  scene.add(instLeaves);
+  scene.add(instTrunks, instLeaves, instLeavesUpper);
+
+  // Decorative Green Bushes along Walkways
+  const bushCoords = [
+    [-3.4, 2], [3.4, 2], [-3.4, 14], [3.4, 14], [-3.4, 26], [3.4, 26],
+    [-19.5, -13], [15.5, -13], [-19.5, 11], [19.5, 11]
+  ];
+  const bushGeo = new THREE.DodecahedronGeometry(0.75, 1);
+  const instBushes = new THREE.InstancedMesh(bushGeo, matLeafTop, bushCoords.length);
+  bushCoords.forEach((bc, idx) => {
+    dummy.position.set(bc[0], 0.52, bc[1]);
+    dummy.scale.set(1.2, 0.8, 1.2);
+    dummy.updateMatrix();
+    instBushes.setMatrixAt(idx, dummy.matrix);
+  });
+  scene.add(instBushes);
 }
 
-// 9. Smooth Anatomical 3D Human Character Builder (Anti-Minecraft Rounded Mesh Rig)
+// 9. Smooth Anatomical 3D Human Character Builder (Optimized Polygon Count for 60 FPS)
 function createNameSprite(text, bgColor = "rgba(23,18,12,0.9)", textColor = "#ffd27a") {
   const c = document.createElement("canvas");
-  c.width = 360;
-  c.height = 68;
+  c.width = 320;
+  c.height = 64;
   const ctx = c.getContext("2d");
   ctx.fillStyle = bgColor;
   ctx.beginPath();
-  ctx.roundRect(10, 10, 340, 48, 12);
+  ctx.roundRect(10, 10, 300, 44, 10);
   ctx.fill();
   ctx.strokeStyle = textColor;
   ctx.lineWidth = 3;
   ctx.stroke();
   ctx.fillStyle = textColor;
-  ctx.font = "bold 21px sans-serif";
+  ctx.font = "bold 20px sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(text, 180, 42);
+  ctx.fillText(text, 160, 40);
 
   const tex = new THREE.CanvasTexture(c);
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
-  sprite.scale.set(2.5, 0.48, 1);
+  sprite.scale.set(2.4, 0.46, 1);
   sprite.position.y = 2.38;
   return sprite;
 }
 
 function createHumanCharacter(options) {
-  const { shirtColor, pantColor, skinColor = 0xd69e72, label = "", isFaculty = false } = options;
+  const { shirtColor, pantColor, skinColor = 0xd49b72, label = "", isFaculty = false, hasBackpack = false } = options;
   const root = new THREE.Group();
 
-  const matShirt = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.58 });
-  const matPant = new THREE.MeshStandardMaterial({ color: pantColor, roughness: 0.72 });
-  const matSkin = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.52 });
-  const matHair = new THREE.MeshStandardMaterial({ color: 0x181512, roughness: 0.85 });
-  const matShoe = new THREE.MeshStandardMaterial({ color: 0x121214, roughness: 0.4 });
+  // Realistic BGMI-Style Fabric Weave & Skin Shading
+  const fabricBump = TextureCache["fabric_bump"] || null;
+  const matShirt = new THREE.MeshStandardMaterial({
+    color: shirtColor,
+    bumpMap: fabricBump,
+    bumpScale: 0.015,
+    roughness: 0.82,
+    metalness: 0.02
+  });
+  const matPant = new THREE.MeshStandardMaterial({
+    color: pantColor,
+    bumpMap: fabricBump,
+    bumpScale: 0.018,
+    roughness: 0.88,
+    metalness: 0.02
+  });
+  const matSkin = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.58, metalness: 0.01 });
+  const matHair = new THREE.MeshStandardMaterial({ color: 0x161310, roughness: 0.92 });
+  const matShoe = new THREE.MeshStandardMaterial({ color: 0x181a1f, roughness: 0.52 });
+  const matGear = new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.72 });
+  const matPack = new THREE.MeshStandardMaterial({ color: 0x3b4238, bumpMap: fabricBump, bumpScale: 0.02, roughness: 0.84 });
 
-  // Smooth Contoured Torso + Shoulders + Collar
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.21, 0.66, 20), matShirt);
-  torso.scale.set(1.18, 1.0, 0.74);
-  torso.position.y = 1.18;
-  torso.castShadow = true;
-  root.add(torso);
+  // Ground Contact Shadow Disc under Character Feet (BGMI Grounded Look)
+  const contactShadow = new THREE.Mesh(
+    new THREE.CircleGeometry(0.42, 16),
+    new THREE.MeshBasicMaterial({ color: 0x0a0705, transparent: true, opacity: 0.38, depthWrite: false })
+  );
+  contactShadow.rotation.x = -Math.PI / 2;
+  contactShadow.position.y = 0.02;
+  root.add(contactShadow);
 
-  const shoulders = new THREE.Mesh(new THREE.SphereGeometry(0.26, 20, 14), matShirt);
-  shoulders.scale.set(1.22, 0.55, 0.78);
-  shoulders.position.y = 1.48;
-  shoulders.castShadow = true;
-  root.add(shoulders);
+  // Pelvis / Waist Base
+  const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.195, 0.16, 14), matPant);
+  pelvis.scale.set(1.16, 1.0, 0.76);
+  pelvis.position.y = 0.86;
+  root.add(pelvis);
 
-  // Neck
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.14, 14), matSkin);
-  neck.position.y = 1.56;
-  root.add(neck);
+  // Tactical Utility Belt
+  const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.196, 0.196, 0.055, 14), matGear);
+  belt.scale.set(1.17, 1.0, 0.78);
+  belt.position.y = 0.92;
+  root.add(belt);
 
-  // College ID Card Lanyard (for students)
-  if (!isFaculty) {
-    const idCard = new THREE.Mesh(
-      new THREE.BoxGeometry(0.11, 0.15, 0.02),
-      new THREE.MeshBasicMaterial({ color: 0xffd27a })
-    );
-    idCard.position.set(0.08, 1.18, 0.17);
-    root.add(idCard);
+  // Upper Body Group pivoted at the Waist/Hip (y = 0.90)
+  const upperBody = new THREE.Group();
+  upperBody.position.y = 0.90;
+  root.add(upperBody);
+
+  // Athletic Tapered Chest & Torso
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.188, 0.58, 16), matShirt);
+  torso.scale.set(1.22, 1.0, 0.74);
+  torso.position.y = 0.29;
+  upperBody.add(torso);
+
+  // Sculpted Deltoid Shoulders & Collar
+  const shoulders = new THREE.Mesh(new THREE.SphereGeometry(0.255, 16, 12), matShirt);
+  shoulders.scale.set(1.25, 0.52, 0.76);
+  shoulders.position.y = 0.56;
+  upperBody.add(shoulders);
+
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.125, 0.06, 14), matShirt);
+  collar.position.y = 0.60;
+  upperBody.add(collar);
+
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.084, 0.12, 12), matSkin);
+  neck.position.y = 0.66;
+  upperBody.add(neck);
+
+  // BGMI-Style Tactical Backpack (Level-2 Bag for Main Player)
+  if (hasBackpack) {
+    const packMain = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 0.16), matPack);
+    packMain.position.set(0, 0.34, -0.20);
+    const packTop = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.12, 0.14), matGear);
+    packTop.position.set(0, 0.56, -0.19);
+    const packPouch = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.06), matGear);
+    packPouch.position.set(0, 0.25, -0.29);
+    upperBody.add(packMain, packTop, packPouch);
   }
 
-  // Smooth Sculpted Oval Head + Hair Cap + Eyes
-  const headGroup = new THREE.Group();
-  headGroup.position.y = 1.74;
+  if (!isFaculty) {
+    const idCard = new THREE.Mesh(
+      new THREE.BoxGeometry(0.09, 0.13, 0.015),
+      new THREE.MeshBasicMaterial({ color: 0xffd27a })
+    );
+    idCard.position.set(0.08, 0.32, 0.165);
+    upperBody.add(idCard);
+  }
 
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.185, 24, 20), matSkin);
-  head.scale.set(0.92, 1.08, 0.96);
-  head.castShadow = true;
+  // Sculpted Head + Jaw + Styled Hair + Eyes & Eyebrows
+  const headGroup = new THREE.Group();
+  headGroup.position.y = 0.83;
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.168, 18, 16), matSkin);
+  head.scale.set(0.90, 1.10, 0.96);
   headGroup.add(head);
 
   const hair = new THREE.Mesh(
-    new THREE.SphereGeometry(0.194, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.58),
+    new THREE.SphereGeometry(0.178, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.56),
     matHair
   );
-  hair.scale.set(0.94, 1.05, 0.98);
-  hair.position.set(0, 0.02, -0.01);
+  hair.scale.set(0.93, 1.06, 0.99);
+  hair.position.set(0, 0.025, -0.012);
   headGroup.add(hair);
 
-  // Eyes
-  const eyeGeo = new THREE.SphereGeometry(0.022, 10, 10);
+  const eyeGeo = new THREE.SphereGeometry(0.019, 8, 8);
   const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
   const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
-  leftEye.position.set(-0.06, 0.02, 0.165);
+  leftEye.position.set(-0.055, 0.018, 0.152);
   const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
-  rightEye.position.set(0.06, 0.02, 0.165);
-  headGroup.add(leftEye, rightEye);
+  rightEye.position.set(0.055, 0.018, 0.152);
 
-  root.add(headGroup);
+  const browGeo = new THREE.BoxGeometry(0.045, 0.012, 0.015);
+  const leftBrow = new THREE.Mesh(browGeo, matHair);
+  leftBrow.position.set(-0.055, 0.044, 0.152);
+  const rightBrow = new THREE.Mesh(browGeo, matHair);
+  rightBrow.position.set(0.055, 0.044, 0.152);
 
-  // Smooth Cylindrical Arms with Rounded Hands
+  // Subtle Nose & Ears for Realistic Side/Back Profile
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.045, 6), matSkin);
+  nose.rotation.x = Math.PI / 2;
+  nose.position.set(0, -0.005, 0.168);
+
+  const earGeo = new THREE.SphereGeometry(0.028, 8, 8);
+  const leftEar = new THREE.Mesh(earGeo, matSkin);
+  leftEar.scale.set(0.5, 1.2, 0.8);
+  leftEar.position.set(-0.152, 0.0, 0.0);
+  const rightEar = new THREE.Mesh(earGeo, matSkin);
+  rightEar.scale.set(0.5, 1.2, 0.8);
+  rightEar.position.set(0.152, 0.0, 0.0);
+
+  headGroup.add(leftEye, rightEye, leftBrow, rightBrow, nose, leftEar, rightEar);
+
+  upperBody.add(headGroup);
+
+  // Articulated Upper Arm + Elbow + Forearm + Hand
   function buildArm(sideX) {
     const armGroup = new THREE.Group();
-    armGroup.position.set(sideX, 1.44, 0);
-    const armMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.062, 0.52, 16), matShirt);
-    armMesh.position.y = -0.24;
-    armMesh.castShadow = true;
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.065, 14, 14), matSkin);
-    hand.position.y = -0.52;
-    armGroup.add(armMesh, hand);
-    root.add(armGroup);
+    armGroup.position.set(sideX, 0.53, 0);
+
+    const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.058, 0.26, 12), matShirt);
+    upperArm.position.y = -0.13;
+    armGroup.add(upperArm);
+
+    const elbowGroup = new THREE.Group();
+    elbowGroup.position.y = -0.26;
+    armGroup.add(elbowGroup);
+
+    const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.046, 0.25, 12), matSkin);
+    forearm.position.y = -0.125;
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), matSkin);
+    hand.scale.set(0.85, 1.15, 0.75);
+    hand.position.y = -0.26;
+    elbowGroup.add(forearm, hand);
+
+    upperBody.add(armGroup);
+    armGroup.elbow = elbowGroup;
     return armGroup;
   }
-  const leftArm = buildArm(-0.34);
-  const rightArm = buildArm(0.34);
+  const leftArm = buildArm(-0.33);
+  const rightArm = buildArm(0.33);
 
-  // Smooth Cylindrical Legs with Shoes
+  // Articulated Thigh + Knee + Shin + Tactical Boot
   function buildLeg(sideX) {
     const legGroup = new THREE.Group();
-    legGroup.position.set(sideX, 0.84, 0);
-    const legMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.078, 0.76, 16), matPant);
-    legMesh.position.y = -0.38;
-    legMesh.castShadow = true;
-    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.09, 0.25), matShoe);
-    shoe.position.set(0, -0.78, 0.04);
-    legGroup.add(legMesh, shoe);
+    legGroup.position.set(sideX, 0.86, 0);
+
+    const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.096, 0.082, 0.40, 12), matPant);
+    thigh.position.y = -0.20;
+    legGroup.add(thigh);
+
+    const kneeGroup = new THREE.Group();
+    kneeGroup.position.y = -0.40;
+    legGroup.add(kneeGroup);
+
+    const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.080, 0.066, 0.38, 12), matPant);
+    shin.position.y = -0.19;
+
+    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.085, 0.26), matShoe);
+    shoe.position.set(0, -0.40, 0.045);
+    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.025, 0.27), new THREE.MeshBasicMaterial({ color: 0x3a3d42 }));
+    sole.position.set(0, -0.44, 0.045);
+
+    kneeGroup.add(shin, shoe, sole);
     root.add(legGroup);
+    legGroup.knee = kneeGroup;
     return legGroup;
   }
-  const leftLeg = buildLeg(-0.13);
-  const rightLeg = buildLeg(0.13);
+  const leftLeg = buildLeg(-0.125);
+  const rightLeg = buildLeg(0.125);
 
   let tagSprite = null;
   if (label) {
@@ -1504,7 +1825,7 @@ function createHumanCharacter(options) {
   }
 
   scene.add(root);
-  return { root, torso, head: headGroup, leftArm, rightArm, leftLeg, rightLeg, tagSprite };
+  return { root, pelvis, belt, upperBody, torso, head: headGroup, leftArm, rightArm, leftLeg, rightLeg, tagSprite };
 }
 
 // 10. Characters, Squad, Faculty & Mission Targets
@@ -1521,7 +1842,8 @@ function initCharactersAndNPCs() {
     shirtColor: 0xf2ebd9,
     pantColor: 0x1e2229,
     label: getDisplayName(),
-    isFaculty: false
+    isFaculty: false,
+    hasBackpack: true
   });
 
   ghostChar = createHumanCharacter({
@@ -1539,7 +1861,6 @@ function initCharactersAndNPCs() {
   });
   ghostChar.root.visible = false;
 
-  // Friends Squad (Abin, Muhammed Ishaque, Bibin Raj, Akshay)
   const friendsData = [
     { name: "Abin", x: -3.2, z: -6.5 },
     { name: "Bibin Raj", x: 3.4, z: -6.5 },
@@ -1557,7 +1878,6 @@ function initCharactersAndNPCs() {
     squadNPCs.push({ ...npc, name: f.name, homeX: f.x, homeZ: f.z, busyTimer: 0 });
   });
 
-  // Rafeek Sirajudeen
   rafeekSirNPC = createHumanCharacter({
     shirtColor: 0x2b4c7e,
     pantColor: 0x14171c,
@@ -1566,7 +1886,6 @@ function initCharactersAndNPCs() {
   });
   rafeekSirNPC.root.position.set(-2, 0, -21.5);
 
-  // Patrol Faculty
   const patrolList = [
     { name: "Bini B Tr", x1: -12, z1: -16.5, x2: 12, z2: -16.5, y: 4.4, speed: 2.6, range: 9.5 },
     { name: "Jayan P Vijayam", x1: -16, z1: -3, x2: 16, z2: -3, y: 0, speed: 2.3, range: 8.5 },
@@ -1584,7 +1903,7 @@ function initCharactersAndNPCs() {
     });
     npc.root.position.set(p.x1, p.y, p.z1);
 
-    const coneGeo = new THREE.RingGeometry(0.4, p.range, 28, 1, -Math.PI / 6, Math.PI / 3);
+    const coneGeo = new THREE.RingGeometry(0.4, p.range, 20, 1, -Math.PI / 6, Math.PI / 3);
     const coneMat = new THREE.MeshBasicMaterial({
       color: 0xe63946,
       transparent: true,
@@ -1605,7 +1924,7 @@ function initCharactersAndNPCs() {
     });
   });
 
-  const beaconGeo = new THREE.CylinderGeometry(0.75, 0.75, 3.6, 28, 1, true);
+  const beaconGeo = new THREE.CylinderGeometry(0.75, 0.75, 3.6, 20, 1, true);
   const beaconMat = new THREE.MeshBasicMaterial({
     color: 0xffd27a,
     transparent: true,
@@ -1616,7 +1935,7 @@ function initCharactersAndNPCs() {
   scene.add(missionBeacon);
 }
 
-// 11. 7-Chapter Story & Objective System (Natural Readable Malayalam)
+// 11. 7-Chapter Story & Objective System
 const CHAPTERS = [
   {
     num: 1,
@@ -1701,7 +2020,6 @@ const playerState = {
   firstPerson: false
 };
 
-// Gadgets Inventory
 const gadgets = { squad: 2, phone: 1, buzzer: 2 };
 
 function setChapter(idx) {
@@ -1771,7 +2089,7 @@ function openRafeekCoopModal() {
 
 // 13. Rain Particle System
 function initRainSystem() {
-  const count = 900;
+  const count = 650;
   const geo = new THREE.BufferGeometry();
   const positions = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) {
@@ -1786,7 +2104,7 @@ function initRainSystem() {
   scene.add(rainParticles);
 }
 
-// 14. Input Handling (Keyboard, Mouse Drag & Multi-Touch Joystick)
+// 14. Input Handling
 const keys = {};
 window.addEventListener("keydown", (e) => {
   keys[e.code] = true;
@@ -2058,15 +2376,16 @@ async function fetchLeaderboardInit() {
   } catch (e) {}
 }
 
-// 18. Physics Step, Stair Climbing, Collision & AI Loop
+// 18. Fixed Stair-Climbing Physics & Smooth Collision Detection
 function resolveHorizontalCollisions(nx, nz, py) {
-  const radius = 0.42;
+  const radius = 0.4;
   let finalX = nx;
   let finalZ = nz;
 
   for (let i = 0; i < colliders.length; i++) {
     const c = colliders[i];
-    if (py + 1.6 < c.minY || py + 0.2 > c.maxY) continue;
+    // Allow stepping smoothly onto low edges (py + 0.45) and ignore slabs below feet
+    if (py + 1.65 <= c.minY || py + 0.45 >= c.maxY) continue;
     if (finalX + radius > c.minX && finalX - radius < c.maxX &&
         finalZ + radius > c.minZ && finalZ - radius < c.maxZ) {
       const overlapLeft = (finalX + radius) - c.minX;
@@ -2085,13 +2404,15 @@ function resolveHorizontalCollisions(nx, nz, py) {
 }
 
 function getFloorHeightAt(x, z, currentY) {
-  if (x >= 18.0 && x <= 21.0 && z <= -14.2 && z >= -21.2) {
-    const progress = Math.max(0, Math.min(1, (-14.2 - z) / 6.3));
+  // 1. Staircase Zone: x in [17.4, 21.4], z in [-21.4, -13.2]
+  if (x >= 17.4 && x <= 21.4 && z <= -13.2 && z >= -21.4) {
+    const progress = Math.max(0, Math.min(1, (-13.6 - z) / 7.2));
     return progress * 4.4;
   }
-  const inMainUpper = (x >= -29 && x <= 29 && z >= -24 && z <= -14);
-  const inRoundBalcony = Math.hypot(x - (-16), z - (-13)) <= 3.4;
-  if ((inMainUpper || inRoundBalcony) && currentY >= 3.2) {
+  // 2. First Floor Slab & Round Balcony Zone (y = 4.4)
+  const inMainUpper = (x >= -29.2 && x <= 29.2 && z >= -24.2 && z <= -13.8);
+  const inRoundBalcony = Math.hypot(x - (-16), z - (-13)) <= 3.5;
+  if ((inMainUpper || inRoundBalcony) && currentY >= 3.0) {
     return 4.4;
   }
   return 0;
@@ -2118,7 +2439,8 @@ function drawRadar() {
   radarCtx.fill();
 
   radarCtx.fillStyle = "#e63946";
-  facultyNPCs.forEach((f) => {
+  for (let i = 0; i < facultyNPCs.length; i++) {
+    const f = facultyNPCs[i];
     const fx = cx + (f.root.position.x - playerState.x) * scale;
     const fz = cy + (f.root.position.z - playerState.z) * scale;
     if (Math.hypot(fx - cx, fz - cy) < 33) {
@@ -2126,16 +2448,172 @@ function drawRadar() {
       radarCtx.arc(fx, fz, 2.5, 0, Math.PI * 2);
       radarCtx.fill();
     }
-  });
+  }
 }
 
+
+// ============================================================================
+// BGMI-STYLE GRAPHICS, SHADOWS & FPS CONTROLLER
+// ============================================================================
+let gfxSettings = {
+  quality: "balanced", // smooth, balanced, hd, hdr
+  fps: 60,             // 30, 40, 60, 120
+  shadows: "on"        // on, off
+};
+
+try {
+  const savedGfx = localStorage.getItem("KLM_GPTC_GFX");
+  if (savedGfx) gfxSettings = { ...gfxSettings, ...JSON.parse(savedGfx) };
+} catch (e) {}
+
+function applyGraphicsSettings() {
+  const dpr = window.devicePixelRatio || 1;
+  let pixelScale = 1.0;
+  let fogDensity = 0.0068;
+  let shadowMapSize = 1024;
+  let descText = "Balanced (1.0x)";
+
+  if (gfxSettings.quality === "supersmooth") {
+    pixelScale = Math.min(dpr, 0.72);
+    fogDensity = 0.011;
+    shadowMapSize = 512;
+    renderer.toneMapping = THREE.NoToneMapping;
+    descText = "Super Smooth • 4GB RAM 60 FPS";
+  } else if (gfxSettings.quality === "smooth") {
+    pixelScale = Math.min(dpr, 0.85);
+    fogDensity = 0.009;
+    shadowMapSize = 512;
+    renderer.toneMapping = THREE.NoToneMapping;
+    descText = "Smooth • പരമാവധി വേഗത";
+  } else if (gfxSettings.quality === "balanced") {
+    pixelScale = Math.min(dpr, 1.15);
+    fogDensity = 0.0068;
+    shadowMapSize = 1024;
+    renderer.toneMapping = THREE.NoToneMapping;
+    descText = "Balanced • സ്റ്റാൻഡേർഡ്";
+  } else if (gfxSettings.quality === "hd") {
+    pixelScale = Math.min(dpr, 1.45);
+    fogDensity = 0.0055;
+    shadowMapSize = 1024;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    descText = "HD • ഉയർന്ന വ്യക്തത";
+  } else if (gfxSettings.quality === "hdr") {
+    pixelScale = Math.min(dpr, 1.85);
+    fogDensity = 0.0045;
+    shadowMapSize = 2048;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    descText = "HDR • അൾട്രാ ക്വാളിറ്റി";
+  }
+
+  renderer.setPixelRatio(pixelScale);
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  if (scene.fog) scene.fog.density = fogDensity;
+
+  // Toggle Shadows On / Off
+  const shadowsEnabled = (gfxSettings.shadows === "on");
+  renderer.shadowMap.enabled = shadowsEnabled;
+  sunLight.castShadow = shadowsEnabled;
+  if (shadowsEnabled && sunLight.shadow.mapSize.width !== shadowMapSize) {
+    sunLight.shadow.mapSize.width = shadowMapSize;
+    sunLight.shadow.mapSize.height = shadowMapSize;
+    if (sunLight.shadow.map) {
+      sunLight.shadow.map.dispose();
+      sunLight.shadow.map = null;
+    }
+  }
+  scene.traverse((obj) => {
+    if (obj.isMesh && obj.material) {
+      obj.material.needsUpdate = true;
+    }
+  });
+  renderer.shadowMap.needsUpdate = true;
+
+  // Sync UI Pills
+  document.getElementById("gfx-desc-tag").textContent = descText;
+  document.getElementById("fps-desc-tag").textContent = gfxSettings.fps >= 120 ? "Extreme (Max FPS)" : gfxSettings.fps + " FPS Target";
+
+  document.querySelectorAll("#gfx-quality-row .seg-btn").forEach((b) => {
+    b.classList.toggle("selected", b.dataset.val === gfxSettings.quality);
+  });
+  document.querySelectorAll("#fps-limit-row .seg-btn").forEach((b) => {
+    b.classList.toggle("selected", Number(b.dataset.val) === Number(gfxSettings.fps));
+  });
+  document.querySelectorAll("#shadows-row .seg-btn").forEach((b) => {
+    b.classList.toggle("selected", b.dataset.val === gfxSettings.shadows);
+  });
+
+  try {
+    localStorage.setItem("KLM_GPTC_GFX", JSON.stringify(gfxSettings));
+  } catch (e) {}
+}
+
+let wasRunningBeforeSettings = false;
+function openGraphicsModal() {
+  wasRunningBeforeSettings = gameRunning;
+  gameRunning = false;
+  applyGraphicsSettings();
+  document.getElementById("graphics-modal").classList.remove("hidden");
+}
+
+function closeGraphicsModal() {
+  document.getElementById("graphics-modal").classList.add("hidden");
+  applyGraphicsSettings();
+  if (wasRunningBeforeSettings) gameRunning = true;
+}
+
+document.getElementById("btn-open-graphics").addEventListener("click", openGraphicsModal);
+document.getElementById("btn-open-gfx-start").addEventListener("click", openGraphicsModal);
+document.getElementById("btn-close-graphics").addEventListener("click", closeGraphicsModal);
+
+document.querySelectorAll("#gfx-quality-row .seg-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    gfxSettings.quality = btn.dataset.val;
+    applyGraphicsSettings();
+  });
+});
+document.querySelectorAll("#fps-limit-row .seg-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    gfxSettings.fps = Number(btn.dataset.val);
+    applyGraphicsSettings();
+  });
+});
+document.querySelectorAll("#shadows-row .seg-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    gfxSettings.shadows = btn.dataset.val;
+    applyGraphicsSettings();
+  });
+});
+
+// Pre-allocated vectors for Zero-GC 60 FPS Loop
+const camTargetVec = new THREE.Vector3();
+let radarFrameSkip = 0;
 let lastFrameTime = performance.now();
+let fpsFrames = 0;
+let fpsLastCheck = performance.now();
+
 function animate(now) {
   requestAnimationFrame(animate);
-  const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+  const targetInterval = gfxSettings.fps >= 120 ? 0 : (1000 / gfxSettings.fps) * 0.92;
+  const rawElapsedMs = now - lastFrameTime;
+  if (rawElapsedMs < targetInterval) return;
+
+  const dt = Math.min(rawElapsedMs / 1000, 0.05);
   lastFrameTime = now;
 
-  // Rotate Ceiling Fans continuously
+  fpsFrames++;
+  if (now - fpsLastCheck >= 600) {
+    const currentFps = Math.round((fpsFrames * 1000) / (now - fpsLastCheck));
+    const fpsEl = document.getElementById("hud-fps-counter");
+    if (fpsEl) {
+      fpsEl.textContent = currentFps + " FPS";
+      fpsEl.style.color = currentFps >= 45 ? "#2ec4b6" : (currentFps >= 28 ? "#ffd27a" : "#e63946");
+    }
+    fpsFrames = 0;
+    fpsLastCheck = now;
+  }
+
   for (let i = 0; i < ceilingFans.length; i++) {
     ceilingFans[i].rotation.y += 6.5 * dt;
   }
@@ -2173,7 +2651,7 @@ function animate(now) {
     }
 
     const inputMag = Math.min(1, Math.hypot(moveForward, moveRight));
-    const baseSpeed = playerState.isCrouching ? 3.4 : (speedBoostTimer > 0 ? 8.6 : 6.4);
+    const baseSpeed = playerState.isCrouching ? 3.5 : (speedBoostTimer > 0 ? 8.6 : 6.5);
     const friction = isRaining ? 6.5 : 14.0;
 
     const sinY = Math.sin(playerState.camYaw);
@@ -2184,15 +2662,6 @@ function animate(now) {
     playerState.vx += (targetVx - playerState.vx) * Math.min(1, friction * dt);
     playerState.vz += (targetVz - playerState.vz) * Math.min(1, friction * dt);
 
-    playerState.vy -= 18.5 * dt;
-    playerState.y += playerState.vy * dt;
-    const floorY = getFloorHeightAt(playerState.x, playerState.z, playerState.y);
-    if (playerState.y <= floorY) {
-      playerState.y = floorY;
-      playerState.vy = 0;
-      playerState.isGrounded = true;
-    }
-
     const nextPos = resolveHorizontalCollisions(
       playerState.x + playerState.vx * dt,
       playerState.z + playerState.vz * dt,
@@ -2200,6 +2669,21 @@ function animate(now) {
     );
     playerState.x = nextPos.x;
     playerState.z = nextPos.z;
+
+    // Smooth Stair & Floor Grounding
+    const floorY = getFloorHeightAt(playerState.x, playerState.z, playerState.y);
+    if (playerState.isGrounded && playerState.vy <= 0 && Math.abs(floorY - playerState.y) < 0.85) {
+      playerState.y = floorY;
+      playerState.vy = 0;
+    } else {
+      playerState.vy -= 18.5 * dt;
+      playerState.y += playerState.vy * dt;
+      if (playerState.y <= floorY) {
+        playerState.y = floorY;
+        playerState.vy = 0;
+        playerState.isGrounded = true;
+      }
+    }
 
     const ch = CHAPTERS[currentChapterIdx];
     if (Math.hypot(playerState.x - ch.target.x, playerState.z - ch.target.z) < 2.2 &&
@@ -2213,15 +2697,45 @@ function animate(now) {
     }
     playerChar.root.rotation.y = playerState.yaw;
 
-    const crouchScale = playerState.isCrouching ? 0.74 : 1.0;
-    playerChar.torso.scale.y = crouchScale;
-    playerChar.head.position.y = playerState.isCrouching ? 1.44 : 1.74;
+    // BGMI-Style Human Locomotion Physics (Sprint Lean, Strafe Tilt, Crouch Stance, Airborne Pose)
+    const speedRatio = Math.min(1.2, Math.hypot(playerState.vx, playerState.vz) / 6.5);
+    const inAir = !playerState.isGrounded;
+    const targetHipY = playerState.isCrouching ? 0.62 : (inAir ? 0.94 : 0.88 - Math.abs(Math.sin(now * 0.026)) * 0.035 * speedRatio);
+    const targetTorsoLean = playerState.isCrouching ? 1.26 : (inAir ? 0.22 : 0.18 * speedRatio);
+    const targetHeadPitch = playerState.isCrouching ? -0.94 : -0.10 * speedRatio;
+    const targetRoll = -moveRight * 0.09 * speedRatio; // Subtle BGMI strafe banking
 
-    const swing = inputMag > 0.08 ? Math.sin(now * 0.014) * 0.65 * inputMag : 0;
-    playerChar.leftLeg.rotation.x = swing;
-    playerChar.rightLeg.rotation.x = -swing;
-    playerChar.leftArm.rotation.x = -swing * 0.8;
-    playerChar.rightArm.rotation.x = swing * 0.8;
+    playerChar.upperBody.position.y += (targetHipY + 0.04 - playerChar.upperBody.position.y) * 0.25;
+    playerChar.upperBody.rotation.x += (targetTorsoLean - playerChar.upperBody.rotation.x) * 0.25;
+    playerChar.upperBody.rotation.z += (targetRoll - playerChar.upperBody.rotation.z) * 0.22;
+    playerChar.head.rotation.x += (targetHeadPitch - playerChar.head.rotation.x) * 0.25;
+
+    if (playerChar.pelvis) playerChar.pelvis.position.y = targetHipY;
+    if (playerChar.belt) playerChar.belt.position.y = targetHipY + 0.06;
+    if (playerChar.tagSprite) {
+      const targetTagY = playerState.isCrouching ? 1.54 : 2.38;
+      playerChar.tagSprite.position.y += (targetTagY - playerChar.tagSprite.position.y) * 0.25;
+    }
+
+    const strideFreq = speedBoostTimer > 0 ? 0.018 : 0.0145;
+    const swing = (!inAir && inputMag > 0.08) ? Math.sin(now * strideFreq) * (playerState.isCrouching ? 0.44 : 0.72) * speedRatio : 0;
+    const crouchThighAngle = playerState.isCrouching ? -0.72 : (inAir ? -0.45 : 0.0);
+    const crouchKneeAngle = playerState.isCrouching ? 1.32 : (inAir ? 0.85 : 0.0);
+
+    playerChar.leftLeg.position.y = targetHipY;
+    playerChar.rightLeg.position.y = targetHipY;
+    playerChar.leftLeg.rotation.x = crouchThighAngle + swing;
+    playerChar.rightLeg.rotation.x = crouchThighAngle - swing;
+    if (playerChar.leftLeg.knee) playerChar.leftLeg.knee.rotation.x = crouchKneeAngle + Math.max(0, -swing * 0.75);
+    if (playerChar.rightLeg.knee) playerChar.rightLeg.knee.rotation.x = crouchKneeAngle + Math.max(0, swing * 0.75);
+
+    // BGMI Tactical Bent-Elbow Sprint & Crouch Arm Pose
+    const armBasePitch = playerState.isCrouching ? -0.82 : (inAir ? -0.65 : -0.25 * speedRatio);
+    const elbowBend = playerState.isCrouching ? -0.75 : (speedRatio > 0.1 ? -0.68 : -0.18);
+    playerChar.leftArm.rotation.x = armBasePitch - swing * 0.82;
+    playerChar.rightArm.rotation.x = armBasePitch + swing * 0.82;
+    if (playerChar.leftArm.elbow) playerChar.leftArm.elbow.rotation.x = elbowBend;
+    if (playerChar.rightArm.elbow) playerChar.rightArm.elbow.rotation.x = elbowBend;
 
     // Rafeek Sirajudeen Escort Companion Behavior in Chapter 6
     if (currentChapterIdx === 5 && rafeekSirNPC) {
@@ -2241,11 +2755,12 @@ function animate(now) {
 
     // Faculty Patrol & Stealth Detection
     let maxAlertThisFrame = 0;
-    facultyNPCs.forEach((f) => {
+    for (let i = 0; i < facultyNPCs.length; i++) {
+      const f = facultyNPCs[i];
       if (f.distractedTimer > 0) {
         f.distractedTimer -= dt;
         f.root.rotation.y += 2.5 * dt;
-        return;
+        continue;
       }
       const tx = f.targetEnd ? f.x2 : f.x1;
       const tz = f.targetEnd ? f.z2 : f.z1;
@@ -2279,7 +2794,7 @@ function animate(now) {
           }
         }
       }
-    });
+    }
 
     if (maxAlertThisFrame > 0) {
       stealthAlert = Math.min(100, stealthAlert + maxAlertThisFrame * dt * 1.4);
@@ -2330,7 +2845,7 @@ function animate(now) {
 
     if (missionBeacon) missionBeacon.rotation.y += 1.8 * dt;
 
-    drawRadar();
+    if (++radarFrameSkip % 4 === 0) drawRadar();
   }
 
   if (playerState.firstPerson) {
@@ -2339,14 +2854,26 @@ function animate(now) {
     const lookZ = playerState.z - Math.cos(playerState.camYaw) * 10;
     camera.lookAt(lookX, camera.position.y - Math.tan(playerState.camPitch) * 6, lookZ);
   } else {
-    const camDist = 6.2;
-    const camHeight = 2.6 + playerState.camPitch * 4.2;
-    const targetCamX = playerState.x + Math.sin(playerState.camYaw) * camDist;
-    const targetCamZ = playerState.z + Math.cos(playerState.camYaw) * camDist;
-    const targetCamY = playerState.y + camHeight;
+    // BGMI Over-the-Shoulder TPS Camera with Smooth Sprint Bob
+    const isMoving = gameRunning && (Math.hypot(playerState.vx, playerState.vz) > 0.6);
+    const camBobY = isMoving ? Math.sin(now * 0.026) * 0.045 : 0;
+    const camDist = playerState.isCrouching ? 4.8 : 5.4;
+    const camHeight = (playerState.isCrouching ? 1.85 : 2.35) + playerState.camPitch * 3.8 + camBobY;
+    const shoulderOffset = 0.55; // Slight right-shoulder BGMI tactical framing
+    const rightX = Math.cos(playerState.camYaw) * shoulderOffset;
+    const rightZ = -Math.sin(playerState.camYaw) * shoulderOffset;
 
-    camera.position.lerp(new THREE.Vector3(targetCamX, targetCamY, targetCamZ), 0.18);
-    camera.lookAt(playerState.x, playerState.y + 1.35, playerState.z);
+    camTargetVec.set(
+      playerState.x + Math.sin(playerState.camYaw) * camDist + rightX,
+      playerState.y + camHeight,
+      playerState.z + Math.cos(playerState.camYaw) * camDist + rightZ
+    );
+    camera.position.lerp(camTargetVec, 0.22);
+    camera.lookAt(
+      playerState.x + rightX * 0.65,
+      playerState.y + (playerState.isCrouching ? 0.95 : 1.38),
+      playerState.z + rightZ * 0.65
+    );
   }
 
   renderer.render(scene, camera);
@@ -2408,7 +2935,11 @@ function bootEngine() {
     { p: 25, text: "കോളേജ് കെട്ടിടങ്ങളും PBR ടെക്സ്ചറുകളും നിർമ്മിക്കുന്നു...", fn: buildCampusWorld },
     { p: 55, text: "3D കഥാപാത്രങ്ങളെ തയ്യാറാക്കുന്നു...", fn: initCharactersAndNPCs },
     { p: 80, text: "മഴയും ഫിസിക്സ് എഞ്ചിനും ലോഡ് ചെയ്യുന്നു...", fn: initRainSystem },
-    { p: 100, text: "60 FPS ഗ്രാഫിക്സ് റാമിൽ സജ്ജമാക്കുന്നു...", fn: () => { renderer.compile(scene, camera); } }
+    { p: 100, text: "60 FPS ഗ്രാഫിക്സ് റാമിൽ സജ്ജമാക്കുന്നു...", fn: () => {
+      applyGraphicsSettings();
+      renderer.compile(scene, camera);
+      renderer.shadowMap.needsUpdate = true;
+    }}
   ];
 
   let stepIdx = 0;
@@ -2420,7 +2951,7 @@ function bootEngine() {
       status.textContent = s.text;
       s.fn();
       stepIdx++;
-      setTimeout(runNextStep, 360);
+      setTimeout(runNextStep, 320);
     } else {
       assetsReady = true;
       fetchLeaderboardInit();
@@ -2431,7 +2962,7 @@ function bootEngine() {
           speakMalayalam("ഗവൺമെന്റ് പോളിടെക്നിക് കോളേജ് പുനലൂരിലേക്ക് സ്വാഗതം. കളി തുടങ്ങാം ബട്ടൺ അമർത്തുക.");
         }
         requestAnimationFrame(animate);
-      }, 250);
+      }, 220);
     }
   }
   runNextStep();
