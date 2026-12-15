@@ -2586,6 +2586,75 @@ document.querySelectorAll("#shadows-row .seg-btn").forEach((btn) => {
   });
 });
 
+
+// ============================================================================
+// DYNAMIC ANTI-CLIP CAMERA COLLISION SYSTEM (Wall & Ceiling Avoidance)
+// ============================================================================
+function isPointInsideCollider(px, py, pz, margin = 0.36) {
+  for (let i = 0; i < colliders.length; i++) {
+    const c = colliders[i];
+    if (px > c.minX - margin && px < c.maxX + margin &&
+        py > c.minY - margin && py < c.maxY + margin &&
+        pz > c.minZ - margin && pz < c.maxZ + margin) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function getCeilingHeightAt(x, z, playerY) {
+  // Ground floor verandah & rooms under 1st floor slab (y = 4.2)
+  if (playerY < 3.5) {
+    if (x >= -29.5 && x <= 29.5 && z >= -24.5 && z <= -13.5) return 3.85;
+    if (x >= -5.5 && x <= 5.5 && z >= -14.5 && z <= -6.2) return 3.95; // Portico roof
+    if (x >= -30.5 && x <= -20.8 && z >= -14.5 && z <= 24.5) return 4.05; // West wing lab
+    if (x >= 20.8 && x <= 30.5 && z >= -14.5 && z <= 24.5) return 4.05; // East wing
+  } else {
+    // First floor under terracotta roof
+    if (x >= -29.5 && x <= 29.5 && z >= -24.5 && z <= -13.5) return 8.15;
+  }
+  return 99;
+}
+
+function resolveCameraCollision(pivotX, pivotY, pivotZ, desiredX, desiredY, desiredZ) {
+  const dx = desiredX - pivotX;
+  const dy = desiredY - pivotY;
+  const dz = desiredZ - pivotZ;
+  const totalDist = Math.hypot(dx, dy, dz);
+  if (totalDist < 0.01) return { x: desiredX, y: desiredY, z: desiredZ };
+
+  const steps = 16;
+  let safeT = 1.0;
+
+  for (let s = 1; s <= steps; s++) {
+    const t = s / steps;
+    const testX = pivotX + dx * t;
+    const testY = pivotY + dy * t;
+    const testZ = pivotZ + dz * t;
+
+    const ceilY = getCeilingHeightAt(testX, testZ, playerState.y);
+    if (isPointInsideCollider(testX, testY, testZ, 0.38) || testY > ceilY - 0.35 || testY < 0.35) {
+      safeT = Math.max(0.14, (s - 1) / steps);
+      break;
+    }
+  }
+
+  let finalX = pivotX + dx * safeT;
+  let finalY = pivotY + dy * safeT;
+  let finalZ = pivotZ + dz * safeT;
+
+  // Clamp under indoor ceilings so camera never clips through roofs/slabs
+  const finalCeil = getCeilingHeightAt(finalX, finalZ, playerState.y);
+  if (finalY > finalCeil - 0.35) {
+    finalY = Math.max(playerState.y + 0.85, finalCeil - 0.35);
+  }
+  if (finalY < playerState.y + 0.45) {
+    finalY = playerState.y + 0.45;
+  }
+
+  return { x: finalX, y: finalY, z: finalZ };
+}
+
 // Pre-allocated vectors for Zero-GC 60 FPS Loop
 const camTargetVec = new THREE.Vector3();
 let radarFrameSkip = 0;
@@ -2863,17 +2932,22 @@ function animate(now) {
     const rightX = Math.cos(playerState.camYaw) * shoulderOffset;
     const rightZ = -Math.sin(playerState.camYaw) * shoulderOffset;
 
-    camTargetVec.set(
-      playerState.x + Math.sin(playerState.camYaw) * camDist + rightX,
-      playerState.y + camHeight,
-      playerState.z + Math.cos(playerState.camYaw) * camDist + rightZ
-    );
-    camera.position.lerp(camTargetVec, 0.22);
-    camera.lookAt(
-      playerState.x + rightX * 0.65,
-      playerState.y + (playerState.isCrouching ? 0.95 : 1.38),
-      playerState.z + rightZ * 0.65
-    );
+    const pivotX = playerState.x + rightX * 0.65;
+    const pivotY = playerState.y + (playerState.isCrouching ? 0.95 : 1.38);
+    const pivotZ = playerState.z + rightZ * 0.65;
+
+    const rawCamX = playerState.x + Math.sin(playerState.camYaw) * camDist + rightX;
+    const rawCamY = playerState.y + camHeight;
+    const rawCamZ = playerState.z + Math.cos(playerState.camYaw) * camDist + rightZ;
+
+    const safeCam = resolveCameraCollision(pivotX, pivotY, pivotZ, rawCamX, rawCamY, rawCamZ);
+    camTargetVec.set(safeCam.x, safeCam.y, safeCam.z);
+
+    // Snap immediately when pulled in by a wall so camera never dips inside walls
+    const curToDesired = camera.position.distanceTo(camTargetVec);
+    const lerpSpeed = curToDesired > 1.8 ? 0.48 : 0.26;
+    camera.position.lerp(camTargetVec, lerpSpeed);
+    camera.lookAt(pivotX, pivotY, pivotZ);
   }
 
   renderer.render(scene, camera);
