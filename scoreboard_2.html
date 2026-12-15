@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LEADERBOARD | CIRCUIT BREAK: GPTC PUNALUR - KLM Esports</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-dark: #0c0906;
+    --panel-bg: #17120c;
+    --panel-hover: #211910;
+    --border-gold: #2c2217;
+    --gold-main: #e0a030;
+    --gold-bright: #ffd27a;
+    --success: #2ec4b6;
+    --danger: #e63946;
+    --text-light: #f4efe6;
+    --text-muted: #9e9182;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Rajdhani', 'Barlow Condensed', sans-serif;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    background-color: var(--bg-dark);
+    color: var(--text-light);
+    overflow-x: hidden;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  /* Top Header Bar */
+  .header-card {
+    background: var(--panel-bg);
+    border: 1px solid var(--border-gold);
+    border-top: 3px solid var(--gold-main);
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.7);
+  }
+
+  .brand-tag {
+    display: inline-block;
+    background: rgba(224, 160, 48, 0.14);
+    border: 1px solid var(--gold-main);
+    color: var(--gold-bright);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 2px 10px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .page-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(24px, 4.5vw, 36px);
+    font-weight: 800;
+    color: var(--gold-bright);
+    letter-spacing: 1.5px;
+    line-height: 1.05;
+  }
+
+  .page-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .viewer-pill {
+    background: #0c0906;
+    border: 1px solid var(--border-gold);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .viewer-pill strong {
+    color: var(--gold-bright);
+    letter-spacing: 0.5px;
+  }
+
+  .btn-refresh {
+    background: linear-gradient(135deg, var(--gold-main), #b97d1c);
+    color: #0c0906;
+    border: 1px solid var(--gold-bright);
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 800;
+    border-radius: 6px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: transform 0.12s, opacity 0.15s;
+  }
+  .btn-refresh:active { transform: scale(0.96); }
+  .btn-refresh:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  /* Podium Top 3 Cards */
+  .podium-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 640px) {
+    .podium-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .podium-card {
+    background: var(--panel-bg);
+    border: 1px solid var(--border-gold);
+    border-radius: 8px;
+    padding: 14px 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .podium-card.rank-1 {
+    border-color: var(--gold-bright);
+    background: linear-gradient(160deg, rgba(224, 160, 48, 0.16) 0%, var(--panel-bg) 100%);
+  }
+  .podium-card.rank-2 {
+    border-color: #9e9182;
+  }
+  .podium-card.rank-3 {
+    border-color: #a86432;
+  }
+  .podium-pos {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: var(--gold-main);
+    text-transform: uppercase;
+  }
+  .podium-card.rank-1 .podium-pos { color: var(--gold-bright); }
+  .podium-name {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text-light);
+    margin: 4px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .podium-stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border-gold);
+  }
+  .podium-stats span strong {
+    color: var(--gold-bright);
+  }
+
+  /* Leaderboard Table Wrapper */
+  .table-card {
+    background: var(--panel-bg);
+    border: 1px solid var(--border-gold);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+  }
+
+  .table-scroll {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  thead {
+    background: #110d09;
+    border-bottom: 1px solid var(--border-gold);
+  }
+
+  th {
+    padding: 12px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    color: var(--gold-main);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 12px 14px;
+    font-size: 15px;
+    font-weight: 600;
+    border-bottom: 1px solid rgba(44, 34, 23, 0.6);
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    transition: background 0.15s;
+  }
+  tbody tr:hover {
+    background: var(--panel-hover);
+  }
+
+  /* Logged-in Player Row Highlight (#ffd27a Gold) */
+  tbody tr.is-current-user {
+    background: rgba(255, 210, 122, 0.16) !important;
+    outline: 1px solid var(--gold-bright);
+  }
+  tbody tr.is-current-user td {
+    color: var(--gold-bright) !important;
+    font-weight: 800;
+  }
+
+  .pos-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: #0c0906;
+    border: 1px solid var(--border-gold);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 15px;
+  }
+  .pos-1 { border-color: var(--gold-bright); color: var(--gold-bright); background: rgba(224, 160, 48, 0.18); }
+  .pos-2 { border-color: #c0c0c0; color: #e0e0e0; }
+  .pos-3 { border-color: #cd7f32; color: #e6a15c; }
+
+  .grade-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 800;
+    background: rgba(46, 196, 182, 0.14);
+    border: 1px solid var(--success);
+    color: var(--success);
+  }
+  .grade-pill.s-plus {
+    background: rgba(255, 210, 122, 0.16);
+    border-color: var(--gold-bright);
+    color: var(--gold-bright);
+  }
+
+  .you-tag {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 6px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    border-radius: 3px;
+    background: var(--gold-bright);
+    color: #0c0906;
+    vertical-align: middle;
+  }
+
+  .status-banner {
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 16px;
+  }
+
+  .footer-bar {
+    margin-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--text-muted);
+    padding: 0 4px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header-card">
+    <div>
+      <div class="brand-tag">KLM ESPORTS &bull; OFFICIAL STANDINGS</div>
+      <div class="page-title">CIRCUIT BREAK: GPTC PUNALUR</div>
+      <div class="page-subtitle">3D Campus Speedrun Leaderboard &bull; Personal Best Rankings</div>
+    </div>
+    <div class="header-actions">
+      <div class="viewer-pill" id="viewer-status">Viewing as <strong id="viewer-name">Guest</strong></div>
+      <button class="btn-refresh" id="btn-refresh">REFRESH</button>
+    </div>
+  </div>
+
+  <!-- Top 3 Podium -->
+  <div class="podium-grid" id="podium-container"></div>
+
+  <!-- Full Standings Table -->
+  <div class="table-card">
+    <div id="loading-state" class="status-banner">Loading live KLM Esports standings...</div>
+    <div class="table-scroll hidden" id="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Player</th>
+            <th>Score</th>
+            <th>Speedrun Time</th>
+            <th>Penalties</th>
+            <th>Grade</th>
+            <th>Runs</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboard-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer-bar">
+    <span>Only each player's highest personal best is ranked.</span>
+    <span id="last-updated">Syncing...</span>
+  </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * CIRCUIT BREAK: GPTC PUNALUR - KLM Esports Live Scoreboard
+ * Aligned with KLM_USER_INFO & iframe specification (Displays Player Name only)
+ * ============================================================================
+ */
+
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzIO_OflELs60nanvAcjOlsjuEMUVbq0JTGM-UsF2Ou63V4BmoE1u6zkywsiyUubJLBQg/exec";
+const ALLOWED_ORIGINS = [
+  "https://klmesports.github.io",
+  "https://klm-esports.github.io",
+  window.location.origin
+];
+
+// 1. Parse Identity from URLSearchParams & postMessage
+const urlParams = new URLSearchParams(window.location.search);
+let viewerIdentity = {
+  gameId: urlParams.get("gameId") || "GPTC_CIRCUIT_BREAK",
+  userId: urlParams.get("userId") || "",
+  name: urlParams.get("name") || "",
+  ign: urlParams.get("ign") || "",
+  isGuest: urlParams.get("isGuest") !== "false"
+};
+
+let cachedStandings = [];
+
+function updateViewerHeader() {
+  const isLoggedIn = Boolean(viewerIdentity.userId) && viewerIdentity.isGuest !== true && viewerIdentity.isGuest !== "true";
+  const displayName = (viewerIdentity.ign || viewerIdentity.name || "Player").trim();
+  const viewerEl = document.getElementById("viewer-name");
+  viewerEl.textContent = isLoggedIn ? displayName : "Guest";
+}
+
+window.addEventListener("message", (event) => {
+  if (!ALLOWED_ORIGINS.includes(event.origin) && event.origin !== "null") return;
+  if (event.data && event.data.type === "KLM_USER_INFO") {
+    viewerIdentity = {
+      gameId: event.data.gameId || viewerIdentity.gameId,
+      userId: event.data.userId || "",
+      name: event.data.name || "",
+      ign: event.data.ign || "",
+      isGuest: Boolean(event.data.isGuest)
+    };
+    updateViewerHeader();
+    renderStandings(cachedStandings);
+  }
+});
+
+// 2. Render Podium & Table (Showing Player Name only, highlighting logged-in row in #ffd27a)
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function renderStandings(list) {
+  const loadingEl = document.getElementById("loading-state");
+  const tableWrap = document.getElementById("table-wrapper");
+  const tbody = document.getElementById("leaderboard-body");
+  const podiumEl = document.getElementById("podium-container");
+
+  if (!Array.isArray(list) || list.length === 0) {
+    podiumEl.innerHTML = "";
+    tableWrap.classList.add("hidden");
+    loadingEl.classList.remove("hidden");
+    loadingEl.textContent = "No completed runs recorded yet. Be the first to clear the Viva!";
+    return;
+  }
+
+  loadingEl.classList.add("hidden");
+  tableWrap.classList.remove("hidden");
+
+  // Render Top 3 Podium Cards
+  const top3 = list.slice(0, 3);
+  const podiumTitles = ["#1 CAMPUS CHAMPION", "#2 RUNNER UP", "#3 THIRD PLACE"];
+  podiumEl.innerHTML = top3.map((item, idx) => {
+    const isMe = viewerIdentity.userId && String(item.userId) === String(viewerIdentity.userId);
+    const safeName = escapeHtml(item.displayName || "Player");
+    return `
+      <div class="podium-card rank-${idx + 1}" style="${isMe ? 'border-color:#ffd27a; box-shadow:0 0 18px rgba(255,210,122,0.22);' : ''}">
+        <div class="podium-pos">${podiumTitles[idx]}</div>
+        <div class="podium-name" style="${isMe ? 'color:#ffd27a;' : ''}">
+          ${safeName}${isMe ? '<span class="you-tag">YOU</span>' : ''}
+        </div>
+        <div class="podium-stats">
+          <span>Score: <strong>${Number(item.score || 0).toLocaleString()}</strong></span>
+          <span>Time: <strong>${escapeHtml(item.formattedTime || "--:--")}</strong></span>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  // Render Full Table
+  tbody.innerHTML = list.map((row, idx) => {
+    const pos = row.position || (idx + 1);
+    const isCurrentUser = viewerIdentity.userId && String(row.userId) === String(viewerIdentity.userId);
+    const safeName = escapeHtml(row.displayName || "Player");
+    const grade = escapeHtml(row.rank || "B");
+    const posClass = pos <= 3 ? `pos-${pos}` : "";
+    const gradeClass = grade.startsWith("S") ? "s-plus" : "";
+
+    return `
+      <tr class="${isCurrentUser ? 'is-current-user' : ''}">
+        <td><span class="pos-badge ${posClass}">${pos}</span></td>
+        <td>
+          ${safeName}
+          ${isCurrentUser ? '<span class="you-tag">YOU</span>' : ''}
+        </td>
+        <td>${Number(row.score || 0).toLocaleString()}</td>
+        <td>${escapeHtml(row.formattedTime || "--:--")}</td>
+        <td>${Number(row.penalties || 0)}</td>
+        <td><span class="grade-pill ${gradeClass}">${grade}</span></td>
+        <td>${Number(row.attempts || 1)}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+// 3. Fetch Standings from Apps Script Backend
+async function loadLeaderboard() {
+  const btn = document.getElementById("btn-refresh");
+  const updatedEl = document.getElementById("last-updated");
+  btn.disabled = true;
+  btn.textContent = "SYNCING...";
+
+  try {
+    const queryUrl = `${SCRIPT_URL}?action=leaderboard&gameId=${encodeURIComponent(viewerIdentity.gameId)}`;
+    const res = await fetch(queryUrl);
+    const data = await res.json();
+
+    if (data && data.status === "success") {
+      cachedStandings = data.leaderboard || [];
+      renderStandings(cachedStandings);
+      const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      updatedEl.textContent = "Updated: " + nowStr;
+    } else {
+      document.getElementById("loading-state").textContent = (data && data.message) ? data.message : "Unable to load standings.";
+    }
+  } catch (err) {
+    document.getElementById("loading-state").textContent = "Network error while fetching KLM Esports standings.";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "REFRESH";
+  }
+}
+
+document.getElementById("btn-refresh").addEventListener("click", loadLeaderboard);
+
+// Initial Boot
+updateViewerHeader();
+loadLeaderboard();
+</script>
+</body>
+</html>

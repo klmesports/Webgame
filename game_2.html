@@ -1,0 +1,2241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CIRCUIT BREAK: GPTC PUNALUR | KLM Esports</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root {
+    --bg-dark: #0c0906;
+    --panel-bg: #17120c;
+    --border-gold: #2c2217;
+    --gold-main: #e0a030;
+    --gold-bright: #ffd27a;
+    --danger: #e63946;
+    --success: #2ec4b6;
+    --text-light: #f4efe6;
+    --text-muted: #9e9182;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    font-family: 'Rajdhani', 'Barlow Condensed', sans-serif;
+  }
+
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background-color: var(--bg-dark);
+    color: var(--text-light);
+    touch-action: none;
+  }
+
+  #game-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    display: block;
+    z-index: 1;
+  }
+
+  /* Portrait Lock Overlay */
+  #portrait-warning {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: var(--bg-dark);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    border: 2px solid var(--gold-main);
+  }
+  @media screen and (orientation: portrait) {
+    #portrait-warning {
+      display: flex;
+    }
+  }
+  .rotate-icon {
+    width: 64px;
+    height: 64px;
+    border: 3px solid var(--gold-bright);
+    border-radius: 12px;
+    margin-bottom: 18px;
+    animation: rotatePhone 2s infinite ease-in-out;
+  }
+  @keyframes rotatePhone {
+    0%, 20% { transform: rotate(0deg); }
+    50%, 80% { transform: rotate(-90deg); }
+    100% { transform: rotate(0deg); }
+  }
+
+  /* Full-Screen Overlays (Preloader, Guest Lock, Quiz, Game Over) */
+  .overlay-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    background: radial-gradient(circle at center, rgba(23, 18, 12, 0.94) 0%, #0c0906 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+  }
+  .hidden { display: none !important; }
+
+  .klm-badge {
+    background: rgba(224, 160, 48, 0.14);
+    border: 1px solid var(--gold-main);
+    color: var(--gold-bright);
+    padding: 4px 14px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .game-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--gold-bright);
+    text-shadow: 0 0 24px rgba(224, 160, 48, 0.45);
+    line-height: 1.05;
+  }
+
+  .game-subtitle {
+    color: var(--text-muted);
+    font-size: 15px;
+    letter-spacing: 1.5px;
+    margin-top: 4px;
+    margin-bottom: 22px;
+    text-transform: uppercase;
+  }
+
+  /* Preloader Bar */
+  .loader-box {
+    width: min(420px, 85vw);
+    background: var(--panel-bg);
+    border: 1px solid var(--border-gold);
+    padding: 16px;
+    border-radius: 8px;
+  }
+  .loader-track {
+    width: 100%;
+    height: 10px;
+    background: #0c0906;
+    border: 1px solid var(--border-gold);
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 10px 0 8px;
+  }
+  .loader-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-main), var(--gold-bright));
+    transition: width 0.12s linear;
+  }
+  .loader-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--gold-bright);
+    font-weight: 600;
+  }
+
+  /* Cards & Buttons */
+  .modal-card {
+    background: var(--panel-bg);
+    border: 1px solid var(--gold-main);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.85);
+    border-radius: 10px;
+    padding: 22px 26px;
+    max-width: 520px;
+    width: 92vw;
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold-main), #b97d1c);
+    color: #0c0906;
+    border: 1px solid var(--gold-bright);
+    padding: 10px 24px;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .btn-gold:active { transform: scale(0.96); }
+
+  .btn-outline {
+    background: rgba(23, 18, 12, 0.9);
+    color: var(--gold-bright);
+    border: 1px solid var(--border-gold);
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 6px;
+    cursor: pointer;
+    letter-spacing: 0.8px;
+  }
+  .btn-outline.active {
+    border-color: var(--gold-bright);
+    background: rgba(224, 160, 48, 0.2);
+  }
+
+  /* Top HUD Bar */
+  #hud-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+  }
+
+  .top-hud {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .hud-pill {
+    background: rgba(23, 18, 12, 0.88);
+    border: 1px solid var(--border-gold);
+    backdrop-filter: blur(6px);
+    padding: 6px 12px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: auto;
+  }
+
+  .player-tag {
+    color: var(--gold-bright);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.6px;
+  }
+
+  .timer-display {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--gold-bright);
+    letter-spacing: 1px;
+    min-width: 74px;
+    text-align: center;
+  }
+  .timer-penalty {
+    color: var(--danger);
+    animation: pulseRed 0.4s ease;
+  }
+  @keyframes pulseRed {
+    0% { transform: scale(1.25); }
+    100% { transform: scale(1); }
+  }
+
+  /* Mission Banner */
+  .mission-panel {
+    position: absolute;
+    top: 54px;
+    left: 12px;
+    max-width: 340px;
+    background: rgba(23, 18, 12, 0.86);
+    border-left: 3px solid var(--gold-main);
+    border-top: 1px solid var(--border-gold);
+    border-right: 1px solid var(--border-gold);
+    border-bottom: 1px solid var(--border-gold);
+    padding: 8px 12px;
+    border-radius: 0 6px 6px 0;
+  }
+  .chapter-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold-main);
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+  }
+  .objective-text {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-light);
+    margin-top: 2px;
+    line-height: 1.25;
+  }
+  .status-chips {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+  .chip {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: #0c0906;
+    border: 1px solid var(--border-gold);
+    color: var(--text-muted);
+  }
+  .chip.active {
+    border-color: var(--success);
+    color: var(--success);
+  }
+
+  /* Dialogue Toast */
+  #dialogue-box {
+    position: absolute;
+    bottom: 92px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(560px, 84vw);
+    background: rgba(23, 18, 12, 0.94);
+    border: 1px solid var(--gold-main);
+    border-radius: 8px;
+    padding: 10px 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.75);
+    transition: opacity 0.25s;
+  }
+  .speaker-name {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--gold-bright);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .dialogue-msg {
+    font-size: 15px;
+    color: var(--text-light);
+    margin-top: 2px;
+  }
+
+  /* Stealth Alert Meter */
+  #stealth-bar-wrap {
+    position: absolute;
+    top: 54px;
+    right: 12px;
+    width: 150px;
+    background: rgba(23, 18, 12, 0.88);
+    border: 1px solid var(--border-gold);
+    padding: 6px 10px;
+    border-radius: 6px;
+  }
+  .stealth-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    display: flex;
+    justify-content: space-between;
+    color: var(--text-muted);
+  }
+  .stealth-track {
+    width: 100%;
+    height: 6px;
+    background: #0c0906;
+    border-radius: 4px;
+    margin-top: 4px;
+    overflow: hidden;
+  }
+  #stealth-fill {
+    width: 0%;
+    height: 100%;
+    background: var(--success);
+    transition: width 0.1s, background 0.15s;
+  }
+
+  /* Touch Controls Layer (iPad / Mobile Toggleable) */
+  #touch-controls {
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    pointer-events: none;
+  }
+
+  #joystick-zone {
+    position: absolute;
+    left: 22px;
+    bottom: 22px;
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    background: rgba(23, 18, 12, 0.45);
+    border: 2px solid rgba(224, 160, 48, 0.4);
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #joystick-knob {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--gold-bright), var(--gold-main));
+    box-shadow: 0 0 14px rgba(224, 160, 48, 0.6);
+    transform: translate(0px, 0px);
+  }
+
+  #camera-touch-zone {
+    position: absolute;
+    top: 52px;
+    right: 0;
+    width: 52vw;
+    height: calc(100vh - 52px);
+    pointer-events: auto;
+    z-index: 140;
+  }
+
+  .action-cluster {
+    position: absolute;
+    right: 22px;
+    bottom: 22px;
+    display: grid;
+    grid-template-columns: repeat(2, 64px);
+    gap: 12px;
+    pointer-events: auto;
+    z-index: 160;
+  }
+  .touch-btn {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(23, 18, 12, 0.85);
+    border: 2px solid var(--gold-main);
+    color: var(--gold-bright);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.6);
+  }
+  .touch-btn:active, .touch-btn.pressed {
+    background: var(--gold-main);
+    color: #0c0906;
+    transform: scale(0.93);
+  }
+  .touch-btn.primary {
+    border-color: var(--gold-bright);
+    background: rgba(224, 160, 48, 0.22);
+  }
+
+  /* Gadget Dock (Bottom Center) */
+  .gadget-dock {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    pointer-events: auto;
+    z-index: 160;
+  }
+  .gadget-btn {
+    background: rgba(23, 18, 12, 0.9);
+    border: 1px solid var(--border-gold);
+    color: var(--text-light);
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .gadget-btn span.key-hint {
+    background: var(--border-gold);
+    color: var(--gold-bright);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 10px;
+  }
+  .gadget-btn:hover, .gadget-btn:active {
+    border-color: var(--gold-bright);
+  }
+
+  /* Quiz & Co-op Modal */
+  .quiz-option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: #0c0906;
+    border: 1px solid var(--border-gold);
+    color: var(--text-light);
+    padding: 10px 14px;
+    margin-top: 8px;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .quiz-option:hover {
+    border-color: var(--gold-bright);
+    background: rgba(224, 160, 48, 0.12);
+  }
+
+  /* Minimap Radar */
+  #radar-canvas {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    border: 2px solid var(--gold-main);
+    background: rgba(12, 9, 6, 0.9);
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin: 16px 0;
+  }
+  .stat-box {
+    background: #0c0906;
+    border: 1px solid var(--border-gold);
+    padding: 10px;
+    border-radius: 6px;
+  }
+  .stat-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; }
+  .stat-val { font-size: 22px; font-weight: 800; color: var(--gold-bright); }
+</style>
+</head>
+<body>
+
+<canvas id="game-canvas"></canvas>
+
+<!-- Landscape Orientation Guard -->
+<div id="portrait-warning">
+  <div class="rotate-icon"></div>
+  <div class="game-title" style="font-size:26px;">ROTATE TO LANDSCAPE</div>
+  <p style="color:var(--text-muted); margin-top:8px; max-width:300px;">
+    CIRCUIT BREAK: GPTC PUNALUR requires horizontal landscape orientation for full 3D campus controls.
+  </p>
+</div>
+
+<!-- Preloader & RAM Cache Screen (1.8s smooth asset warm-up) -->
+<div id="preloader-screen" class="overlay-screen">
+  <div class="klm-badge">KLM ESPORTS PRESENTS</div>
+  <div class="game-title">CIRCUIT BREAK: GPTC PUNALUR</div>
+  <div class="game-subtitle">3D Campus Stealth Speedrun &bull; 60 FPS Engine</div>
+  <div class="loader-box">
+    <div class="loader-meta">
+      <span id="loader-status">Compiling 3D Campus PBR Shaders...</span>
+      <span id="loader-pct">0%</span>
+    </div>
+    <div class="loader-track">
+      <div id="loader-fill" class="loader-fill"></div>
+    </div>
+    <div style="font-size:12px; color:var(--text-muted); text-align:left;">
+      Pre-caching U-Block, Electronics Lab, Squad AI &amp; Physics Meshes into RAM
+    </div>
+  </div>
+</div>
+
+<!-- Guest Lock Overlay -->
+<div id="guest-lock-screen" class="overlay-screen hidden">
+  <div class="modal-card">
+    <div class="klm-badge">KLM ESPORTS ACCESS CONTROL</div>
+    <div class="game-title" style="font-size:30px; margin-bottom:10px;">AUTHENTICATION REQUIRED</div>
+    <p style="font-size:17px; color:var(--text-light); line-height:1.45; margin-bottom:18px;">
+      Login required on KLM Esports to play and record your score.
+    </p>
+    <div style="font-size:13px; color:var(--text-muted);">
+      Sign in to your KLM Esports player account on the tournament portal and launch the game again.
+    </div>
+  </div>
+</div>
+
+<!-- Start Briefing Modal -->
+<div id="start-screen" class="overlay-screen hidden">
+  <div class="modal-card">
+    <div class="klm-badge">GPTC PUNALUR &bull; S6 ELECTRONICS</div>
+    <div class="game-title" style="font-size:32px;">OPERATION: CIRCUIT BREAK</div>
+    <p id="welcome-player-msg" style="color:var(--gold-bright); font-weight:700; font-size:16px; margin-top:6px;">
+      Agent Ready
+    </p>
+    <p style="color:var(--text-light); font-size:14px; line-height:1.45; margin:12px 0;">
+      Your final year ESP32 Smart Grid prototype was sabotaged right before the External Viva!
+      Team up with <b>Abin, Muhammed Ishaque, Bibin Raj &amp; Akshay</b>, evade strict faculty checks,
+      and reach <b>Rafeek Sirajudeen</b> in the Electronics Lab to rebuild and power on the circuit before time runs out!
+    </p>
+    <div style="font-size:12px; color:var(--text-muted); background:#0c0906; padding:8px; border-radius:6px; border:1px solid var(--border-gold); margin-bottom:16px;">
+      <b>Controls:</b> WASD / Left Joystick to Move &bull; Mouse Drag / Right Swipe to Look &bull; C to Crouch &bull; Space to Jump &bull; E to Interact
+    </div>
+    <button id="btn-start-mission" class="btn-gold">START SPEEDRUN</button>
+  </div>
+</div>
+
+<!-- Rafeek Sirajudeen Interactive Co-op & Circuit Quiz Modal -->
+<div id="mentor-modal" class="overlay-screen hidden">
+  <div class="modal-card" style="text-align:left;">
+    <div class="klm-badge">LAB CO-OP &bull; RAFEEK SIRAJUDEEN</div>
+    <div id="mentor-modal-title" style="font-size:22px; font-weight:800; color:var(--gold-bright);">
+      Electronics Lab Circuit Calibration
+    </div>
+    <p id="mentor-modal-desc" style="font-size:15px; color:var(--text-light); margin:8px 0 12px;">
+      "Listen carefully! The external examiner is at the portico. Answer this circuit check so I can calibrate the 3.3V rail while you flash the ESP32 firmware!"
+    </p>
+    <div id="quiz-options-container"></div>
+  </div>
+</div>
+
+<!-- Game Over / Victory Screen -->
+<div id="gameover-screen" class="overlay-screen hidden">
+  <div class="modal-card">
+    <div class="klm-badge" id="end-badge">MISSION ACCOMPLISHED</div>
+    <div class="game-title" id="end-title" style="font-size:34px;">VIVA CLEARED!</div>
+    <div id="end-player-name" style="color:var(--gold-bright); font-weight:700; font-size:16px; margin-top:4px;"></div>
+
+    <div class="stat-grid">
+      <div class="stat-box">
+        <div class="stat-label">Final Score</div>
+        <div class="stat-val" id="end-score">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Speedrun Time</div>
+        <div class="stat-val" id="end-time">00:00.0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Penalties</div>
+        <div class="stat-val" id="end-penalties">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">KLM Grade</div>
+        <div class="stat-val" id="end-rank">S</div>
+      </div>
+    </div>
+
+    <div id="sync-status" style="font-size:13px; color:var(--gold-bright); margin-bottom:14px;">
+      Syncing score with KLM Esports Leaderboard...
+    </div>
+
+    <button id="btn-play-again" class="btn-gold">PLAY AGAIN</button>
+  </div>
+</div>
+
+<!-- Active HUD Layer -->
+<div id="hud-layer" class="hidden">
+  <div class="top-hud">
+    <div class="hud-pill">
+      <canvas id="radar-canvas" width="78" height="78"></canvas>
+      <div>
+        <div style="font-size:11px; color:var(--text-muted); letter-spacing:1px;">PLAYER</div>
+        <div class="player-tag" id="hud-player-name">Player</div>
+        <div style="font-size:11px; color:var(--success);" id="hud-weather">WEATHER: CLEAR</div>
+      </div>
+    </div>
+
+    <div class="hud-pill">
+      <div>
+        <div style="font-size:10px; color:var(--text-muted); text-align:center;">SPEEDRUN CLOCK</div>
+        <div class="timer-display" id="hud-timer">00:00.0</div>
+      </div>
+    </div>
+
+    <div class="hud-pill">
+      <button id="btn-toggle-touch" class="btn-outline">TOUCH: AUTO</button>
+      <button id="btn-camera-mode" class="btn-outline">CAM: 3RD</button>
+    </div>
+  </div>
+
+  <!-- Chapter & Objective Tracker -->
+  <div class="mission-panel">
+    <div class="chapter-label" id="hud-chapter">CHAPTER 1 / 7 &bull; PORTICO</div>
+    <div class="objective-text" id="hud-objective">Meet Abin &amp; Bibin Raj near the Main Portico to locate your stolen kit.</div>
+    <div class="status-chips">
+      <span class="chip" id="chip-chaya">Kattan Chaya Boost</span>
+      <span class="chip" id="chip-cctv">CCTV Active</span>
+      <span class="chip" id="chip-ghost">Ghost Sync</span>
+    </div>
+  </div>
+
+  <!-- Stealth Detection Meter -->
+  <div id="stealth-bar-wrap">
+    <div class="stealth-label">
+      <span>STEALTH</span>
+      <span id="stealth-pct">0%</span>
+    </div>
+    <div class="stealth-track">
+      <div id="stealth-fill"></div>
+    </div>
+  </div>
+
+  <!-- Dialogue Toast -->
+  <div id="dialogue-box" class="hidden">
+    <div class="speaker-name" id="dialogue-speaker">SYSTEM</div>
+    <div class="dialogue-msg" id="dialogue-text">Welcome to GPTC Punalur.</div>
+  </div>
+
+  <!-- Gadget & Squad Dock -->
+  <div class="gadget-dock">
+    <button class="gadget-btn" id="btn-squad" title="Call Squad Distraction (1)">
+      <span class="key-hint">1</span> SQUAD ASSIST (<span id="count-squad">2</span>)
+    </button>
+    <button class="gadget-btn" id="btn-phone" title="Smartphone CCTV Jammer (2)">
+      <span class="key-hint">2</span> JAM CCTV (<span id="count-phone">1</span>)
+    </button>
+    <button class="gadget-btn" id="btn-buzzer" title="DIY Piezo Buzzer Decoy (3)">
+      <span class="key-hint">3</span> BUZZER (<span id="count-buzzer">2</span>)
+    </button>
+  </div>
+</div>
+
+<!-- Touch Controls (Mobile + iPad Toggleable) -->
+<div id="touch-controls" class="hidden">
+  <div id="joystick-zone">
+    <div id="joystick-knob"></div>
+  </div>
+  <div id="camera-touch-zone"></div>
+  <div class="action-cluster">
+    <button class="touch-btn" id="tbtn-crouch">CROUCH</button>
+    <button class="touch-btn" id="tbtn-jump">JUMP</button>
+    <button class="touch-btn primary" id="tbtn-interact" style="grid-column: span 2; width: 140px; border-radius: 32px;">INTERACT / HACK</button>
+  </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * CIRCUIT BREAK: GPTC PUNALUR - 3D WEBGL SPEEDRUN ENGINE
+ * Integrated with KLM Esports iframe specification & Apps Script Backend
+ * ============================================================================
+ */
+
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzIO_OflELs60nanvAcjOlsjuEMUVbq0JTGM-UsF2Ou63V4BmoE1u6zkywsiyUubJLBQg/exec";
+const ALLOWED_ORIGINS = [
+  "https://klmesports.github.io",
+  "https://klm-esports.github.io",
+  window.location.origin
+];
+
+// 1. KLM Esports Player Identity State
+const urlParams = new URLSearchParams(window.location.search);
+let playerIdentity = {
+  gameId: urlParams.get("gameId") || "GPTC_CIRCUIT_BREAK",
+  userId: urlParams.get("userId") || "",
+  name: urlParams.get("name") || "",
+  ign: urlParams.get("ign") || "",
+  isGuest: urlParams.get("isGuest") !== "false"
+};
+
+function getDisplayName() {
+  return (playerIdentity.ign || playerIdentity.name || "Agent").trim();
+}
+
+function evaluateAuthLock() {
+  const isLocked = playerIdentity.isGuest === true || playerIdentity.isGuest === "true" || !playerIdentity.userId;
+  const lockEl = document.getElementById("guest-lock-screen");
+  const startEl = document.getElementById("start-screen");
+  const preloaderEl = document.getElementById("preloader-screen");
+
+  if (isLocked) {
+    preloaderEl.classList.add("hidden");
+    startEl.classList.add("hidden");
+    lockEl.classList.remove("hidden");
+    return false;
+  } else {
+    lockEl.classList.add("hidden");
+    document.getElementById("hud-player-name").textContent = getDisplayName();
+    document.getElementById("welcome-player-msg").textContent = "AGENT: " + getDisplayName().toUpperCase();
+    return true;
+  }
+}
+
+window.addEventListener("message", (event) => {
+  if (!ALLOWED_ORIGINS.includes(event.origin) && event.origin !== "null") return;
+  if (event.data && event.data.type === "KLM_USER_INFO") {
+    playerIdentity = {
+      gameId: event.data.gameId || playerIdentity.gameId,
+      userId: event.data.userId || "",
+      name: event.data.name || "",
+      ign: event.data.ign || "",
+      isGuest: Boolean(event.data.isGuest)
+    };
+    const unlocked = evaluateAuthLock();
+    if (unlocked && assetsReady && !gameRunning) {
+      document.getElementById("start-screen").classList.remove("hidden");
+    }
+  }
+});
+
+// 2. Touch Controls Auto-Detection & iPad Toggle
+let touchModeState = "AUTO"; // AUTO, ON, OFF
+function updateTouchVisibility() {
+  const isTouchDevice = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0);
+  const showTouch = touchModeState === "ON" || (touchModeState === "AUTO" && isTouchDevice);
+  const touchLayer = document.getElementById("touch-controls");
+  const btn = document.getElementById("btn-toggle-touch");
+  btn.textContent = "TOUCH: " + touchModeState;
+  btn.classList.toggle("active", showTouch);
+  if (showTouch && gameRunning) {
+    touchLayer.classList.remove("hidden");
+  } else {
+    touchLayer.classList.add("hidden");
+  }
+}
+
+document.getElementById("btn-toggle-touch").addEventListener("click", () => {
+  if (touchModeState === "AUTO") touchModeState = "ON";
+  else if (touchModeState === "ON") touchModeState = "OFF";
+  else touchModeState = "AUTO";
+  updateTouchVisibility();
+});
+
+// 3. Web Audio Procedural Sound Synthesizer (Zero external audio lag)
+class SoundEngine {
+  constructor() {
+    this.ctx = null;
+  }
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
+  }
+  tone(freq, type, duration, vol = 0.12) {
+    if (!this.ctx) return;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+    gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start();
+    osc.stop(this.ctx.currentTime + duration);
+  }
+  playCollect() { this.tone(580, "triangle", 0.12, 0.15); setTimeout(() => this.tone(880, "sine", 0.18, 0.15), 80); }
+  playAlert() { this.tone(220, "sawtooth", 0.25, 0.18); setTimeout(() => this.tone(180, "sawtooth", 0.3, 0.18), 140); }
+  playBoost() { this.tone(440, "sine", 0.1, 0.12); setTimeout(() => this.tone(660, "sine", 0.15, 0.14), 70); }
+  playWin() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      setTimeout(() => this.tone(f, "triangle", 0.28, 0.16), i * 110);
+    });
+  }
+}
+const sfx = new SoundEngine();
+
+// 4. Procedural PBR Canvas Texture Generator (Cached in RAM for 60 FPS)
+const TextureCache = {};
+function createProceduralTexture(key, width, height, drawFn) {
+  if (TextureCache[key]) return TextureCache[key];
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  drawFn(ctx, width, height);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  TextureCache[key] = tex;
+  return tex;
+}
+
+function buildAllTextures() {
+  // Laterite Red Kerala Soil Texture
+  createProceduralTexture("laterite", 256, 256, (ctx, w, h) => {
+    ctx.fillStyle = "#8c3b2b";
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 2200; i++) {
+      const x = Math.random() * w;
+      const y = Math.random() * h;
+      const r = 1 + Math.random() * 3;
+      ctx.fillStyle = Math.random() > 0.5 ? "#6d291c" : "#a84c39";
+      ctx.fillRect(x, y, r, r);
+    }
+  }).repeat.set(24, 24);
+
+  // Terracotta Roof Tiles
+  createProceduralTexture("terracotta", 128, 128, (ctx, w, h) => {
+    ctx.fillStyle = "#b84a27";
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "#7a2c14";
+    ctx.lineWidth = 3;
+    for (let y = 0; y < h; y += 16) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+    for (let x = 0; x < w; x += 16) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+  }).repeat.set(8, 4);
+
+  // Cream/Off-White Polytechnic Wall Plaster
+  createProceduralTexture("wall_cream", 256, 256, (ctx, w, h) => {
+    ctx.fillStyle = "#ebe3d5";
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 900; i++) {
+      ctx.fillStyle = "rgba(180,165,145,0.12)";
+      ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+    }
+  }).repeat.set(6, 2);
+
+  // Blackboard with Electronics Schematic
+  createProceduralTexture("blackboard", 512, 256, (ctx, w, h) => {
+    ctx.fillStyle = "#16261e";
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "#8c5a2b";
+    ctx.lineWidth = 10;
+    ctx.strokeRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(240,248,255,0.85)";
+    ctx.lineWidth = 2;
+    ctx.font = "bold 20px monospace";
+    ctx.fillStyle = "#ffd27a";
+    ctx.fillText("GPTC PUNALUR - S6 ELECTRONICS", 28, 42);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "16px monospace";
+    ctx.fillText("ESP32 -> 3.3V | TX/RX CROSS | PWM", 28, 76);
+    // Draw circuit diagram lines
+    ctx.strokeRect(40, 100, 120, 80);
+    ctx.fillText("ESP32", 72, 145);
+    ctx.beginPath();
+    ctx.moveTo(160, 125); ctx.lineTo(250, 125);
+    ctx.moveTo(160, 155); ctx.lineTo(250, 155);
+    ctx.stroke();
+    ctx.strokeRect(250, 100, 140, 80);
+    ctx.fillText("GRID RELAY", 272, 145);
+  });
+
+  // College Name Board
+  createProceduralTexture("college_sign", 512, 128, (ctx, w, h) => {
+    ctx.fillStyle = "#17120c";
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "#e0a030";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(4, 4, w - 8, h - 8);
+    ctx.fillStyle = "#ffd27a";
+    ctx.font = "bold 26px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("GOVERNMENT POLYTECHNIC COLLEGE", w / 2, 54);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 22px sans-serif";
+    ctx.fillText("PUNALUR &bull; DEPT. OF ELECTRONICS", w / 2, 92);
+  });
+}
+
+// 5. Three.js Scene, Renderer & Lighting Setup
+const canvas = document.getElementById("game-canvas");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputEncoding = THREE.sRGBEncoding;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87b5d6);
+scene.fog = new THREE.FogExp2(0x87b5d6, 0.0075);
+
+const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.2, 260);
+
+// Lights
+const hemiLight = new THREE.HemisphereLight(0xfff4e0, 0x5c3a21, 0.72);
+scene.add(hemiLight);
+
+const sunLight = new THREE.DirectionalLight(0xfff1d6, 1.15);
+sunLight.position.set(45, 68, 38);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.width = 2048;
+sunLight.shadow.mapSize.height = 2048;
+sunLight.shadow.camera.near = 10;
+sunLight.shadow.camera.far = 180;
+const d = 62;
+sunLight.shadow.camera.left = -d;
+sunLight.shadow.camera.right = d;
+sunLight.shadow.camera.top = d;
+sunLight.shadow.camera.bottom = -d;
+sunLight.shadow.bias = -0.0005;
+scene.add(sunLight);
+
+// 6. Physics & Collision World Registry
+const colliders = []; // { minX, maxX, minY, maxY, minZ, maxZ }
+function addBoxCollider(x, y, z, w, h, d) {
+  colliders.push({
+    minX: x - w / 2, maxX: x + w / 2,
+    minY: y - h / 2, maxY: y + h / 2,
+    minZ: z - d / 2, maxZ: z + d / 2
+  });
+}
+
+function createMesh(geo, mat, x, y, z, castShadow = true, receiveShadow = true, addCol = false) {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  m.castShadow = castShadow;
+  m.receiveShadow = receiveShadow;
+  scene.add(m);
+  if (addCol && geo.parameters) {
+    addBoxCollider(x, y, z, geo.parameters.width || 1, geo.parameters.height || 1, geo.parameters.depth || 1);
+  }
+  return m;
+}
+
+// 7. Build Detailed 3D GPTC Punalur Campus
+function buildCampusWorld() {
+  buildAllTextures();
+
+  const matLaterite = new THREE.MeshStandardMaterial({ map: TextureCache["laterite"], roughness: 0.92 });
+  const matWall = new THREE.MeshStandardMaterial({ map: TextureCache["wall_cream"], roughness: 0.75 });
+  const matOrange = new THREE.MeshStandardMaterial({ color: 0xd96b27, roughness: 0.65 });
+  const matRoof = new THREE.MeshStandardMaterial({ map: TextureCache["terracotta"], roughness: 0.7 });
+  const matFloor = new THREE.MeshStandardMaterial({ color: 0xc2b8a3, roughness: 0.5 });
+  const matPillar = new THREE.MeshStandardMaterial({ color: 0xf4eee1, roughness: 0.55 });
+  const matGreenWall = new THREE.MeshStandardMaterial({ color: 0x2d5a3c, roughness: 0.85 });
+  const matWood = new THREE.MeshStandardMaterial({ color: 0x6e4322, roughness: 0.6 });
+  const matMetal = new THREE.MeshStandardMaterial({ color: 0x333840, metalness: 0.6, roughness: 0.35 });
+
+  // Ground (Red Laterite Courtyard + Surrounding Lush Greenery)
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), matLaterite);
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // Compound Perimeter Green Walls
+  createMesh(new THREE.BoxGeometry(110, 3.2, 0.8), matGreenWall, 0, 1.6, 46, true, true, true);
+  createMesh(new THREE.BoxGeometry(110, 3.2, 0.8), matGreenWall, 0, 1.6, -48, true, true, true);
+  createMesh(new THREE.BoxGeometry(0.8, 3.2, 94), matGreenWall, -55, 1.6, -1, true, true, true);
+  createMesh(new THREE.BoxGeometry(0.8, 3.2, 94), matGreenWall, 55, 1.6, -1, true, true, true);
+
+  // === MAIN U-SHAPED ACADEMIC BUILDING (2 FLOORS) ===
+  // North Wing (Main Front Block with Portico & Round Balcony)
+  // Ground Floor Back Wall & Rooms
+  createMesh(new THREE.BoxGeometry(56, 4.2, 0.6), matWall, 0, 2.1, -24, true, true, true);
+  // Room Dividers Ground Floor
+  createMesh(new THREE.BoxGeometry(0.5, 4.2, 7.5), matWall, -14, 2.1, -20.2, true, true, true);
+  createMesh(new THREE.BoxGeometry(0.5, 4.2, 7.5), matWall, 14, 2.1, -20.2, true, true, true);
+  // Front Verandah Floor
+  createMesh(new THREE.BoxGeometry(58, 0.3, 10), matFloor, 0, 0.15, -19, false, true, false);
+
+  // First Floor Slab (y = 4.2)
+  createMesh(new THREE.BoxGeometry(58, 0.4, 10), matFloor, 0, 4.2, -19, true, true, true);
+  // First Floor Back Wall & Classrooms
+  createMesh(new THREE.BoxGeometry(56, 4.2, 0.6), matWall, 0, 6.4, -24, true, true, true);
+  createMesh(new THREE.BoxGeometry(0.5, 4.2, 7.5), matWall, -12, 6.4, -20.2, true, true, true);
+  createMesh(new THREE.BoxGeometry(0.5, 4.2, 7.5), matWall, 12, 6.4, -20.2, true, true, true);
+  // First Floor Balcony Railing
+  createMesh(new THREE.BoxGeometry(58, 1.0, 0.25), matOrange, 0, 4.9, -14.2, true, true, true);
+
+  // Main Sloped Terracotta Roof over North Wing
+  const northRoof = new THREE.Mesh(new THREE.BoxGeometry(60, 0.4, 12.5), matRoof);
+  northRoof.position.set(0, 8.8, -19);
+  northRoof.rotation.x = 0.12;
+  northRoof.castShadow = true;
+  scene.add(northRoof);
+
+  // Iconic Orange Portico (Center Entrance at z = -10.5)
+  createMesh(new THREE.BoxGeometry(10, 0.35, 7.5), matFloor, 0, 0.17, -10.5, false, true, false);
+  createMesh(new THREE.BoxGeometry(10.4, 4.4, 7.8), matOrange, 0, 4.4, -10.5, true, true, true);
+  const porticoRoof = new THREE.Mesh(new THREE.ConeGeometry(7.6, 2.4, 4), matRoof);
+  porticoRoof.position.set(0, 7.8, -10.5);
+  porticoRoof.rotation.y = Math.PI / 4;
+  porticoRoof.castShadow = true;
+  scene.add(porticoRoof);
+
+  // College Name Board on Portico
+  const signMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(8.6, 2.0),
+    new THREE.MeshBasicMaterial({ map: TextureCache["college_sign"] })
+  );
+  signMesh.position.set(0, 5.2, -6.55);
+  scene.add(signMesh);
+
+  // Iconic Round Balcony Projection (Left-Center at x = -16, z = -13)
+  const roundBalcony = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 0.4, 24), matFloor);
+  roundBalcony.position.set(-16, 4.2, -13);
+  roundBalcony.castShadow = true;
+  scene.add(roundBalcony);
+  const roundRail = new THREE.Mesh(
+    new THREE.CylinderGeometry(3.35, 3.35, 1.0, 24, 1, true),
+    new THREE.MeshStandardMaterial({ color: 0xd96b27, side: THREE.DoubleSide })
+  );
+  roundRail.position.set(-16, 4.9, -13);
+  scene.add(roundRail);
+
+  // === WEST WING (ELECTRONICS LAB & WORKSHOPS: x = -26, z = -14 to +24) ===
+  createMesh(new THREE.BoxGeometry(0.6, 4.4, 38), matWall, -30, 2.2, 5, true, true, true);
+  createMesh(new THREE.BoxGeometry(9, 0.3, 38), matFloor, -25.5, 0.15, 5, false, true, false);
+  createMesh(new THREE.BoxGeometry(9.5, 0.45, 38.5), matRoof, -25.5, 4.5, 5, true, true, false);
+  // Electronics Lab Glass/Wall Partition (South-West Lab Room)
+  createMesh(new THREE.BoxGeometry(8.5, 4.2, 0.5), matWall, -25.5, 2.1, 10, true, true, true);
+  createMesh(new THREE.BoxGeometry(0.5, 4.2, 12), matWall, -21.2, 2.1, 17, true, true, true); // Door gap at z = 10..11
+
+  // === EAST WING (CLASSROOMS & CANTEEN BLOCK: x = +26, z = -14 to +24) ===
+  createMesh(new THREE.BoxGeometry(0.6, 4.4, 38), matWall, 30, 2.2, 5, true, true, true);
+  createMesh(new THREE.BoxGeometry(9, 0.3, 38), matFloor, 25.5, 0.15, 5, false, true, false);
+  createMesh(new THREE.BoxGeometry(9.5, 0.45, 38.5), matRoof, 25.5, 4.5, 5, true, true, false);
+  createMesh(new THREE.BoxGeometry(8.5, 4.2, 0.5), matWall, 25.5, 2.1, 6, true, true, true);
+
+  // === INSTANCED COLONNADE PILLARS (High FPS GPU Instancing) ===
+  const pillarPositions = [
+    [-26, -14.3], [-18, -14.3], [-10, -14.3], [-4.6, -6.8], [4.6, -6.8],
+    [10, -14.3], [18, -14.3], [26, -14.3],
+    [-21.3, -8], [-21.3, 0], [-21.3, 8], [-21.3, 22],
+    [21.3, -8], [21.3, 0], [21.3, 8], [21.3, 16], [21.3, 22]
+  ];
+  const pillarGeo = new THREE.CylinderGeometry(0.32, 0.36, 4.2, 14);
+  const instPillars = new THREE.InstancedMesh(pillarGeo, matPillar, pillarPositions.length);
+  instPillars.castShadow = true;
+  instPillars.receiveShadow = true;
+  const dummy = new THREE.Object3D();
+  pillarPositions.forEach((pos, idx) => {
+    dummy.position.set(pos[0], 2.1, pos[1]);
+    dummy.updateMatrix();
+    instPillars.setMatrixAt(idx, dummy.matrix);
+    addBoxCollider(pos[0], 2.1, pos[1], 0.7, 4.2, 0.7);
+  });
+  scene.add(instPillars);
+
+  // === STAIRCASE TO FIRST FLOOR (East-North Junction: x = 18..21, z = -19..-14) ===
+  for (let s = 0; s < 14; s++) {
+    const stepY = (s + 1) * 0.3;
+    const stepZ = -14.5 - s * 0.45;
+    createMesh(new THREE.BoxGeometry(2.6, 0.3, 0.5), matFloor, 19.5, stepY - 0.15, stepZ, true, true, false);
+  }
+
+  // === CLASSROOM PROPS: WRITING-PAD CHAIRS, BLACKBOARDS, FANS ===
+  const chairPositions = [
+    [-25, -18], [-23, -18], [-25, -20], [-23, -20],
+    [24, -18], [26, -18], [24, -20], [26, -20],
+    [-6, -18], [-4, -18], [4, -18], [6, -18]
+  ];
+  const chairGeo = new THREE.BoxGeometry(0.75, 0.85, 0.75);
+  const instChairs = new THREE.InstancedMesh(chairGeo, matWood, chairPositions.length);
+  instChairs.castShadow = true;
+  chairPositions.forEach((p, idx) => {
+    dummy.position.set(p[0], 0.42, p[1]);
+    dummy.updateMatrix();
+    instChairs.setMatrixAt(idx, dummy.matrix);
+    addBoxCollider(p[0], 0.42, p[1], 0.75, 0.85, 0.75);
+  });
+  scene.add(instChairs);
+
+  // Blackboards in Classrooms
+  const bbMat = new THREE.MeshBasicMaterial({ map: TextureCache["blackboard"] });
+  const bb1 = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.8), bbMat);
+  bb1.position.set(0, 2.2, -23.65);
+  scene.add(bb1);
+
+  const bb2 = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.8), bbMat);
+  bb2.position.set(0, 6.5, -23.65);
+  scene.add(bb2);
+
+  // Electronics Lab Workbenches & Oscilloscopes (South-West Lab: x = -26, z = 15..22)
+  createMesh(new THREE.BoxGeometry(5.5, 0.95, 1.4), matMetal, -26, 0.48, 18, true, true, true);
+  // Oscilloscope glowing screen
+  const oscScreen = new THREE.Mesh(
+    new THREE.BoxGeometry(0.9, 0.65, 0.6),
+    new THREE.MeshStandardMaterial({ color: 0x102a22, emissive: 0x2ec4b6, emissiveIntensity: 0.7 })
+  );
+  oscScreen.position.set(-27.2, 1.28, 18);
+  scene.add(oscScreen);
+
+  // Canteen Counter & Kattan Chaya Stall (South-East: x = 25, z = 15)
+  createMesh(new THREE.BoxGeometry(4.2, 1.1, 1.6), matOrange, 25.5, 0.55, 14, true, true, true);
+
+  // Overhead Water Tank Tower (North-West Corner)
+  createMesh(new THREE.BoxGeometry(3.2, 7.5, 3.2), matPillar, -36, 3.75, -28, true, true, true);
+  const tank = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 2.6, 18), matOrange);
+  tank.position.set(-36, 8.8, -28);
+  scene.add(tank);
+
+  // Courtyard Shade Trees (Instanced Trunks & Canopies)
+  const treeCoords = [
+    [-12, 6], [12, 8], [-14, 24], [13, 25], [-38, 12], [38, -8], [38, 18]
+  ];
+  const trunkGeo = new THREE.CylinderGeometry(0.35, 0.5, 3.6, 10);
+  const leafGeo = new THREE.DodecahedronGeometry(2.6, 1);
+  const matLeaf = new THREE.MeshStandardMaterial({ color: 0x2a6f37, roughness: 0.85 });
+  const instTrunks = new THREE.InstancedMesh(trunkGeo, matWood, treeCoords.length);
+  const instLeaves = new THREE.InstancedMesh(leafGeo, matLeaf, treeCoords.length);
+  instTrunks.castShadow = true;
+  instLeaves.castShadow = true;
+
+  treeCoords.forEach((tc, i) => {
+    dummy.position.set(tc[0], 1.8, tc[1]);
+    dummy.updateMatrix();
+    instTrunks.setMatrixAt(i, dummy.matrix);
+
+    dummy.position.set(tc[0], 4.6, tc[1]);
+    dummy.updateMatrix();
+    instLeaves.setMatrixAt(i, dummy.matrix);
+    addBoxCollider(tc[0], 1.8, tc[1], 0.9, 3.6, 0.9);
+  });
+  scene.add(instTrunks);
+  scene.add(instLeaves);
+}
+
+// 8. Articulated 3D Human Character Builder (Player, Squad, Faculty)
+function createNameSprite(text, bgColor = "rgba(23,18,12,0.88)", textColor = "#ffd27a") {
+  const c = document.createElement("canvas");
+  c.width = 320;
+  c.height = 64;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = bgColor;
+  ctx.beginPath();
+  ctx.roundRect(10, 10, 300, 44, 10);
+  ctx.fill();
+  ctx.strokeStyle = textColor;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.fillStyle = textColor;
+  ctx.font = "bold 22px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(text, 160, 40);
+
+  const tex = new THREE.CanvasTexture(c);
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+  sprite.scale.set(2.4, 0.48, 1);
+  sprite.position.y = 2.35;
+  return sprite;
+}
+
+function createHumanCharacter(options) {
+  const { shirtColor, pantColor, skinColor = 0xd69e72, label = "", isFaculty = false } = options;
+  const root = new THREE.Group();
+
+  const matShirt = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.65 });
+  const matPant = new THREE.MeshStandardMaterial({ color: pantColor, roughness: 0.75 });
+  const matSkin = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.6 });
+  const matHair = new THREE.MeshStandardMaterial({ color: 0x181512, roughness: 0.85 });
+
+  // Torso
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.68, 0.28), matShirt);
+  torso.position.y = 1.18;
+  torso.castShadow = true;
+  root.add(torso);
+
+  // College ID Card Lanyard (for students)
+  if (!isFaculty) {
+    const idCard = new THREE.Mesh(
+      new THREE.BoxGeometry(0.12, 0.16, 0.02),
+      new THREE.MeshBasicMaterial({ color: 0xffd27a })
+    );
+    idCard.position.set(0.08, 1.15, 0.15);
+    root.add(idCard);
+  }
+
+  // Head & Hair
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.34, 0.32), matSkin);
+  head.position.y = 1.72;
+  head.castShadow = true;
+  root.add(head);
+
+  const hair = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.14, 0.35), matHair);
+  hair.position.set(0, 1.88, -0.01);
+  root.add(hair);
+
+  // Limbs with pivot joints for smooth 60 FPS limb swing
+  const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.58, 0.15), matShirt);
+  leftArm.position.set(-0.36, 1.18, 0);
+  leftArm.castShadow = true;
+  root.add(leftArm);
+
+  const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.58, 0.15), matShirt);
+  rightArm.position.set(0.36, 1.18, 0);
+  rightArm.castShadow = true;
+  root.add(rightArm);
+
+  const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.78, 0.22), matPant);
+  leftLeg.position.set(-0.15, 0.42, 0);
+  leftLeg.castShadow = true;
+  root.add(leftLeg);
+
+  const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.78, 0.22), matPant);
+  rightLeg.position.set(0.15, 0.42, 0);
+  rightLeg.castShadow = true;
+  root.add(rightLeg);
+
+  let tagSprite = null;
+  if (label) {
+    tagSprite = createNameSprite(
+      label,
+      isFaculty ? "rgba(120,24,24,0.9)" : "rgba(23,18,12,0.88)",
+      isFaculty ? "#ffffff" : "#ffd27a"
+    );
+    root.add(tagSprite);
+  }
+
+  scene.add(root);
+  return { root, torso, head, leftArm, rightArm, leftLeg, rightLeg, tagSprite };
+}
+
+// 9. Characters, Squad, Faculty & Mission Targets
+let playerChar = null;
+let ghostChar = null;
+let topGhostFrames = [];
+const squadNPCs = [];
+const facultyNPCs = [];
+let rafeekSirNPC = null;
+let missionBeacon = null;
+
+function initCharactersAndNPCs() {
+  // Main Player (Uses logged-in KLM Esports player's name)
+  playerChar = createHumanCharacter({
+    shirtColor: 0xf2ebd9,
+    pantColor: 0x1e2229,
+    label: getDisplayName(),
+    isFaculty: false
+  });
+
+  // Ghost Racer (Top 1 Leaderboard Replay Shadow)
+  ghostChar = createHumanCharacter({
+    shirtColor: 0x2ec4b6,
+    pantColor: 0x2ec4b6,
+    label: "TOP 1 GHOST",
+    isFaculty: false
+  });
+  ghostChar.root.traverse((obj) => {
+    if (obj.material) {
+      obj.material = obj.material.clone();
+      obj.material.transparent = true;
+      obj.material.opacity = 0.35;
+    }
+  });
+  ghostChar.root.visible = false;
+
+  // Player's Friends (Abin, Muhammed Ishaque, Bibin Raj, Akshay)
+  const friendsData = [
+    { name: "Abin", x: -3.2, z: -6.5 },
+    { name: "Bibin Raj", x: 3.4, z: -6.5 },
+    { name: "Muhammed Ishaque", x: 22.5, z: 12.5 },
+    { name: "Akshay", x: -18.5, z: 4.5 }
+  ];
+  friendsData.forEach((f) => {
+    const npc = createHumanCharacter({
+      shirtColor: 0xe8dfc8,
+      pantColor: 0x1a1e24,
+      label: f.name,
+      isFaculty: false
+    });
+    npc.root.position.set(f.x, 0, f.z);
+    squadNPCs.push({ ...npc, name: f.name, homeX: f.x, homeZ: f.z, busyTimer: 0 });
+  });
+
+  // Rafeek Sirajudeen (Dedicated Co-op Lecturer & Lab Mentor)
+  rafeekSirNPC = createHumanCharacter({
+    shirtColor: 0x2b4c7e,
+    pantColor: 0x14171c,
+    label: "Rafeek Sirajudeen",
+    isFaculty: true
+  });
+  rafeekSirNPC.root.position.set(-2, 0, -21.5); // Starts teaching near North Classroom Blackboard
+
+  // Patrol Faculty (Bini B Tr, Jayan P Vijayam, Lijo, Namya, Viswajith S)
+  const patrolList = [
+    { name: "Bini B Tr", x1: -12, z1: -16.5, x2: 12, z2: -16.5, y: 4.4, speed: 2.6, range: 9.5 },
+    { name: "Jayan P Vijayam", x1: -16, z1: -3, x2: 16, z2: -3, y: 0, speed: 2.3, range: 8.5 },
+    { name: "Lijo", x1: 23, z1: -8, x2: 23, z2: 10, y: 0, speed: 2.2, range: 8.0 },
+    { name: "Namya", x1: -19, z1: -10, x2: -19, z2: 8, y: 0, speed: 2.1, range: 8.0 },
+    { name: "Viswajith S", x1: -10, z1: 16, x2: 14, z2: 16, y: 0, speed: 2.5, range: 9.0 }
+  ];
+
+  patrolList.forEach((p) => {
+    const npc = createHumanCharacter({
+      shirtColor: 0x5c2a2a,
+      pantColor: 0x1c1c1c,
+      label: p.name,
+      isFaculty: true
+    });
+    npc.root.position.set(p.x1, p.y, p.z1);
+
+    // Vision Cone Ring Indicator on Ground
+    const coneGeo = new THREE.RingGeometry(0.4, p.range, 24, 1, -Math.PI / 6, Math.PI / 3);
+    const coneMat = new THREE.MeshBasicMaterial({
+      color: 0xe63946,
+      transparent: true,
+      opacity: 0.22,
+      side: THREE.DoubleSide
+    });
+    const cone = new THREE.Mesh(coneGeo, coneMat);
+    cone.rotation.x = -Math.PI / 2;
+    cone.rotation.z = -Math.PI / 2;
+    cone.position.y = 0.06;
+    npc.root.add(cone);
+
+    facultyNPCs.push({
+      ...npc,
+      ...p,
+      targetEnd: true,
+      distractedTimer: 0
+    });
+  });
+
+  // Glowing Gold Waypoint Beacon for Objectives
+  const beaconGeo = new THREE.CylinderGeometry(0.7, 0.7, 3.6, 20, 1, true);
+  const beaconMat = new THREE.MeshBasicMaterial({
+    color: 0xffd27a,
+    transparent: true,
+    opacity: 0.42,
+    side: THREE.DoubleSide
+  });
+  missionBeacon = new THREE.Mesh(beaconGeo, beaconMat);
+  scene.add(missionBeacon);
+}
+
+// 10. 7-Chapter Story & Objective System
+const CHAPTERS = [
+  {
+    num: 1,
+    title: "CHAPTER 1 / 7 &bull; MAIN PORTICO",
+    objective: "Talk to Abin & Bibin Raj at the Main Portico to locate your stolen kit.",
+    target: { x: 0, y: 0, z: -6.5 },
+    speaker: "ABIN & BIBIN RAJ",
+    dialogue: "Bro! Someone hid your ESP32 board upstairs near Bini B Tr's classroom, and the schematic is at the Canteen!"
+  },
+  {
+    num: 2,
+    title: "CHAPTER 2 / 7 &bull; CANTEEN INTEL",
+    objective: "Meet Muhammed Ishaque near the East Canteen for Kattan Chaya speed boost & clue.",
+    target: { x: 23.5, y: 0, z: 13.5 },
+    speaker: "MUHAMMED ISHAQUE",
+    dialogue: "Drink this Kattan Chaya for a sprint boost! Now take the East stairs up to the first floor."
+  },
+  {
+    num: 3,
+    title: "CHAPTER 3 / 7 &bull; FIRST FLOOR STEALTH",
+    objective: "Sneak (Crouch) past Bini B Tr on the 1st Floor Balcony to recover the ESP32 Chip.",
+    target: { x: -16, y: 4.4, z: -13 },
+    speaker: "SYSTEM",
+    dialogue: "ESP32 Chip recovered from the Round Balcony! Head downstairs to Akshay near the West Wing."
+  },
+  {
+    num: 4,
+    title: "CHAPTER 4 / 7 &bull; COURTYARD RECON",
+    objective: "Meet Akshay near the West Wing colonnade to bypass the faculty patrol.",
+    target: { x: -18.5, y: 0, z: 4.5 },
+    speaker: "AKSHAY",
+    dialogue: "Rafeek Sirajudeen is in the North Classroom right now! Go ask him for help calibrating the board."
+  },
+  {
+    num: 5,
+    title: "CHAPTER 5 / 7 &bull; MENTOR BRIEFING",
+    objective: "Meet Rafeek Sirajudeen in the Ground Floor Classroom.",
+    target: { x: -2, y: 0, z: -20.5 },
+    speaker: "RAFEEK SIRAJUDEEN",
+    dialogue: "Don't panic! Follow me to the Electronics Lab right now—I'll unlock the bench and help you flash it."
+  },
+  {
+    num: 6,
+    title: "CHAPTER 6 / 7 &bull; LAB CO-OP ESCORT",
+    objective: "Escort & follow Rafeek Sirajudeen to the South-West Electronics Lab!",
+    target: { x: -25.5, y: 0, z: 17.5 },
+    speaker: "RAFEEK SIRAJUDEEN",
+    dialogue: "We're at the lab bench! Let's run the 3.3V circuit calibration together!"
+  },
+  {
+    num: 7,
+    title: "CHAPTER 7 / 7 &bull; FINAL VIVA POWER-ON",
+    objective: "Interact with the Oscilloscope Bench to power on your prototype & finish!",
+    target: { x: -26.5, y: 0, z: 17.5 },
+    speaker: "RAFEEK SIRAJUDEEN",
+    dialogue: "Brilliant signal on the oscilloscope! The External Examiner is impressed—S+ Viva cleared!"
+  }
+];
+
+let currentChapterIdx = 0;
+let gameRunning = false;
+let assetsReady = false;
+let elapsedSec = 0;
+let penaltyCount = 0;
+let stealthAlert = 0;
+let speedBoostTimer = 0;
+let cctvDisabledTimer = 0;
+let isRaining = false;
+let rainParticles = null;
+let recordedGhostPath = [];
+let ghostSampleAccum = 0;
+
+// Player Physics State
+const playerState = {
+  x: 0, y: 0, z: 14,
+  vx: 0, vy: 0, vz: 0,
+  yaw: Math.PI,
+  camYaw: Math.PI,
+  camPitch: 0.28,
+  isGrounded: true,
+  isCrouching: false,
+  firstPerson: false
+};
+
+// Gadgets Inventory
+const gadgets = { squad: 2, phone: 1, buzzer: 2 };
+
+function setChapter(idx) {
+  currentChapterIdx = idx;
+  const ch = CHAPTERS[idx];
+  document.getElementById("hud-chapter").innerHTML = ch.title;
+  document.getElementById("hud-objective").textContent = ch.objective;
+  missionBeacon.position.set(ch.target.x, ch.target.y + 1.8, ch.target.z);
+
+  // Trigger dynamic Kerala Monsoon rain in Chapter 4 & 5
+  isRaining = (idx === 3 || idx === 4);
+  document.getElementById("hud-weather").textContent = isRaining ? "WEATHER: MONSOON RAIN (SLIPPERY)" : "WEATHER: CLEAR";
+  document.getElementById("hud-weather").style.color = isRaining ? "#ffd27a" : "#2ec4b6";
+  if (rainParticles) rainParticles.visible = isRaining;
+}
+
+let dialogueTimeout = null;
+function showDialogue(speaker, msg, duration = 4200) {
+  const box = document.getElementById("dialogue-box");
+  document.getElementById("dialogue-speaker").textContent = speaker;
+  document.getElementById("dialogue-text").textContent = msg;
+  box.classList.remove("hidden");
+  clearTimeout(dialogueTimeout);
+  dialogueTimeout = setTimeout(() => box.classList.add("hidden"), duration);
+}
+
+// 11. Rafeek Sirajudeen Interactive Co-op Quiz Modal
+function openRafeekCoopModal() {
+  gameRunning = false;
+  const modal = document.getElementById("mentor-modal");
+  const container = document.getElementById("quiz-options-container");
+  container.innerHTML = "";
+
+  const options = [
+    { text: "A) Connect 3.3V Regulator & Cross TX/RX Lines (-10s Time Bonus)", correct: true },
+    { text: "B) Feed 12V Direct to GPIO Pins", correct: false },
+    { text: "C) Leave Ground Pin Disconnected", correct: false }
+  ];
+
+  options.forEach((opt) => {
+    const btn = document.createElement("button");
+    btn.className = "quiz-option";
+    btn.textContent = opt.text;
+    btn.onclick = () => {
+      modal.classList.add("hidden");
+      gameRunning = true;
+      if (opt.correct) {
+        elapsedSec = Math.max(22, elapsedSec - 10);
+        sfx.playWin();
+        showDialogue("RAFEEK SIRAJUDEEN", "Exact connection! Clean square wave locked—I'm holding the examiner at the door, hit POWER ON now!");
+      } else {
+        elapsedSec += 5;
+        sfx.playAlert();
+        showDialogue("RAFEEK SIRAJUDEEN", "Careful! Over-voltage would fry the ESP32. I've reset the 3.3V rail—now hit POWER ON!");
+      }
+      setChapter(6); // Advance to Chapter 7 Final Switch
+    };
+    container.appendChild(btn);
+  });
+
+  modal.classList.remove("hidden");
+}
+
+// 12. Rain Particle System
+function initRainSystem() {
+  const count = 900;
+  const geo = new THREE.BufferGeometry();
+  const positions = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    positions[i * 3] = (Math.random() - 0.5) * 90;
+    positions[i * 3 + 1] = Math.random() * 24;
+    positions[i * 3 + 2] = (Math.random() - 0.5) * 90;
+  }
+  geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  const mat = new THREE.PointsMaterial({ color: 0xcce6ff, size: 0.16, transparent: true, opacity: 0.65 });
+  rainParticles = new THREE.Points(geo, mat);
+  rainParticles.visible = false;
+  scene.add(rainParticles);
+}
+
+// 13. Input Handling (Keyboard, Mouse Drag & Multi-Touch Joystick)
+const keys = {};
+window.addEventListener("keydown", (e) => {
+  keys[e.code] = true;
+  if (e.code === "KeyC") playerState.isCrouching = !playerState.isCrouching;
+  if (e.code === "Space" && playerState.isGrounded && gameRunning) {
+    playerState.vy = 6.8;
+    playerState.isGrounded = false;
+  }
+  if (e.code === "KeyE" && gameRunning) triggerInteraction();
+  if (e.code === "Digit1" && gameRunning) useSquadAssist();
+  if (e.code === "Digit2" && gameRunning) useSmartphoneJam();
+  if (e.code === "Digit3" && gameRunning) useBuzzerDecoy();
+});
+window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+// Mouse Camera Look
+let isMouseDragging = false;
+let lastMouseX = 0, lastMouseY = 0;
+canvas.addEventListener("mousedown", (e) => { isMouseDragging = true; lastMouseX = e.clientX; lastMouseY = e.clientY; });
+window.addEventListener("mouseup", () => { isMouseDragging = false; });
+window.addEventListener("mousemove", (e) => {
+  if (!isMouseDragging || !gameRunning) return;
+  const dx = e.clientX - lastMouseX;
+  const dy = e.clientY - lastMouseY;
+  lastMouseX = e.clientX;
+  lastMouseY = e.clientY;
+  playerState.camYaw -= dx * 0.0055;
+  playerState.camPitch = Math.max(0.05, Math.min(0.85, playerState.camPitch + dy * 0.0045));
+});
+
+// Touch Virtual Joystick
+const joyZone = document.getElementById("joystick-zone");
+const joyKnob = document.getElementById("joystick-knob");
+let joyVector = { x: 0, y: 0 };
+let joyTouchId = null;
+
+joyZone.addEventListener("touchstart", (e) => {
+  e.preventDefault();
+  const t = e.changedTouches[0];
+  joyTouchId = t.identifier;
+  updateJoystick(t.clientX, t.clientY);
+}, { passive: false });
+
+joyZone.addEventListener("touchmove", (e) => {
+  e.preventDefault();
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    if (e.changedTouches[i].identifier === joyTouchId) {
+      updateJoystick(e.changedTouches[i].clientX, e.changedTouches[i].clientY);
+    }
+  }
+}, { passive: false });
+
+function resetJoystick() {
+  joyTouchId = null;
+  joyVector = { x: 0, y: 0 };
+  joyKnob.style.transform = "translate(0px, 0px)";
+}
+joyZone.addEventListener("touchend", resetJoystick);
+joyZone.addEventListener("touchcancel", resetJoystick);
+
+function updateJoystick(cx, cy) {
+  const rect = joyZone.getBoundingClientRect();
+  const centerX = rect.left + rect.width / 2;
+  const centerY = rect.top + rect.height / 2;
+  const maxR = 42;
+  let dx = cx - centerX;
+  let dy = cy - centerY;
+  const dist = Math.hypot(dx, dy);
+  if (dist > maxR) {
+    dx = (dx / dist) * maxR;
+    dy = (dy / dist) * maxR;
+  }
+  joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+  joyVector.x = dx / maxR;
+  joyVector.y = dy / maxR;
+}
+
+// Touch Camera Swipe
+const camZone = document.getElementById("camera-touch-zone");
+let camTouchId = null, lastCamX = 0, lastCamY = 0;
+camZone.addEventListener("touchstart", (e) => {
+  const t = e.changedTouches[0];
+  camTouchId = t.identifier;
+  lastCamX = t.clientX;
+  lastCamY = t.clientY;
+}, { passive: true });
+camZone.addEventListener("touchmove", (e) => {
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    const t = e.changedTouches[i];
+    if (t.identifier === camTouchId && gameRunning) {
+      const dx = t.clientX - lastCamX;
+      const dy = t.clientY - lastCamY;
+      lastCamX = t.clientX;
+      lastCamY = t.clientY;
+      playerState.camYaw -= dx * 0.007;
+      playerState.camPitch = Math.max(0.05, Math.min(0.85, playerState.camPitch + dy * 0.005));
+    }
+  }
+}, { passive: true });
+
+// Touch Action Buttons
+document.getElementById("tbtn-crouch").addEventListener("touchstart", (e) => {
+  e.preventDefault();
+  playerState.isCrouching = !playerState.isCrouching;
+  e.currentTarget.classList.toggle("pressed", playerState.isCrouching);
+});
+document.getElementById("tbtn-jump").addEventListener("touchstart", (e) => {
+  e.preventDefault();
+  if (playerState.isGrounded && gameRunning) {
+    playerState.vy = 6.8;
+    playerState.isGrounded = false;
+  }
+});
+document.getElementById("tbtn-interact").addEventListener("touchstart", (e) => {
+  e.preventDefault();
+  if (gameRunning) triggerInteraction();
+});
+
+// Camera View Toggle (3rd Person / 1st Person)
+document.getElementById("btn-camera-mode").addEventListener("click", (e) => {
+  playerState.firstPerson = !playerState.firstPerson;
+  e.currentTarget.textContent = playerState.firstPerson ? "CAM: 1ST" : "CAM: 3RD";
+  playerChar.root.visible = !playerState.firstPerson;
+});
+
+// 14. Gadgets & Squad Actions
+function useSquadAssist() {
+  if (gadgets.squad <= 0) return;
+  gadgets.squad--;
+  document.getElementById("count-squad").textContent = gadgets.squad;
+  sfx.playBoost();
+  facultyNPCs.forEach((f) => { f.distractedTimer = 8.0; });
+  showDialogue("SQUAD ASSIST", "Abin, Ishaque, Bibin & Akshay distracted nearby faculty for 8 seconds!");
+}
+
+function useSmartphoneJam() {
+  if (gadgets.phone <= 0) return;
+  gadgets.phone--;
+  document.getElementById("count-phone").textContent = gadgets.phone;
+  cctvDisabledTimer = 15.0;
+  sfx.playBoost();
+  const chip = document.getElementById("chip-cctv");
+  chip.textContent = "CCTV Jammed (15s)";
+  chip.classList.add("active");
+  showDialogue(getDisplayName(), "Smartphone Wi-Fi deauther activated—campus CCTV & faculty radar jammed!");
+}
+
+function useBuzzerDecoy() {
+  if (gadgets.buzzer <= 0) return;
+  gadgets.buzzer--;
+  document.getElementById("count-buzzer").textContent = gadgets.buzzer;
+  sfx.playCollect();
+  facultyNPCs.forEach((f) => {
+    const dist = Math.hypot(f.root.position.x - playerState.x, f.root.position.z - playerState.z);
+    if (dist < 16) f.distractedTimer = 6.5;
+  });
+  showDialogue("DIY PIEZO BUZZER", "High-pitched frequency decoy deployed! Nearby staff diverted.");
+}
+
+document.getElementById("btn-squad").addEventListener("click", useSquadAssist);
+document.getElementById("btn-phone").addEventListener("click", useSmartphoneJam);
+document.getElementById("btn-buzzer").addEventListener("click", useBuzzerDecoy);
+
+// 15. Chapter Objective Interaction Check
+function triggerInteraction() {
+  const ch = CHAPTERS[currentChapterIdx];
+  const dist = Math.hypot(playerState.x - ch.target.x, playerState.z - ch.target.z);
+  const dy = Math.abs(playerState.y - ch.target.y);
+
+  if (dist < 4.5 && dy < 2.5) {
+    sfx.playCollect();
+    showDialogue(ch.speaker, ch.dialogue);
+
+    if (currentChapterIdx === 1) {
+      // Chapter 2: Kattan Chaya Speed Boost
+      speedBoostTimer = 18.0;
+      const chip = document.getElementById("chip-chaya");
+      chip.textContent = "Kattan Chaya Active!";
+      chip.classList.add("active");
+    }
+
+    if (currentChapterIdx === 5) {
+      // Chapter 6: Rafeek Sirajudeen Lab Co-op Circuit Calibration
+      openRafeekCoopModal();
+      return;
+    }
+
+    if (currentChapterIdx < CHAPTERS.length - 1) {
+      setChapter(currentChapterIdx + 1);
+    } else {
+      finishSpeedrun();
+    }
+  }
+}
+
+// 16. Score Calculation & KLM Esports Backend Submission
+function formatTime(sec) {
+  const mins = Math.floor(sec / 60);
+  const rem = (sec % 60).toFixed(1);
+  return `${String(mins).padStart(2, "0")}:${rem.padStart(4, "0")}`;
+}
+
+function finishSpeedrun() {
+  gameRunning = false;
+  sfx.playWin();
+  updateTouchVisibility();
+
+  const finalTimeSec = Number(elapsedSec.toFixed(2));
+  const formatted = formatTime(finalTimeSec);
+  const rawScore = Math.max(1200, Math.round(10000 - finalTimeSec * 45 - penaltyCount * 350));
+  let rank = "B";
+  if (rawScore >= 7800) rank = "S+";
+  else if (rawScore >= 6500) rank = "S";
+  else if (rawScore >= 5000) rank = "A";
+
+  document.getElementById("end-player-name").textContent = getDisplayName();
+  document.getElementById("end-score").textContent = rawScore;
+  document.getElementById("end-time").textContent = formatted;
+  document.getElementById("end-penalties").textContent = penaltyCount;
+  document.getElementById("end-rank").textContent = rank;
+  document.getElementById("gameover-screen").classList.remove("hidden");
+
+  // Exact KLM Esports Payload + Speedrun Metadata
+  const payload = {
+    gameId: playerIdentity.gameId,
+    userId: playerIdentity.userId,
+    name: playerIdentity.name,
+    ign: playerIdentity.ign,
+    score: rawScore,
+    playedAt: new Date().toISOString(),
+    timeSec: finalTimeSec,
+    formattedTime: formatted,
+    penalties: penaltyCount,
+    rank: rank,
+    ghostPath: recordedGhostPath.slice(0, 180)
+  };
+
+  submitGameScore(payload);
+}
+
+async function submitGameScore(payload) {
+  const syncEl = document.getElementById("sync-status");
+  syncEl.textContent = "Recording personal best on KLM Esports Leaderboard...";
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (data && data.status === "success") {
+      syncEl.textContent = data.message || "Score synced with KLM Esports!";
+      syncEl.style.color = "#2ec4b6";
+    } else {
+      syncEl.textContent = (data && data.message) ? data.message : "Score saved locally.";
+    }
+  } catch (err) {
+    syncEl.textContent = "Offline / Network delay: Score packet queued.";
+  }
+}
+
+// Fetch Top 1 Ghost Replay Data on Boot
+async function fetchLeaderboardInit() {
+  try {
+    const res = await fetch(`${SCRIPT_URL}?action=init&gameId=${encodeURIComponent(playerIdentity.gameId)}`);
+    const data = await res.json();
+    if (data && data.status === "success" && data.topGhost) {
+      topGhostFrames = JSON.parse(data.topGhost);
+      if (Array.isArray(topGhostFrames) && topGhostFrames.length > 0) {
+        ghostChar.root.visible = true;
+        const chip = document.getElementById("chip-ghost");
+        chip.textContent = "Top 1 Ghost Active";
+        chip.classList.add("active");
+      }
+    }
+  } catch (e) {
+    // Silent fallback if no records yet
+  }
+}
+
+// 17. Physics Step, Stair Climbing, Collision & AI Loop (60 FPS Delta-Clamped)
+function resolveHorizontalCollisions(nx, nz, py) {
+  const radius = 0.42;
+  let finalX = nx;
+  let finalZ = nz;
+
+  for (let i = 0; i < colliders.length; i++) {
+    const c = colliders[i];
+    if (py + 1.6 < c.minY || py + 0.2 > c.maxY) continue;
+    if (finalX + radius > c.minX && finalX - radius < c.maxX &&
+        finalZ + radius > c.minZ && finalZ - radius < c.maxZ) {
+      const overlapLeft = (finalX + radius) - c.minX;
+      const overlapRight = c.maxX - (finalX - radius);
+      const overlapFront = (finalZ + radius) - c.minZ;
+      const overlapBack = c.maxZ - (finalZ - radius);
+      const minOverlap = Math.min(overlapLeft, overlapRight, overlapFront, overlapBack);
+
+      if (minOverlap === overlapLeft) finalX = c.minX - radius;
+      else if (minOverlap === overlapRight) finalX = c.maxX + radius;
+      else if (minOverlap === overlapFront) finalZ = c.minZ - radius;
+      else finalZ = c.maxZ + radius;
+    }
+  }
+  return { x: finalX, z: finalZ };
+}
+
+function getFloorHeightAt(x, z, currentY) {
+  // Staircase Zone: x in [18.0, 21.0], z in [-21.0, -14.2]
+  if (x >= 18.0 && x <= 21.0 && z <= -14.2 && z >= -21.2) {
+    const progress = Math.max(0, Math.min(1, (-14.2 - z) / 6.3));
+    return progress * 4.4;
+  }
+  // First Floor Slab Zone: x in [-29, 29], z in [-24, -14] + Round Balcony
+  const inMainUpper = (x >= -29 && x <= 29 && z >= -24 && z <= -14);
+  const inRoundBalcony = Math.hypot(x - (-16), z - (-13)) <= 3.4;
+  if ((inMainUpper || inRoundBalcony) && currentY >= 3.2) {
+    return 4.4;
+  }
+  return 0;
+}
+
+const radarCanvas = document.getElementById("radar-canvas");
+const radarCtx = radarCanvas.getContext("2d");
+
+function drawRadar() {
+  radarCtx.clearRect(0, 0, 78, 78);
+  const cx = 39, cy = 39, scale = 0.72;
+
+  // Player Dot
+  radarCtx.fillStyle = "#ffd27a";
+  radarCtx.beginPath();
+  radarCtx.arc(cx, cy, 3.5, 0, Math.PI * 2);
+  radarCtx.fill();
+
+  // Objective Beacon Dot
+  const ch = CHAPTERS[currentChapterIdx];
+  const ox = cx + (ch.target.x - playerState.x) * scale;
+  const oz = cy + (ch.target.z - playerState.z) * scale;
+  radarCtx.fillStyle = "#2ec4b6";
+  radarCtx.beginPath();
+  radarCtx.arc(Math.max(6, Math.min(72, ox)), Math.max(6, Math.min(72, oz)), 3.5, 0, Math.PI * 2);
+  radarCtx.fill();
+
+  // Faculty Dots
+  radarCtx.fillStyle = "#e63946";
+  facultyNPCs.forEach((f) => {
+    const fx = cx + (f.root.position.x - playerState.x) * scale;
+    const fz = cy + (f.root.position.z - playerState.z) * scale;
+    if (Math.hypot(fx - cx, fz - cy) < 35) {
+      radarCtx.beginPath();
+      radarCtx.arc(fx, fz, 2.5, 0, Math.PI * 2);
+      radarCtx.fill();
+    }
+  });
+}
+
+let lastFrameTime = performance.now();
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+  lastFrameTime = now;
+
+  if (gameRunning) {
+    elapsedSec += dt;
+    document.getElementById("hud-timer").textContent = formatTime(elapsedSec);
+
+    if (speedBoostTimer > 0) {
+      speedBoostTimer -= dt;
+      if (speedBoostTimer <= 0) {
+        const chip = document.getElementById("chip-chaya");
+        chip.textContent = "Kattan Chaya Boost";
+        chip.classList.remove("active");
+      }
+    }
+    if (cctvDisabledTimer > 0) {
+      cctvDisabledTimer -= dt;
+      if (cctvDisabledTimer <= 0) {
+        const chip = document.getElementById("chip-cctv");
+        chip.textContent = "CCTV Active";
+        chip.classList.remove("active");
+      }
+    }
+
+    // Movement Input Vector
+    let moveForward = 0, moveRight = 0;
+    if (keys["KeyW"] || keys["ArrowUp"]) moveForward += 1;
+    if (keys["KeyS"] || keys["ArrowDown"]) moveForward -= 1;
+    if (keys["KeyD"] || keys["ArrowRight"]) moveRight += 1;
+    if (keys["KeyA"] || keys["ArrowLeft"]) moveRight -= 1;
+
+    if (Math.abs(joyVector.x) > 0.08 || Math.abs(joyVector.y) > 0.08) {
+      moveForward = -joyVector.y;
+      moveRight = joyVector.x;
+    }
+
+    const inputMag = Math.min(1, Math.hypot(moveForward, moveRight));
+    const baseSpeed = playerState.isCrouching ? 3.4 : (speedBoostTimer > 0 ? 8.6 : 6.4);
+    const friction = isRaining ? 6.5 : 14.0; // Slippery physics during monsoon rain
+
+    const sinY = Math.sin(playerState.camYaw);
+    const cosY = Math.cos(playerState.camYaw);
+    const targetVx = (-sinY * moveForward + cosY * moveRight) * baseSpeed;
+    const targetVz = (-cosY * moveForward - sinY * moveRight) * baseSpeed;
+
+    playerState.vx += (targetVx - playerState.vx) * Math.min(1, friction * dt);
+    playerState.vz += (targetVz - playerState.vz) * Math.min(1, friction * dt);
+
+    // Gravity & Floor Height
+    playerState.vy -= 18.5 * dt;
+    playerState.y += playerState.vy * dt;
+    const floorY = getFloorHeightAt(playerState.x, playerState.z, playerState.y);
+    if (playerState.y <= floorY) {
+      playerState.y = floorY;
+      playerState.vy = 0;
+      playerState.isGrounded = true;
+    }
+
+    const nextPos = resolveHorizontalCollisions(
+      playerState.x + playerState.vx * dt,
+      playerState.z + playerState.vz * dt,
+      playerState.y
+    );
+    playerState.x = nextPos.x;
+    playerState.z = nextPos.z;
+
+    // Auto-trigger interaction when stepping into objective beacon
+    const ch = CHAPTERS[currentChapterIdx];
+    if (Math.hypot(playerState.x - ch.target.x, playerState.z - ch.target.z) < 2.2 &&
+        Math.abs(playerState.y - ch.target.y) < 1.8) {
+      triggerInteraction();
+    }
+
+    // Update Player 3D Rig & Limb Animation
+    playerChar.root.position.set(playerState.x, playerState.y, playerState.z);
+    if (inputMag > 0.08) {
+      const targetYaw = Math.atan2(playerState.vx, playerState.vz);
+      playerState.yaw = targetYaw;
+    }
+    playerChar.root.rotation.y = playerState.yaw;
+
+    const crouchScale = playerState.isCrouching ? 0.72 : 1.0;
+    playerChar.torso.scale.y = crouchScale;
+    playerChar.head.position.y = playerState.isCrouching ? 1.38 : 1.72;
+
+    const swing = inputMag > 0.08 ? Math.sin(now * 0.014) * 0.65 * inputMag : 0;
+    playerChar.leftLeg.rotation.x = swing;
+    playerChar.rightLeg.rotation.x = -swing;
+    playerChar.leftArm.rotation.x = -swing * 0.8;
+    playerChar.rightArm.rotation.x = swing * 0.8;
+
+    // Rafeek Sirajudeen Escort Companion Behavior in Chapter 6
+    if (currentChapterIdx === 5 && rafeekSirNPC) {
+      const destX = -24.5, destZ = 16.5;
+      const rdx = destX - rafeekSirNPC.root.position.x;
+      const rdz = destZ - rafeekSirNPC.root.position.z;
+      const rdist = Math.hypot(rdx, rdz);
+      if (rdist > 0.6) {
+        rafeekSirNPC.root.position.x += (rdx / rdist) * 4.6 * dt;
+        rafeekSirNPC.root.position.z += (rdz / rdist) * 4.6 * dt;
+        rafeekSirNPC.root.rotation.y = Math.atan2(rdx, rdz);
+        const rSwing = Math.sin(now * 0.012) * 0.5;
+        rafeekSirNPC.leftLeg.rotation.x = rSwing;
+        rafeekSirNPC.rightLeg.rotation.x = -rSwing;
+      }
+    }
+
+    // Faculty Patrol & Stealth Detection
+    let maxAlertThisFrame = 0;
+    facultyNPCs.forEach((f) => {
+      if (f.distractedTimer > 0) {
+        f.distractedTimer -= dt;
+        f.root.rotation.y += 2.5 * dt;
+        return;
+      }
+      const tx = f.targetEnd ? f.x2 : f.x1;
+      const tz = f.targetEnd ? f.z2 : f.z1;
+      const dx = tx - f.root.position.x;
+      const dz = tz - f.root.position.z;
+      const dist = Math.hypot(dx, dz);
+
+      if (dist < 0.4) {
+        f.targetEnd = !f.targetEnd;
+      } else {
+        f.root.position.x += (dx / dist) * f.speed * dt;
+        f.root.position.z += (dz / dist) * f.speed * dt;
+        f.root.rotation.y = Math.atan2(dx, dz);
+        const fSwing = Math.sin(now * 0.01) * 0.45;
+        f.leftLeg.rotation.x = fSwing;
+        f.rightLeg.rotation.x = -fSwing;
+      }
+
+      // Check Player inside Vision Cone
+      if (cctvDisabledTimer <= 0 && Math.abs(f.y - playerState.y) < 1.8) {
+        const toPlayerX = playerState.x - f.root.position.x;
+        const toPlayerZ = playerState.z - f.root.position.z;
+        const pDist = Math.hypot(toPlayerX, toPlayerZ);
+        const effectiveRange = playerState.isCrouching ? f.range * 0.52 : f.range;
+
+        if (pDist < effectiveRange) {
+          const forwardX = Math.sin(f.root.rotation.y);
+          const forwardZ = Math.cos(f.root.rotation.y);
+          const dot = (toPlayerX / pDist) * forwardX + (toPlayerZ / pDist) * forwardZ;
+          if (dot > 0.72) {
+            maxAlertThisFrame = Math.max(maxAlertThisFrame, (1 - pDist / effectiveRange) * 140);
+          }
+        }
+      }
+    });
+
+    if (maxAlertThisFrame > 0) {
+      stealthAlert = Math.min(100, stealthAlert + maxAlertThisFrame * dt * 1.4);
+      if (stealthAlert >= 100) {
+        stealthAlert = 0;
+        penaltyCount++;
+        elapsedSec += 8.0;
+        sfx.playAlert();
+        const timerEl = document.getElementById("hud-timer");
+        timerEl.classList.add("timer-penalty");
+        setTimeout(() => timerEl.classList.remove("timer-penalty"), 450);
+        showDialogue("FACULTY CHECK!", "+8.0s Time Penalty! Use Crouch (C) or Squad Assist to stay hidden.");
+        // Push player back slightly
+        playerState.z += 3.5;
+      }
+    } else {
+      stealthAlert = Math.max(0, stealthAlert - 42 * dt);
+    }
+
+    const stealthFill = document.getElementById("stealth-fill");
+    stealthFill.style.width = `${Math.round(stealthAlert)}%`;
+    stealthFill.style.background = stealthAlert > 65 ? "#e63946" : (stealthAlert > 30 ? "#e0a030" : "#2ec4b6");
+    document.getElementById("stealth-pct").textContent = `${Math.round(stealthAlert)}%`;
+
+    // Record Ghost Path & Playback Top 1 Ghost
+    ghostSampleAccum += dt;
+    if (ghostSampleAccum >= 0.25) {
+      ghostSampleAccum = 0;
+      recordedGhostPath.push([
+        Number(playerState.x.toFixed(1)),
+        Number(playerState.y.toFixed(1)),
+        Number(playerState.z.toFixed(1))
+      ]);
+      if (topGhostFrames.length > 0 && ghostChar.root.visible) {
+        const frameIdx = Math.min(topGhostFrames.length - 1, Math.floor(elapsedSec / 0.25));
+        const gf = topGhostFrames[frameIdx];
+        if (gf) ghostChar.root.position.set(gf[0], gf[1], gf[2]);
+      }
+    }
+
+    // Rain Animation
+    if (isRaining && rainParticles) {
+      const posAttr = rainParticles.geometry.attributes.position;
+      for (let i = 0; i < posAttr.count; i++) {
+        let ry = posAttr.getY(i) - 22 * dt;
+        if (ry < 0) ry = 22;
+        posAttr.setY(i, ry);
+      }
+      posAttr.needsUpdate = true;
+    }
+
+    // Beacon Rotation
+    if (missionBeacon) missionBeacon.rotation.y += 1.8 * dt;
+
+    drawRadar();
+  }
+
+  // Camera Follow Logic (Smooth 3rd Person or 1st Person)
+  if (playerState.firstPerson) {
+    camera.position.set(playerState.x, playerState.y + (playerState.isCrouching ? 1.15 : 1.62), playerState.z);
+    const lookX = playerState.x - Math.sin(playerState.camYaw) * 10;
+    const lookZ = playerState.z - Math.cos(playerState.camYaw) * 10;
+    camera.lookAt(lookX, camera.position.y - Math.tan(playerState.camPitch) * 6, lookZ);
+  } else {
+    const camDist = 6.2;
+    const camHeight = 2.6 + playerState.camPitch * 4.2;
+    const targetCamX = playerState.x + Math.sin(playerState.camYaw) * camDist;
+    const targetCamZ = playerState.z + Math.cos(playerState.camYaw) * camDist;
+    const targetCamY = playerState.y + camHeight;
+
+    camera.position.lerp(new THREE.Vector3(targetCamX, targetCamY, targetCamZ), 0.18);
+    camera.lookAt(playerState.x, playerState.y + 1.35, playerState.z);
+  }
+
+  renderer.render(scene, camera);
+}
+
+// 18. Start & Reset Mission Handlers
+function startMission() {
+  sfx.init();
+  document.getElementById("start-screen").classList.add("hidden");
+  document.getElementById("gameover-screen").classList.add("hidden");
+  document.getElementById("hud-layer").classList.remove("hidden");
+
+  // Reset State
+  currentChapterIdx = 0;
+  elapsedSec = 0;
+  penaltyCount = 0;
+  stealthAlert = 0;
+  speedBoostTimer = 0;
+  cctvDisabledTimer = 0;
+  recordedGhostPath = [];
+  gadgets.squad = 2;
+  gadgets.phone = 1;
+  gadgets.buzzer = 2;
+  document.getElementById("count-squad").textContent = "2";
+  document.getElementById("count-phone").textContent = "1";
+  document.getElementById("count-buzzer").textContent = "2";
+
+  playerState.x = 0;
+  playerState.y = 0;
+  playerState.z = 14;
+  playerState.vx = 0;
+  playerState.vz = 0;
+  playerState.camYaw = Math.PI;
+  playerState.isCrouching = false;
+
+  if (rafeekSirNPC) rafeekSirNPC.root.position.set(-2, 0, -21.5);
+
+  setChapter(0);
+  gameRunning = true;
+  updateTouchVisibility();
+  showDialogue(getDisplayName(), "Time to move! Abin and Bibin Raj are waiting near the Orange Portico.");
+}
+
+document.getElementById("btn-start-mission").addEventListener("click", startMission);
+document.getElementById("btn-play-again").addEventListener("click", startMission);
+
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// 19. RAM Pre-Caching Boot Sequence (1.6 seconds)
+function bootEngine() {
+  const fill = document.getElementById("loader-fill");
+  const pct = document.getElementById("loader-pct");
+  const status = document.getElementById("loader-status");
+
+  const steps = [
+    { p: 25, text: "Generating Laterite & Terracotta PBR Textures...", fn: buildCampusWorld },
+    { p: 55, text: "Rigging 3D Squad & Faculty Characters...", fn: initCharactersAndNPCs },
+    { p: 80, text: "Initializing Monsoon Weather & Collision Grid...", fn: initRainSystem },
+    { p: 100, text: "Pre-Warming 60 FPS GPU Shaders...", fn: () => { renderer.compile(scene, camera); } }
+  ];
+
+  let stepIdx = 0;
+  function runNextStep() {
+    if (stepIdx < steps.length) {
+      const s = steps[stepIdx];
+      fill.style.width = s.p + "%";
+      pct.textContent = s.p + "%";
+      status.textContent = s.text;
+      s.fn();
+      stepIdx++;
+      setTimeout(runNextStep, 360);
+    } else {
+      assetsReady = true;
+      fetchLeaderboardInit();
+      setTimeout(() => {
+        document.getElementById("preloader-screen").classList.add("hidden");
+        if (evaluateAuthLock()) {
+          document.getElementById("start-screen").classList.remove("hidden");
+        }
+        requestAnimationFrame(animate);
+      }, 250);
+    }
+  }
+  runNextStep();
+}
+
+bootEngine();
+</script>
+</body>
+</html>
