@@ -17,6 +17,16 @@
       --ok: #46d98a;
     }
 
+    body.bw-mode {
+      --bg: #080808;
+      --panel: #141414;
+      --border: #2e2e2e;
+      --gold: #b8b8b8;
+      --gold-hi: #ffffff;
+      --text: #f5f5f5;
+      --muted: #9a9a9a;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -34,7 +44,7 @@
       color: var(--text);
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       font-size: 16px;
-      touch-action: manipulation;
+      touch-action: none;
     }
 
     #gameCanvas {
@@ -42,6 +52,8 @@
       width: 100vw;
       height: 100vh;
       background: #0c0906;
+      touch-action: none;
+      cursor: pointer;
     }
 
     /* Top HUD Bar */
@@ -69,6 +81,13 @@
       border-radius: 10px;
       padding: 8px 14px;
       max-width: 58vw;
+      transition: border-color 0.25s, background 0.25s;
+    }
+
+    body.bw-mode .player-badge,
+    body.bw-mode .score-pill,
+    body.bw-mode .mute-btn {
+      background: rgba(18, 18, 18, 0.95);
     }
 
     .badge-dot {
@@ -94,6 +113,15 @@
       text-overflow: ellipsis;
     }
 
+    .phase-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
     .hud-right {
       display: flex;
       align-items: center;
@@ -108,6 +136,7 @@
       padding: 5px 14px;
       text-align: center;
       box-shadow: 0 0 18px rgba(224, 160, 48, 0.18);
+      transition: border-color 0.25s, background 0.25s;
     }
 
     .score-label {
@@ -144,6 +173,34 @@
       transform: scale(0.94);
     }
 
+    /* Phase Shift Banner */
+    .phase-banner {
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 22;
+      background: rgba(15, 15, 15, 0.92);
+      border: 1px solid var(--gold-hi);
+      color: var(--gold-hi);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+    }
+
+    .phase-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
     /* Overlays */
     .overlay {
       position: fixed;
@@ -154,6 +211,7 @@
       justify-content: center;
       padding: 20px;
       background: rgba(12, 9, 6, 0.90);
+      touch-action: manipulation;
     }
 
     .overlay.hidden {
@@ -299,8 +357,9 @@
 
     .controls-hint {
       display: flex;
+      flex-wrap: wrap;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
       margin-top: 14px;
       font-size: 12px;
       color: var(--muted);
@@ -325,6 +384,7 @@
       <span class="badge-dot"></span>
       <div class="player-meta">
         <div class="player-ign" id="hudPlayerName">Guest Player</div>
+        <div class="phase-tag" id="hudPhaseLabel">STAGE 1 • GOLDEN ARENA</div>
       </div>
     </div>
 
@@ -336,6 +396,9 @@
       <button class="mute-btn" id="muteBtn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
     </div>
   </div>
+
+  <!-- Stage Transition Toast -->
+  <div class="phase-banner" id="phaseBanner">STAGE SHIFT</div>
 
   <!-- Preloader Overlay -->
   <div class="overlay" id="loaderOverlay">
@@ -367,11 +430,12 @@
     <div class="card">
       <div class="tag">2027 Tournament Edition</div>
       <h1>Clumsy Bird</h1>
-      <p>Navigate through the golden cyber-pillars. Adapt to shifting lanes and moving gates—new session high scores sync automatically to the leaderboard.</p>
-      <button class="btn" id="startBtn">Tap or Press Space to Fly</button>
+      <p>Navigate through the golden cyber-pillars. Every 30 points shifts the arena between Monochrome, Classic Gold, and Reverse Flight modes!</p>
+      <button class="btn" id="startBtn">Tap, Click or Press Space</button>
       <div class="controls-hint">
-        <span><span class="key-chip">TAP</span> Mobile</span>
-        <span><span class="key-chip">SPACE</span> / <span class="key-chip">CLICK</span> PC</span>
+        <span><span class="key-chip">TAP</span> Touch / iPad</span>
+        <span><span class="key-chip">CLICK</span> Mouse</span>
+        <span><span class="key-chip">SPACE</span> / <span class="key-chip">↑</span> Keyboard</span>
       </div>
     </div>
   </div>
@@ -402,7 +466,7 @@
     // =========================================================================
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyLUpiEGhZqm7EA-uQabkqHtGyDvFWPrnOL5VSM2h4gCvWcHGXSG0plVf6URDrYObIO/exec";
     const CLIENT_TOKEN = "KLM_CB_2027_VERIFIED";
-    const CACHE_NAME = "klm-clumsy-bird-v4";
+    const CACHE_NAME = "klm-clumsy-bird-v5";
     const ALLOWED_ORIGINS = [
       "https://klmesports.github.io",
       "https://klm-esports.github.io",
@@ -419,7 +483,9 @@
     };
 
     const hudPlayerName = document.getElementById("hudPlayerName");
+    const hudPhaseLabel = document.getElementById("hudPhaseLabel");
     const hudScore = document.getElementById("hudScore");
+    const phaseBanner = document.getElementById("phaseBanner");
     const loaderOverlay = document.getElementById("loaderOverlay");
     const loaderBar = document.getElementById("loaderBar");
     const loaderText = document.getElementById("loaderText");
@@ -473,13 +539,13 @@
     });
 
     // =========================================================================
-    // 2. INSTANT-WAKE PRE-BUFFERED AUDIO ENGINE (NO FIRST-TAP SILENCE)
+    // 2. INSTANT-WAKE PRE-BUFFERED AUDIO ENGINE
     // =========================================================================
     const AudioFX = (() => {
       let ctx = null;
       let muted = false;
       let buffersReady = false;
-      const buffers = { flap: null, score: null, hit: null };
+      const buffers = { flap: null, score: null, hit: null, phase: null };
 
       function ensureCtx() {
         if (!ctx) {
@@ -542,6 +608,15 @@
           }
         });
 
+        // Phase shift chime
+        let pp = 0;
+        buffers.phase = renderOfflineBuffer(sr, 0.28, (t, d) => {
+          const f = 520 * Math.pow(1040 / 520, t / d);
+          pp += f / sr;
+          const env = 0.16 * Math.pow(0.005, t / d);
+          return Math.sin(pp * Math.PI * 2) * env;
+        });
+
         // Hit sound
         let p3 = 0;
         buffers.hit = renderOfflineBuffer(sr, 0.28, (t, d) => {
@@ -576,7 +651,6 @@
           } catch (e) {}
         };
 
-        // Never drop the first tap sound while AudioContext transitions from 'suspended' to 'running'
         if (c.state === "suspended") {
           c.resume().then(triggerSource).catch(() => {});
         } else {
@@ -589,6 +663,7 @@
         unlock,
         flap() { play(buffers.flap); },
         score() { play(buffers.score); },
+        phase() { play(buffers.phase); },
         hit() { play(buffers.hit); },
         toggleMute() {
           muted = !muted;
@@ -606,7 +681,7 @@
     });
 
     // =========================================================================
-    // 3. ZERO-BLANK-SCREEN DIRECT SPRITE & VECTOR ENGINE
+    // 3. ZERO-BLANK-SCREEN DIRECT SPRITE & DUAL-THEME ENGINE
     // =========================================================================
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d", { alpha: false });
@@ -614,7 +689,8 @@
     const LOGICAL_H = 720;
     let logicalW = 405;
     let dpr = 1;
-    let cachedSkyGrad = null;
+    let cachedGoldSkyGrad = null;
+    let cachedBwSkyGrad = null;
     let lastMeasuredVw = 0;
     let lastMeasuredVh = 0;
 
@@ -631,6 +707,43 @@
     const MIN_VERTICAL_SHIFT = 88;
     const GROUND_H = 78;
 
+    // 30-Point Cycle Stage System:
+    // Block 0 (0-29):   Classic Gold, Forward (Left -> Right)
+    // Block 1 (30-59):  Black & White, Forward
+    // Block 2 (60-89):  Classic Gold, Forward
+    // Block 3 (90-119): Classic Gold, Reverse (Right -> Left)
+    // Block 4 (120-149): Black & White, Reverse
+    // Block 5 (150-179): Classic Gold, Forward ... and loops every 150 points
+    let isBwTheme = false;
+    let isReverseDir = false;
+    let currentStageIndex = 0;
+    let bannerTimer = null;
+
+    function getStageConfig(currentScore) {
+      const stageBlock = Math.floor(currentScore / 30);
+      const cycleStep = stageBlock % 5;
+      if (cycleStep === 0) {
+        return { stageBlock, bw: false, reverse: false, label: "GOLDEN ARENA" };
+      } else if (cycleStep === 1) {
+        return { stageBlock, bw: true, reverse: false, label: "NOIR MONOCHROME" };
+      } else if (cycleStep === 2) {
+        return { stageBlock, bw: false, reverse: false, label: "GOLDEN RESTORED" };
+      } else if (cycleStep === 3) {
+        return { stageBlock, bw: false, reverse: true, label: "MIRROR REVERSE" };
+      } else {
+        return { stageBlock, bw: true, reverse: true, label: "NOIR REVERSE" };
+      }
+    }
+
+    function showPhaseBanner(text) {
+      phaseBanner.textContent = text;
+      phaseBanner.classList.add("show");
+      if (bannerTimer) clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => {
+        phaseBanner.classList.remove("show");
+      }, 2200);
+    }
+
     const bird = {
       x: 110,
       y: LOGICAL_H * 0.44,
@@ -639,6 +752,11 @@
       rotation: 0,
       wingPhase: 0
     };
+
+    function getBirdTargetX() {
+      const margin = Math.round(Math.min(260, Math.max(96, logicalW * 0.24)));
+      return isReverseDir ? (logicalW - margin) : margin;
+    }
 
     // Pre-allocated Object Pools
     const PIPE_POOL_SIZE = 16;
@@ -675,10 +793,15 @@
       alphaIdx: Math.floor(Math.random() * 3),
       s: 8 + Math.random() * 18
     }));
-    const STAR_FILLS = [
+    const STAR_FILLS_GOLD = [
       "rgba(255, 210, 122, 0.26)",
       "rgba(255, 210, 122, 0.48)",
       "rgba(255, 210, 122, 0.76)"
+    ];
+    const STAR_FILLS_BW = [
+      "rgba(255, 255, 255, 0.24)",
+      "rgba(255, 255, 255, 0.48)",
+      "rgba(255, 255, 255, 0.82)"
     ];
 
     let groundOffset = 0;
@@ -691,10 +814,90 @@
       taps: 0
     };
 
-    // Reliable Offscreen Canvas Sprites (Always valid across all Android WebViews)
-    const birdBodySprite = document.createElement("canvas");
-    const birdWingSprite = document.createElement("canvas");
-    const pillarCapSprite = document.createElement("canvas");
+    // Dual-Theme Offscreen Canvas Sprites (Gold + Black & White)
+    const birdBodyGold = document.createElement("canvas");
+    const birdWingGold = document.createElement("canvas");
+    const pillarCapGold = document.createElement("canvas");
+
+    const birdBodyBw = document.createElement("canvas");
+    const birdWingBw = document.createElement("canvas");
+    const pillarCapBw = document.createElement("canvas");
+
+    function renderThemedSprites(bodyCanvas, wingCanvas, capCanvas, theme) {
+      // 1. Bird Body Sprite
+      bodyCanvas.width = 64;
+      bodyCanvas.height = 64;
+      const bCtx = bodyCanvas.getContext("2d");
+      bCtx.save();
+      bCtx.translate(32, 32);
+
+      const aura = bCtx.createRadialGradient(0, 0, 4, 0, 0, 28);
+      aura.addColorStop(0, theme.auraStart);
+      aura.addColorStop(1, theme.auraEnd);
+      bCtx.fillStyle = aura;
+      bCtx.beginPath();
+      bCtx.arc(0, 0, 28, 0, Math.PI * 2);
+      bCtx.fill();
+
+      const bodyGrad = bCtx.createLinearGradient(-16, -16, 16, 16);
+      bodyGrad.addColorStop(0, theme.bodyTop);
+      bodyGrad.addColorStop(0.55, theme.bodyMid);
+      bodyGrad.addColorStop(1, theme.bodyBot);
+      bCtx.fillStyle = bodyGrad;
+      bCtx.beginPath();
+      bCtx.ellipse(0, 0, bird.radius + 2, bird.radius - 1, 0, 0, Math.PI * 2);
+      bCtx.fill();
+      bCtx.lineWidth = 2;
+      bCtx.strokeStyle = "#080808";
+      bCtx.stroke();
+
+      bCtx.fillStyle = "#ffffff";
+      bCtx.beginPath();
+      bCtx.arc(8, -5, 5.5, 0, Math.PI * 2);
+      bCtx.fill();
+      bCtx.fillStyle = "#080808";
+      bCtx.beginPath();
+      bCtx.arc(9.8, -5, 2.6, 0, Math.PI * 2);
+      bCtx.fill();
+
+      bCtx.fillStyle = theme.beak;
+      bCtx.beginPath();
+      bCtx.moveTo(15, -1);
+      bCtx.lineTo(26, 3);
+      bCtx.lineTo(15, 7);
+      bCtx.closePath();
+      bCtx.fill();
+      bCtx.restore();
+
+      // 2. Bird Wing Sprite
+      wingCanvas.width = 26;
+      wingCanvas.height = 18;
+      const wCtx = wingCanvas.getContext("2d");
+      wCtx.save();
+      wCtx.translate(13, 9);
+      wCtx.rotate(-0.25);
+      wCtx.fillStyle = theme.wing;
+      wCtx.beginPath();
+      wCtx.ellipse(0, 0, 9, 5.5, 0, 0, Math.PI * 2);
+      wCtx.fill();
+      wCtx.strokeStyle = "#080808";
+      wCtx.lineWidth = 1.5;
+      wCtx.stroke();
+      wCtx.restore();
+
+      // 3. Pillar Cap Sprite
+      capCanvas.width = PIPE_WIDTH + 14;
+      capCanvas.height = 24;
+      const cCtx = capCanvas.getContext("2d");
+      cCtx.fillStyle = "#080808";
+      cCtx.fillRect(0, 0, capCanvas.width, 24);
+      const capGrad = cCtx.createLinearGradient(0, 0, capCanvas.width, 0);
+      capGrad.addColorStop(0, theme.capLeft);
+      capGrad.addColorStop(0.45, theme.capMid);
+      capGrad.addColorStop(1, theme.capRight);
+      cCtx.fillStyle = capGrad;
+      cCtx.fillRect(1, 1, capCanvas.width - 2, 22);
+    }
 
     async function buildAndCacheAssets() {
       const updateProgress = (pct, label) => {
@@ -706,82 +909,34 @@
       await new Promise(r => setTimeout(r, 25));
       AudioFX.prebuildBuffers();
 
-      updateProgress(55, "Rendering Arena Sprites...");
+      updateProgress(55, "Rendering Dual-Theme Sprites...");
       await new Promise(r => setTimeout(r, 25));
 
-      // 1. Bird Body Sprite
-      birdBodySprite.width = 64;
-      birdBodySprite.height = 64;
-      const bCtx = birdBodySprite.getContext("2d");
-      bCtx.save();
-      bCtx.translate(32, 32);
+      renderThemedSprites(birdBodyGold, birdWingGold, pillarCapGold, {
+        auraStart: "rgba(255, 210, 122, 0.32)",
+        auraEnd: "rgba(255, 210, 122, 0)",
+        bodyTop: "#ffe4a3",
+        bodyMid: "#e0a030",
+        bodyBot: "#9c6814",
+        beak: "#ff6b35",
+        wing: "#fff1cc",
+        capLeft: "#8f6118",
+        capMid: "#ffd27a",
+        capRight: "#7a5112"
+      });
 
-      const aura = bCtx.createRadialGradient(0, 0, 4, 0, 0, 28);
-      aura.addColorStop(0, "rgba(255, 210, 122, 0.32)");
-      aura.addColorStop(1, "rgba(255, 210, 122, 0)");
-      bCtx.fillStyle = aura;
-      bCtx.beginPath();
-      bCtx.arc(0, 0, 28, 0, Math.PI * 2);
-      bCtx.fill();
-
-      const bodyGrad = bCtx.createLinearGradient(-16, -16, 16, 16);
-      bodyGrad.addColorStop(0, "#ffe4a3");
-      bodyGrad.addColorStop(0.55, "#e0a030");
-      bodyGrad.addColorStop(1, "#9c6814");
-      bCtx.fillStyle = bodyGrad;
-      bCtx.beginPath();
-      bCtx.ellipse(0, 0, bird.radius + 2, bird.radius - 1, 0, 0, Math.PI * 2);
-      bCtx.fill();
-      bCtx.lineWidth = 2;
-      bCtx.strokeStyle = "#0c0906";
-      bCtx.stroke();
-
-      bCtx.fillStyle = "#ffffff";
-      bCtx.beginPath();
-      bCtx.arc(8, -5, 5.5, 0, Math.PI * 2);
-      bCtx.fill();
-      bCtx.fillStyle = "#0c0906";
-      bCtx.beginPath();
-      bCtx.arc(9.8, -5, 2.6, 0, Math.PI * 2);
-      bCtx.fill();
-
-      bCtx.fillStyle = "#ff6b35";
-      bCtx.beginPath();
-      bCtx.moveTo(15, -1);
-      bCtx.lineTo(26, 3);
-      bCtx.lineTo(15, 7);
-      bCtx.closePath();
-      bCtx.fill();
-      bCtx.restore();
-
-      // 2. Bird Wing Sprite
-      birdWingSprite.width = 26;
-      birdWingSprite.height = 18;
-      const wCtx = birdWingSprite.getContext("2d");
-      wCtx.save();
-      wCtx.translate(13, 9);
-      wCtx.rotate(-0.25);
-      wCtx.fillStyle = "#fff1cc";
-      wCtx.beginPath();
-      wCtx.ellipse(0, 0, 9, 5.5, 0, 0, Math.PI * 2);
-      wCtx.fill();
-      wCtx.strokeStyle = "#0c0906";
-      wCtx.lineWidth = 1.5;
-      wCtx.stroke();
-      wCtx.restore();
-
-      // 3. Pillar Cap Sprite
-      pillarCapSprite.width = PIPE_WIDTH + 14;
-      pillarCapSprite.height = 24;
-      const cCtx = pillarCapSprite.getContext("2d");
-      cCtx.fillStyle = "#0c0906";
-      cCtx.fillRect(0, 0, pillarCapSprite.width, 24);
-      const capGrad = cCtx.createLinearGradient(0, 0, pillarCapSprite.width, 0);
-      capGrad.addColorStop(0, "#8f6118");
-      capGrad.addColorStop(0.45, "#ffd27a");
-      capGrad.addColorStop(1, "#7a5112");
-      cCtx.fillStyle = capGrad;
-      cCtx.fillRect(1, 1, pillarCapSprite.width - 2, 22);
+      renderThemedSprites(birdBodyBw, birdWingBw, pillarCapBw, {
+        auraStart: "rgba(255, 255, 255, 0.32)",
+        auraEnd: "rgba(255, 255, 255, 0)",
+        bodyTop: "#ffffff",
+        bodyMid: "#b5b5b5",
+        bodyBot: "#4d4d4d",
+        beak: "#e5e5e5",
+        wing: "#ffffff",
+        capLeft: "#5c5c5c",
+        capMid: "#ffffff",
+        capRight: "#454545"
+      });
 
       updateProgress(85, "Caching Game Shell...");
       if ("caches" in window) {
@@ -818,12 +973,17 @@
       canvas.height = Math.round(vh * dpr);
       logicalW = Math.max(320, (vw / vh) * LOGICAL_H);
 
-      bird.x = Math.round(Math.min(260, Math.max(96, logicalW * 0.24)));
+      bird.x = getBirdTargetX();
 
-      cachedSkyGrad = ctx.createLinearGradient(0, 0, 0, LOGICAL_H);
-      cachedSkyGrad.addColorStop(0, "#0c0906");
-      cachedSkyGrad.addColorStop(0.65, "#16100a");
-      cachedSkyGrad.addColorStop(1, "#21170d");
+      cachedGoldSkyGrad = ctx.createLinearGradient(0, 0, 0, LOGICAL_H);
+      cachedGoldSkyGrad.addColorStop(0, "#0c0906");
+      cachedGoldSkyGrad.addColorStop(0.65, "#16100a");
+      cachedGoldSkyGrad.addColorStop(1, "#21170d");
+
+      cachedBwSkyGrad = ctx.createLinearGradient(0, 0, 0, LOGICAL_H);
+      cachedBwSkyGrad.addColorStop(0, "#060606");
+      cachedBwSkyGrad.addColorStop(0.65, "#121212");
+      cachedBwSkyGrad.addColorStop(1, "#1e1e1e");
       return true;
     }
 
@@ -831,7 +991,7 @@
     resizeCanvas(true);
 
     // =========================================================================
-    // 4. DYNAMIC ANTI-REPEAT OBSTACLES & PROGRESSIVE DIFFICULTY
+    // 4. DYNAMIC ANTI-REPEAT OBSTACLES & STAGE PROGRESSION
     // =========================================================================
     function getDifficultyParams(currentScore) {
       const speedRamp = Math.min(1, currentScore / 42);
@@ -918,25 +1078,70 @@
       }
     }
 
+    function populatePipesForDirection() {
+      for (let i = 0; i < PIPE_POOL_SIZE; i++) pipePool[i].active = false;
+      lastSpawnTopH = LOGICAL_H * 0.36;
+
+      const initialPipes = Math.min(PIPE_POOL_SIZE - 2, Math.ceil((logicalW + 700) / MIN_PIPE_SPACING));
+      if (!isReverseDir) {
+        let nextX = Math.max(logicalW * 0.84, bird.x + 360);
+        for (let i = 0; i < initialPipes; i++) {
+          spawnPipeFromPool(nextX, score);
+          nextX += getRandomSpacing();
+        }
+      } else {
+        let nextX = Math.min(logicalW * 0.16 - PIPE_WIDTH, bird.x - 360 - PIPE_WIDTH);
+        for (let i = 0; i < initialPipes; i++) {
+          spawnPipeFromPool(nextX, score);
+          nextX -= getRandomSpacing();
+        }
+      }
+    }
+
+    function applyStageState(newScore, announce = true) {
+      const cfg = getStageConfig(newScore);
+      const dirChanged = cfg.reverse !== isReverseDir;
+      const themeChanged = cfg.bw !== isBwTheme;
+      const blockChanged = cfg.stageBlock !== currentStageIndex;
+
+      isBwTheme = cfg.bw;
+      isReverseDir = cfg.reverse;
+      currentStageIndex = cfg.stageBlock;
+
+      document.body.classList.toggle("bw-mode", isBwTheme);
+      hudPhaseLabel.textContent = `STAGE ${cfg.stageBlock + 1} • ${cfg.label}`;
+
+      if (dirChanged) {
+        // Flip active pipes to enter smoothly from the opposite side so gameplay never stalls or traps the player
+        populatePipesForDirection();
+      }
+
+      if (announce && (blockChanged || dirChanged || themeChanged)) {
+        flashAlpha = 0.38;
+        AudioFX.phase();
+        showPhaseBanner(`STAGE ${cfg.stageBlock + 1}: ${cfg.label}`);
+      }
+    }
+
     function resetRun() {
       resizeCanvas(true);
       score = 0;
       hudScore.textContent = "0";
+      isBwTheme = false;
+      isReverseDir = false;
+      currentStageIndex = 0;
+      document.body.classList.remove("bw-mode");
+      hudPhaseLabel.textContent = "STAGE 1 • GOLDEN ARENA";
+      phaseBanner.classList.remove("show");
+
+      bird.x = getBirdTargetX();
       bird.y = LOGICAL_H * 0.44;
       bird.vy = 0;
       bird.rotation = 0;
       flashAlpha = 0;
-      lastSpawnTopH = LOGICAL_H * 0.36;
 
-      for (let i = 0; i < PIPE_POOL_SIZE; i++) pipePool[i].active = false;
       for (let i = 0; i < PARTICLE_POOL_SIZE; i++) particlePool[i].active = false;
-
-      let nextX = Math.max(logicalW * 0.84, bird.x + 360);
-      const initialPipes = Math.min(PIPE_POOL_SIZE - 2, Math.ceil((logicalW + 700) / MIN_PIPE_SPACING));
-      for (let i = 0; i < initialPipes; i++) {
-        spawnPipeFromPool(nextX, 0);
-        nextX += getRandomSpacing();
-      }
+      populatePipesForDirection();
 
       const now = performance.now();
       lastTime = now;
@@ -960,11 +1165,12 @@
       telemetry.taps++;
       AudioFX.flap();
 
+      const dirSign = isReverseDir ? 1 : -1;
       for (let i = 0; i < 5; i++) {
         spawnParticleFromPool(
-          bird.x - 10,
+          bird.x + (10 * dirSign),
           bird.y + 4,
-          -60 - Math.random() * 90,
+          (60 + Math.random() * 90) * dirSign,
           (Math.random() - 0.5) * 120,
           0.32 + Math.random() * 0.14,
           2.5 + Math.random() * 1.8
@@ -987,7 +1193,6 @@
       bestScoreEl.textContent = String(sessionBest);
       gameOverOverlay.classList.remove("hidden");
 
-      // Only save to Google Sheet when player beats their Session Best (> 0)
       if (isNewSessionHigh) {
         isSubmittingScore = true;
         playAgainBtn.disabled = true;
@@ -1064,31 +1269,60 @@
     }
 
     // =========================================================================
-    // 6. INPUT CONTROLS (MOBILE TOUCH + PC KEYBOARD/MOUSE)
+    // 6. UNIVERSAL INPUT CONTROLS (IPAD/MOBILE TOUCH + MOUSE + SPACE + UP ARROW)
     // =========================================================================
-    document.getElementById("startBtn").addEventListener("pointerdown", (e) => {
-      e.stopPropagation();
-      startGame();
-    });
+    let lastActionStamp = 0;
 
-    playAgainBtn.addEventListener("pointerdown", (e) => {
-      e.stopPropagation();
-      if (isSubmittingScore) return;
-      startGame();
-    });
+    function handlePrimaryAction(e) {
+      if (e && e.cancelable) e.preventDefault();
+      // Ignore secondary/right mouse buttons; allow touch, pen, and left mouse click
+      if (e && e.type === "pointerdown" && e.pointerType === "mouse" && e.button !== 0) return;
+      if (e && e.type === "mousedown" && e.button !== 0) return;
 
-    canvas.addEventListener("pointerdown", (e) => {
-      e.preventDefault();
+      // Deduplicate rapid double-fire between touchstart and pointerdown on iPad/Safari
+      const now = performance.now();
+      if (now - lastActionStamp < 45) return;
+      lastActionStamp = now;
+
       if (gameState === "PLAYING") {
         flap();
       } else if (gameState === "READY") {
         startGame();
       }
+    }
+
+    document.getElementById("startBtn").addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      if (e.cancelable) e.preventDefault();
+      startGame();
     });
 
+    playAgainBtn.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      if (e.cancelable) e.preventDefault();
+      if (isSubmittingScore) return;
+      startGame();
+    });
+
+    // Supports Touch (Mobile, iPad, Tablet), Mouse Click, and Stylus seamlessly
+    canvas.addEventListener("pointerdown", handlePrimaryAction, { passive: false });
+    canvas.addEventListener("touchstart", handlePrimaryAction, { passive: false });
+    canvas.addEventListener("mousedown", handlePrimaryAction);
+
+    // Keyboard Support: Spacebar, Up Arrow (ArrowUp), and W
     window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+      const isJumpKey =
+        e.code === "Space" ||
+        e.key === " " ||
+        e.code === "ArrowUp" ||
+        e.key === "ArrowUp" ||
+        e.keyCode === 38 ||
+        e.keyCode === 32 ||
+        e.code === "KeyW";
+
+      if (isJumpKey) {
         e.preventDefault();
+        if (e.repeat) return; // Prevent holding key from spamming flaps
         if (gameState === "PLAYING") {
           flap();
         } else if (gameState === "READY" || (gameState === "GAMEOVER" && !isSubmittingScore)) {
@@ -1098,25 +1332,42 @@
     });
 
     // =========================================================================
-    // 7. DIRECT GPU VECTOR PILLAR HELPER
+    // 7. DIRECT GPU VECTOR PILLAR HELPER (GOLD & BLACK/WHITE)
     // =========================================================================
     function drawCyberPillar(x, y, w, h, isTop) {
       if (h <= 0) return;
 
-      ctx.fillStyle = "#e0a030";
-      ctx.fillRect(x, y, w, h);
+      if (isBwTheme) {
+        ctx.fillStyle = "#e0e0e0";
+        ctx.fillRect(x, y, w, h);
 
-      ctx.fillStyle = "#1b140d";
-      ctx.fillRect(x + 2, y, w - 4, h);
+        ctx.fillStyle = "#161616";
+        ctx.fillRect(x + 2, y, w - 4, h);
 
-      ctx.fillStyle = "#2b2015";
-      ctx.fillRect(x + 10, y, 16, h);
+        ctx.fillStyle = "#262626";
+        ctx.fillRect(x + 10, y, 16, h);
 
-      ctx.fillStyle = "rgba(255, 210, 122, 0.14)";
-      ctx.fillRect(x + 8, y, 2, h);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
+        ctx.fillRect(x + 8, y, 2, h);
 
-      const capY = isTop ? y + h - 24 : y;
-      ctx.drawImage(pillarCapSprite, x - 7, capY);
+        const capY = isTop ? y + h - 24 : y;
+        ctx.drawImage(pillarCapBw, x - 7, capY);
+      } else {
+        ctx.fillStyle = "#e0a030";
+        ctx.fillRect(x, y, w, h);
+
+        ctx.fillStyle = "#1b140d";
+        ctx.fillRect(x + 2, y, w - 4, h);
+
+        ctx.fillStyle = "#2b2015";
+        ctx.fillRect(x + 10, y, 16, h);
+
+        ctx.fillStyle = "rgba(255, 210, 122, 0.14)";
+        ctx.fillRect(x + 8, y, 2, h);
+
+        const capY = isTop ? y + h - 24 : y;
+        ctx.drawImage(pillarCapGold, x - 7, capY);
+      }
     }
 
     // =========================================================================
@@ -1127,12 +1378,17 @@
     function update(dt) {
       const diff = getDifficultyParams(score);
       const scrollMult = gameState === "GAMEOVER" ? 0 : (gameState === "PLAYING" ? 1 : 0.45);
-      groundOffset = (groundOffset + diff.speed * scrollMult * dt) % 48;
+      const dirSign = isReverseDir ? -1 : 1;
 
+      groundOffset = (groundOffset + diff.speed * scrollMult * dirSign * dt) % 48;
+      if (groundOffset < 0) groundOffset += 48;
+
+      const wrapSpan = Math.max(logicalW + 200, 1600);
       for (let i = 0; i < STAR_COUNT; i++) {
         const st = stars[i];
-        st.x -= st.s * scrollMult * dt;
-        if (st.x < 0) st.x += Math.max(logicalW + 200, 1600);
+        st.x -= st.s * scrollMult * dirSign * dt;
+        if (st.x < 0) st.x += wrapSpan;
+        if (st.x > wrapSpan) st.x -= wrapSpan;
       }
 
       if (flashAlpha > 0) {
@@ -1147,6 +1403,10 @@
         pt.life -= dt;
         if (pt.life <= 0) pt.active = false;
       }
+
+      // Smoothly position bird on Left (Normal) or Right (Reverse)
+      const targetBirdX = getBirdTargetX();
+      bird.x += (targetBirdX - bird.x) * Math.min(1, dt * 10);
 
       if (gameState !== "PLAYING") {
         bird.wingPhase += dt * 10;
@@ -1174,23 +1434,32 @@
 
       const hitR = bird.radius * 0.82;
       let rightmostX = -Infinity;
+      let leftmostX = Infinity;
 
       for (let i = 0; i < PIPE_POOL_SIZE; i++) {
         const p = pipePool[i];
         if (!p.active) continue;
 
-        p.x -= diff.speed * dt;
+        p.x -= diff.speed * dirSign * dt;
 
         if (p.isMoving) {
           p.movePhase += p.moveFreq * dt;
           p.topH = p.baseTopH + Math.sin(p.movePhase) * p.moveAmp;
         }
 
-        if (!p.passed && p.x + PIPE_WIDTH * 0.5 < bird.x) {
+        const pipeCenter = p.x + PIPE_WIDTH * 0.5;
+        const scoredPipe = !isReverseDir ? (pipeCenter < bird.x) : (pipeCenter > bird.x);
+
+        if (!p.passed && scoredPipe) {
           p.passed = true;
           score++;
           hudScore.textContent = String(score);
           AudioFX.score();
+
+          // Every 30 points: trigger theme / direction cycle
+          if (score % 30 === 0) {
+            applyStageState(score, true);
+          }
         }
 
         if (bird.x + hitR > p.x && bird.x - hitR < p.x + PIPE_WIDTH) {
@@ -1202,21 +1471,35 @@
           }
         }
 
-        if (p.x + PIPE_WIDTH < -48) {
-          p.active = false;
-        } else if (p.x > rightmostX) {
-          rightmostX = p.x;
+        if (!isReverseDir) {
+          if (p.x + PIPE_WIDTH < -48) {
+            p.active = false;
+          } else if (p.x > rightmostX) {
+            rightmostX = p.x;
+          }
+        } else {
+          if (p.x > logicalW + 48) {
+            p.active = false;
+          } else if (p.x < leftmostX) {
+            leftmostX = p.x;
+          }
         }
       }
 
-      const spawnAnchor = rightmostX > -Infinity ? rightmostX : logicalW;
-      if (spawnAnchor < logicalW + 340) {
-        spawnPipeFromPool(spawnAnchor + getRandomSpacing(), score);
+      if (!isReverseDir) {
+        const spawnAnchor = rightmostX > -Infinity ? rightmostX : logicalW;
+        if (spawnAnchor < logicalW + 340) {
+          spawnPipeFromPool(spawnAnchor + getRandomSpacing(), score);
+        }
+      } else {
+        const spawnAnchor = leftmostX < Infinity ? leftmostX : 0;
+        if (spawnAnchor > -340) {
+          spawnPipeFromPool(spawnAnchor - getRandomSpacing(), score);
+        }
       }
     }
 
     function render() {
-      // Self-heal if iframe was initialized while hidden (0x0 viewport)
       if (canvas.width === 0 || canvas.height === 0 || window.innerWidth !== lastMeasuredVw || window.innerHeight !== lastMeasuredVh) {
         if (!resizeCanvas(true)) return;
       }
@@ -1224,16 +1507,17 @@
       const scale = canvas.height / LOGICAL_H;
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
 
-      // 1. Direct GPU sky fill
-      ctx.fillStyle = cachedSkyGrad || "#0c0906";
+      // 1. Direct GPU sky fill (Golden vs Monochrome)
+      ctx.fillStyle = isBwTheme ? (cachedBwSkyGrad || "#060606") : (cachedGoldSkyGrad || "#0c0906");
       ctx.fillRect(0, 0, logicalW, LOGICAL_H);
 
       // 2. Render stars batched by alpha
+      const starPalette = isBwTheme ? STAR_FILLS_BW : STAR_FILLS_GOLD;
       for (let b = 0; b < 3; b++) {
-        ctx.fillStyle = STAR_FILLS[b];
+        ctx.fillStyle = starPalette[b];
         for (let i = 0; i < STAR_COUNT; i++) {
           const st = stars[i];
-          if (st.alphaIdx === b && st.x <= logicalW + 10) {
+          if (st.alphaIdx === b && st.x >= -10 && st.x <= logicalW + 10) {
             ctx.fillRect(Math.round(st.x), Math.round(st.y), st.r * 2, st.r * 2);
           }
         }
@@ -1258,12 +1542,12 @@
       }
 
       // 4. Render active particles
+      ctx.fillStyle = isBwTheme ? "#ffffff" : "#ffd27a";
       for (let i = 0; i < PARTICLE_POOL_SIZE; i++) {
         const pt = particlePool[i];
         if (!pt.active) continue;
         const alpha = Math.max(0, pt.life / pt.maxLife);
         ctx.globalAlpha = alpha * 0.85;
-        ctx.fillStyle = "#ffd27a";
         const size = Math.max(2, Math.round(pt.r * 2 * alpha));
         ctx.fillRect(Math.round(pt.x - size * 0.5), Math.round(pt.y - size * 0.5), size, size);
       }
@@ -1271,30 +1555,36 @@
 
       // 5. Direct vector scrolling ground
       const groundY = LOGICAL_H - GROUND_H;
-      ctx.fillStyle = "#120d08";
+      ctx.fillStyle = isBwTheme ? "#0e0e0e" : "#120d08";
       ctx.fillRect(0, groundY, logicalW, GROUND_H);
-      ctx.fillStyle = "#e0a030";
+      ctx.fillStyle = isBwTheme ? "#e0e0e0" : "#e0a030";
       ctx.fillRect(0, groundY, logicalW, 4);
 
-      ctx.fillStyle = "rgba(224, 160, 48, 0.16)";
+      ctx.fillStyle = isBwTheme ? "rgba(255, 255, 255, 0.16)" : "rgba(224, 160, 48, 0.16)";
       const startGx = -Math.round(groundOffset);
       for (let gx = startGx; gx < logicalW + 48; gx += 48) {
         ctx.fillRect(gx + 10, groundY + 8, 22, 12);
       }
 
-      // 6. Render bird sprites
+      // 6. Render bird sprites (Flips horizontally during Reverse Stages)
+      const activeBody = isBwTheme ? birdBodyBw : birdBodyGold;
+      const activeWing = isBwTheme ? birdWingBw : birdWingGold;
+
       ctx.save();
       ctx.translate(Math.round(bird.x), Math.round(bird.y));
+      if (isReverseDir) {
+        ctx.scale(-1, 1);
+      }
       ctx.rotate(bird.rotation);
-      ctx.drawImage(birdBodySprite, -32, -32);
+      ctx.drawImage(activeBody, -32, -32);
       const wingY = Math.round(Math.sin(bird.wingPhase) * 4.5);
-      ctx.drawImage(birdWingSprite, -17, -7 + wingY);
+      ctx.drawImage(activeWing, -17, -7 + wingY);
       ctx.restore();
 
-      // 7. Hit flash overlay
+      // 7. Hit / Phase flash overlay
       if (flashAlpha > 0) {
         ctx.globalAlpha = flashAlpha;
-        ctx.fillStyle = "#ffd27a";
+        ctx.fillStyle = isBwTheme ? "#ffffff" : "#ffd27a";
         ctx.fillRect(0, 0, logicalW, LOGICAL_H);
         ctx.globalAlpha = 1;
       }
