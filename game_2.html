@@ -1324,16 +1324,31 @@ function buildCampusWorld() {
   createMesh(new THREE.BoxGeometry(0.5, 4.2, 7.5), matWall, 14, 2.1, -20.2, true, true, true);
   createMesh(new THREE.BoxGeometry(58, 0.3, 10), matFloor, 0, 0.15, -19, false, true, false);
 
-  // First Floor Slab (Visual Mesh + Split Colliders leaving Stairwell Opening at x=17.4..21.4)
-  const upperSlabMesh = new THREE.Mesh(new THREE.BoxGeometry(58, 0.4, 10), matFloor);
-  upperSlabMesh.position.set(0, 4.2, -19);
-  upperSlabMesh.castShadow = true;
-  upperSlabMesh.receiveShadow = true;
-  scene.add(upperSlabMesh);
+  // First Floor Slab (Split Visual Meshes + Split Colliders leaving clean Stairwell Opening at x=17.4..21.4, z=-13.6..-20.8)
+  const leftUpperSlab = new THREE.Mesh(new THREE.BoxGeometry(46.4, 0.36, 10), matFloor);
+  leftUpperSlab.position.set(-5.8, 4.22, -19);
+  leftUpperSlab.castShadow = true;
+  leftUpperSlab.receiveShadow = true;
+  scene.add(leftUpperSlab);
+
+  const rightUpperSlab = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.36, 10), matFloor);
+  rightUpperSlab.position.set(25.2, 4.22, -19);
+  rightUpperSlab.castShadow = true;
+  rightUpperSlab.receiveShadow = true;
+  scene.add(rightUpperSlab);
+
+  // Rear header slab behind top of stairs (z = -20.8 to -24.0)
+  const rearStairSlab = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.36, 3.2), matFloor);
+  rearStairSlab.position.set(19.4, 4.22, -22.4);
+  rearStairSlab.receiveShadow = true;
+  scene.add(rearStairSlab);
+
   // Left & Center Slab Collider (x = -29 to +17.4)
-  addBoxCollider(-5.8, 4.0, -19, 46.4, 0.4, 10);
+  addBoxCollider(-5.8, 4.22, -19, 46.4, 0.36, 10);
   // Right Slab Collider (x = +21.4 to +29)
-  addBoxCollider(25.2, 4.0, -19, 7.6, 0.4, 10);
+  addBoxCollider(25.2, 4.22, -19, 7.6, 0.36, 10);
+  // Rear Stair Header Collider
+  addBoxCollider(19.4, 4.22, -22.4, 4.0, 0.36, 3.2);
 
   // First Floor Back Wall & Classroom Dividers
   createMesh(new THREE.BoxGeometry(56, 4.2, 0.6), matWall, 0, 6.4, -24, true, true, true);
@@ -1352,6 +1367,7 @@ function buildCampusWorld() {
   scene.add(northRoof);
 
   // Classroom Windows with Grills
+  matWindow.polygonOffset = true; matWindow.polygonOffsetFactor = -1; matWindow.polygonOffsetUnits = -1;
   const winGeo = new THREE.PlaneGeometry(2.4, 1.8);
   [-20, -8, 8, 20].forEach((wx) => {
     const wG = new THREE.Mesh(winGeo, matWindow);
@@ -1374,7 +1390,7 @@ function buildCampusWorld() {
   // College Name Board on Portico
   const signMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(8.6, 2.0),
-    new THREE.MeshBasicMaterial({ map: TextureCache["college_sign"] })
+    new THREE.MeshBasicMaterial({ map: TextureCache["college_sign"], polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
   );
   signMesh.position.set(0, 5.2, -6.55);
   scene.add(signMesh);
@@ -1424,23 +1440,40 @@ function buildCampusWorld() {
   });
   scene.add(instPillars);
 
-  // === WIDE, EASY-TO-CLIMB STAIRCASE TO FIRST FLOOR (x = 17.6..21.2, z = -13.5..-21.0) ===
+  // === WIDE, EASY-TO-CLIMB STAIRCASE TO FIRST FLOOR (x = 17.6..21.2, z = -13.6..-20.8) ===
+  // Trim upper slab slightly at the stairwell front edge so stairs meet cleanly without slab overlap
   const stepCount = 16;
   for (let s = 0; s < stepCount; s++) {
     const progress = (s + 1) / stepCount;
     const stepY = progress * 4.4;
     const stepZ = -13.6 - progress * 7.2;
-    createMesh(new THREE.BoxGeometry(3.4, 0.32, 0.55), matFloor, 19.4, stepY - 0.16, stepZ, false, true, false);
+    // Keep step top flush at stepY and bottom grounded cleanly without poking through slab
+    const stepThick = Math.min(0.28, Math.max(0.12, stepY));
+    createMesh(new THREE.BoxGeometry(3.4, stepThick, 0.52), matFloor, 19.4, stepY - stepThick / 2, stepZ, false, true, false);
   }
-  // Staircase Handrails (Left & Right)
-  const railLeft = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.9, 8.2), matOrange);
-  railLeft.position.set(17.7, 2.6, -17.2);
-  railLeft.rotation.x = 0.54;
+  // Top Stair Landing so exiting onto 1st floor is seamless
+  createMesh(new THREE.BoxGeometry(3.6, 0.24, 2.6), matFloor, 19.4, 4.28, -22.1, false, true, false);
+  // Staircase Handrails (Left & Right) aligned cleanly along the 4.4m rise over 7.2m run (atan2(4.4, 7.2) = 0.545 rad, length = 8.43m)
+  const stairSlopeAngle = Math.atan2(4.4, 7.2);
+  const stairSlopeLen = Math.hypot(4.4, 7.2);
+  const railLeft = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, stairSlopeLen), matOrange);
+  railLeft.position.set(17.7, 2.2 + 0.92, -17.2);
+  railLeft.rotation.x = stairSlopeAngle;
   scene.add(railLeft);
-  const railRight = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.9, 8.2), matOrange);
-  railRight.position.set(21.1, 2.6, -17.2);
-  railRight.rotation.x = 0.54;
+  const railRight = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, stairSlopeLen), matOrange);
+  railRight.position.set(21.1, 2.2 + 0.92, -17.2);
+  railRight.rotation.x = stairSlopeAngle;
   scene.add(railRight);
+  // Railing vertical support posts (bottom, middle, top)
+  [0, 0.5, 1].forEach((t) => {
+    const py = t * 4.4 + 0.46;
+    const pz = -13.6 - t * 7.2;
+    const pL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.92, 0.12), matOrange);
+    pL.position.set(17.7, py, pz);
+    const pR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.92, 0.12), matOrange);
+    pR.position.set(21.1, py, pz);
+    scene.add(pL, pR);
+  });
 
   // === CLASSROOM CHAIRS, BLACKBOARDS & CEILING FANS ===
   const chairPositions = [
@@ -1468,7 +1501,7 @@ function buildCampusWorld() {
     ceilingFans.push(fanGroup);
   });
 
-  const bbMat = new THREE.MeshBasicMaterial({ map: TextureCache["blackboard"] });
+  const bbMat = new THREE.MeshBasicMaterial({ map: TextureCache["blackboard"], polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const bb1 = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.8), bbMat);
   bb1.position.set(0, 2.2, -23.65);
   scene.add(bb1);
@@ -1498,7 +1531,7 @@ function buildCampusWorld() {
   // === BGMI-STYLE ARCHITECTURAL TRIM: PLINTHS, SUNSHADES, DOORS, WALKWAYS & PILLAR CAPS ===
   const matPlinth = new THREE.MeshStandardMaterial({ color: 0x5c5852, roughness: 0.88 });
   const matPath = new THREE.MeshStandardMaterial({ map: TextureCache["concrete_path"], roughness: 0.78 });
-  const matDoor = new THREE.MeshStandardMaterial({ map: TextureCache["wood_door"], roughness: 0.6 });
+  const matDoor = new THREE.MeshStandardMaterial({ map: TextureCache["wood_door"], roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
 
   // Concrete Plinth Base around Main U-Block
   createMesh(new THREE.BoxGeometry(58.4, 0.36, 10.4), matPlinth, 0, 0.12, -19, false, true, false);
@@ -1935,61 +1968,133 @@ function initCharactersAndNPCs() {
   scene.add(missionBeacon);
 }
 
-// 11. 7-Chapter Story & Objective System
+// 11. Extended 15-Minute Multi-Act Story & Objective System (16 Chapters)
 const CHAPTERS = [
   {
     num: 1,
-    title: "ഘട്ടം 1 / 7 &bull; മെയിൻ പോർട്ടിക്കോ",
-    objective: "മോഷ്ടിക്കപ്പെട്ട കിറ്റ് എവിടെയാണെന്ന് അറിയാൻ മെയിൻ പോർട്ടിക്കോയിലുള്ള അബിനെയും ബിബിൻ രാജിനെയും കാണുക.",
+    title: "ആക്ട് 1 &bull; ഘട്ടം 1 / 16 &bull; പോർട്ടിക്കോ അലാം",
+    objective: "വൈവയ്ക്ക് മുൻപ് കിറ്റ് കാണാതായ വിവരം അറിയാൻ മെയിൻ പോർട്ടിക്കോയിലെ അബിനെയും ബിബിൻ രാജിനെയും കാണുക.",
     target: { x: 0, y: 0, z: -6.5 },
     speaker: "അബിൻ & ബിബിൻ രാജ്",
-    dialogue: "അളിയാ! നിന്റെ ESP32 ബോർഡ് മുകളിലത്തെ നിലയിൽ Bini B Tr പഠിപ്പിക്കുന്ന ക്ലാസ്സിന് അടുത്താണ് ഒളിപ്പിച്ചിരിക്കുന്നത്. ആദ്യം കാന്റീനിൽ നിൽക്കുന്ന ഇസ്ഹാക്കിനെ പോയി കാണൂ!"
+    dialogue: "അളിയാ! പ്രോജക്റ്റ് ബോക്സിൽ ESP32 മൈക്രോകൺട്രോളർ മാത്രമേയുള്ളൂ—സെൻസർ മൊഡ്യൂളും പവർ റിലേയും ആരോ മാറ്റിയിട്ടുണ്ട്! ആദ്യം പടിഞ്ഞാറേ വരാന്തയിലെ അക്ഷയിയെ കണ്ട് CCTV ലോക്ക് ചെക്ക് ചെയ്യാം."
   },
   {
     num: 2,
-    title: "ഘട്ടം 2 / 7 &bull; കാന്റീൻ വിവരശേഖരണം",
-    objective: "കട്ടൻ ചായ ബൂസ്റ്റിനും അടുത്ത സൂചനയ്ക്കുമായി കിഴക്കുഭാഗത്തുള്ള കാന്റീനിൽ മുഹമ്മദ് ഇസ്ഹാക്കിനെ കാണുക.",
-    target: { x: 23.5, y: 0, z: 13.5 },
-    speaker: "മുഹമ്മദ് ഇസ്ഹാക്ക്",
-    dialogue: "ഈ ചൂട് കട്ടൻ ചായ കുടിക്കൂ, ഓടാനുള്ള വേഗത കൂടും! ഇനി കിഴക്കേ പടികൾ കയറി ഒന്നാം നിലയിലേക്ക് വേഗം പൊയ്ക്കോളൂ."
+    title: "ആക്ട് 1 &bull; ഘട്ടം 2 / 16 &bull; പടിഞ്ഞാറേ വരാന്തയിലെ സൂചന",
+    objective: "സെൻസർ മൊഡ്യൂൾ എവിടെയാണെന്ന സൂചനയ്ക്കായി പടിഞ്ഞാറേ വരാന്തയിലുള്ള അക്ഷയിയുടെ അടുത്തേക്ക് ചെല്ലുക.",
+    target: { x: -18.5, y: 0, z: 4.5 },
+    speaker: "അക്ഷയ്",
+    dialogue: "രാവിലെ ആരോ ഒരു പ്രോജക്റ്റ് പാക്കറ്റുമായി കിഴക്കേ കാന്റീൻ ഭാഗത്തേക്ക് പോയിട്ടുണ്ട്. പക്ഷേ അവിടെ Jayan P Vijayam സാർ പട്രോൾ ചെയ്യുന്നുണ്ട്—സൂക്ഷിച്ച് പോയി ഇസ്ഹാക്കിനെ കാണൂ!"
   },
   {
     num: 3,
-    title: "ഘട്ടം 3 / 7 &bull; ഒന്നാം നിലയിലെ രഹസ്യനീക്കം",
-    objective: "ഒന്നാം നിലയിലെ റൗണ്ട് ബാൽക്കണിയിൽ നിന്ന് ESP32 ചിപ്പ് എടുക്കാൻ Bini B Tr കാണാതെ കുനിഞ്ഞു നടക്കുക.",
-    target: { x: -16, y: 4.4, z: -13 },
-    speaker: "അറിയിപ്പ്",
-    dialogue: "റൗണ്ട് ബാൽക്കണിയിൽ നിന്ന് ESP32 ചിപ്പ് തിരിച്ചുകിട്ടി! ഇനി താഴെയിറങ്ങി പടിഞ്ഞാറേ വരാന്തയിലുള്ള അക്ഷയിയെ കാണുക."
+    title: "ആക്ട് 1 &bull; ഘട്ടം 3 / 16 &bull; കാന്റീൻ വിവരശേഖരണം",
+    objective: "കട്ടൻ ചായ ബൂസ്റ്റിനും സെൻസർ ലൊക്കേഷനുമായി കിഴക്കുഭാഗത്തുള്ള കാന്റീനിൽ മുഹമ്മദ് ഇസ്ഹാക്കിനെ കാണുക.",
+    target: { x: 23.5, y: 0, z: 13.5 },
+    speaker: "മുഹമ്മദ് ഇസ്ഹാക്ക്",
+    dialogue: "ഈ ചൂട് കട്ടൻ ചായ കുടിക്കൂ! സെൻസർ ബോക്സ് തെക്കേ മുറ്റത്തെ വലിയ മരത്തിനടുത്തുള്ള ബെഞ്ചിൽ വെച്ചിട്ടുണ്ടെന്ന് കേട്ടു. ആദ്യം അവിടെ പോയി സെൻസർ കിറ്റ് എടുക്കുക."
   },
   {
     num: 4,
-    title: "ഘട്ടം 4 / 7 &bull; മുറ്റത്തെ നിരീക്ഷണം",
-    objective: "അധ്യാപകരുടെ പട്രോളിംഗ് മറികടക്കാൻ പടിഞ്ഞാറേ വരാന്തയിലുള്ള അക്ഷയിയുടെ അടുത്തേക്ക് ചെല്ലുക.",
-    target: { x: -18.5, y: 0, z: 4.5 },
-    speaker: "അക്ഷയ്",
-    dialogue: "Rafeek Sirajudeen സാർ ഇപ്പോൾ താഴത്തെ ക്ലാസ്സിൽ പഠിപ്പിക്കുന്നുണ്ട്! വേഗം സാറിന്റെ അടുത്ത് ചെന്ന് ബോർഡ് ശരിയാക്കാൻ സഹായം ചോദിക്കൂ."
+    title: "ആക്ട് 1 &bull; ഘട്ടം 4 / 16 &bull; തെക്കേ മുറ്റത്തെ സെൻസർ വീണ്ടെടുക്കൽ",
+    objective: "തെക്കേ മുറ്റത്തേക്ക് (x: 10, z: 25) നടന്ന് സെൻസർ മൊഡ്യൂൾ കിറ്റ് സുരക്ഷിതമായി എടുക്കുക.",
+    target: { x: 10, y: 0, z: 25 },
+    speaker: "അറിയിപ്പ്",
+    dialogue: "സെൻസർ മൊഡ്യൂൾ കിറ്റ് കൈക്കലാക്കി! ഇനി പടിഞ്ഞാറേ മുറ്റത്തേക്ക് (x: -12, z: 24) നീങ്ങി പവർ റിലേ എവിടെയാണെന്ന് ഉറപ്പാക്കുക."
   },
   {
     num: 5,
-    title: "ഘട്ടം 5 / 7 &bull; സാറിന്റെ നിർദ്ദേശം",
-    objective: "താഴത്തെ നിലയിലെ ക്ലാസ്സ്‌റൂമിൽ പഠിപ്പിക്കുന്ന Rafeek Sirajudeen സാറിനെ കാണുക.",
-    target: { x: -2, y: 0, z: -20.5 },
-    speaker: "Rafeek Sirajudeen",
-    dialogue: "പേടിക്കേണ്ട! എന്റെ കൂടെ ഇലക്ട്രോണിക്സ് ലാബിലേക്ക് വേഗം വാ. ഞാൻ ലാബ് തുറന്നുതരാം, നമുക്ക് സർക്യൂട്ട് ശരിയാക്കാം."
+    title: "ആക്ട് 1 &bull; ഘട്ടം 5 / 16 &bull; പടിഞ്ഞാറേ മുറ്റത്തെ തിരച്ചിൽ",
+    objective: "പടിഞ്ഞാറേ മുറ്റത്തെ മരച്ചുവട്ടിൽ (x: -12, z: 24) എത്തി അടുത്ത സിഗ്നൽ ട്രാക്ക് ചെയ്യുക.",
+    target: { x: -12, y: 0, z: 24 },
+    speaker: "അബിൻ (റേഡിയോ)",
+    dialogue: "പവർ റിലേ ഒന്നാം നിലയിലെ റൗണ്ട് ബാൽക്കണിക്ക് സമീപമാണ്! കിഴക്കേ സ്റ്റെയർകേസ് വഴി മുകളിലേക്ക് കയറാൻ തയ്യാറാകൂ—Viswajith S സാർ മുറ്റത്ത് ശ്രദ്ധിക്കുന്നുണ്ട്."
   },
   {
     num: 6,
-    title: "ഘട്ടം 6 / 7 &bull; ലാബിലേക്കുള്ള യാത്ര",
-    objective: "Rafeek Sirajudeen സാറിനൊപ്പം തെക്കുപടിഞ്ഞാറുള്ള ഇലക്ട്രോണിക്സ് ലാബിലേക്ക് നടക്കുക!",
+    title: "ആക്ട് 2 &bull; ഘട്ടം 6 / 16 &bull; കിഴക്കേ സ്റ്റെയർകേസ് കയറ്റം",
+    objective: "കിഴക്കുഭാഗത്തെ സ്റ്റെയർകേസ് (x: 19.4, z: -14.5) കയറി ഒന്നാം നിലയിലേക്ക് പ്രവേശിക്കുക.",
+    target: { x: 19.4, y: 2.2, z: -17.2 },
+    speaker: "അറിയിപ്പ്",
+    dialogue: "സ്റ്റെയർകേസിലൂടെ ഒന്നാം നിലയിലേക്ക് കയറുന്നു! മുകളിൽ Bini B Tr നടക്കുന്നുണ്ട്—ശബ്ദമുണ്ടാക്കാതെ നീങ്ങുക."
+  },
+  {
+    num: 7,
+    title: "ആക്ട് 2 &bull; ഘട്ടം 7 / 16 &bull; ഒന്നാം നിലയിലെ കോറിഡോർ",
+    objective: "ഒന്നാം നിലയിലെ കിഴക്കേ കോറിഡോറിലൂടെ (x: 14, y: 4.4, z: -18.5) മുന്നോട്ട് നീങ്ങുക.",
+    target: { x: 14, y: 4.4, z: -18.5 },
+    speaker: "അറിയിപ്പ്",
+    dialogue: "കോറിഡോർ കടന്നു! ഇനി മധ്യഭാഗത്തെ ക്ലാസ്സ് മുറിക്ക് മുന്നിലൂടെ റൗണ്ട് ബാൽക്കണിയിലേക്ക് കടക്കണം."
+  },
+  {
+    num: 8,
+    title: "ആക്ട് 2 &bull; ഘട്ടം 8 / 16 &bull; റൗണ്ട് ബാൽക്കണിയിൽ നിന്ന് പവർ റിലേ",
+    objective: "ഒന്നാം നിലയിലെ റൗണ്ട് ബാൽക്കണിയിൽ (x: -16, y: 4.4, z: -13) എത്തി പവർ റിലേ എടുക്കുക.",
+    target: { x: -16, y: 4.4, z: -13 },
+    speaker: "അറിയിപ്പ്",
+    dialogue: "പവർ റിലേയും ESP32 ചിപ്പും പൂർണ്ണമായി തിരിച്ചുകിട്ടി! എന്നാൽ എക്സ്റ്റേണൽ വൈവയ്ക്ക് മുൻപ് കോഡ് ഫ്ലാഷ് ചെയ്യാൻ Rafeek Sirajudeen സാറിന്റെ സഹായം വേണം."
+  },
+  {
+    num: 9,
+    title: "ആക്ട് 2 &bull; ഘട്ടം 9 / 16 &bull; മഴയും താഴേക്കുള്ള തിരിച്ചിറക്കവും",
+    objective: "മഴ പെയ്യാൻ തുടങ്ങിയിരിക്കുന്നു! സ്റ്റെയർകേസ് വഴി താഴെയിറങ്ങി പോർട്ടിക്കോയ്ക്ക് അടുത്തേക്ക് (x: 8, y: 0, z: -9) എത്തുക.",
+    target: { x: 8, y: 0, z: -9 },
+    speaker: "കാലാവസ്ഥാ മുന്നറിയിപ്പ്",
+    dialogue: "പെട്ടെന്ന് മഴ പെയ്യുന്നു! തറയിൽ തെന്നാൻ സാധ്യതയുണ്ട്—സൂക്ഷിച്ച് താഴെയിറങ്ങി Rafeek Sirajudeen സാർ എവിടെയാണെന്ന് നോക്കുക."
+  },
+  {
+    num: 10,
+    title: "ആക്ട് 2 &bull; ഘട്ടം 10 / 16 &bull; വാട്ടർ ടാങ്ക് ഭാഗത്തെ രഹസ്യ ചെക്ക്",
+    objective: "വടക്കുപടിഞ്ഞാറുള്ള വാട്ടർ ടാങ്ക് ഭാഗത്ത് (x: -32, y: 0, z: -22) പോയി ബാറ്ററി പായ്ക്ക് സുരക്ഷിതമാണോ എന്ന് പരിശോധിക്കുക.",
+    target: { x: -32, y: 0, z: -22 },
+    speaker: "അറിയിപ്പ്",
+    dialogue: "ലിഥിയം ബാറ്ററി പായ്ക്ക് കേടുപാടുകളില്ലാതെ ഇരിക്കുന്നു! ഇനി താഴത്തെ നിലയിലെ ക്ലാസ്സ്‌റൂമിലേക്ക് മടങ്ങാം."
+  },
+  {
+    num: 11,
+    title: "ആക്ട് 3 &bull; ഘട്ടം 11 / 16 &bull; Rafeek Sirajudeen സാറിനെ കാണുക",
+    objective: "താഴത്തെ നിലയിലെ ക്ലാസ്സ്‌റൂമിൽ (x: -2, y: 0, z: -20.5) ഉള്ള Rafeek Sirajudeen സാറിനെ കാണുക.",
+    target: { x: -2, y: 0, z: -20.5 },
+    speaker: "Rafeek Sirajudeen",
+    dialogue: "നീ എല്ലാ ഭാഗങ്ങളും വീണ്ടെടുത്തല്ലോ! എക്സ്റ്റേണൽ എക്സാമിനർ അടുത്തുവരുന്നുണ്ട്—നമുക്ക് വേഗം ഇലക്ട്രോണിക്സ് ലാബിലേക്ക് നീങ്ങാം."
+  },
+  {
+    num: 12,
+    title: "ആക്ട് 3 &bull; ഘട്ടം 12 / 16 &bull; ലാബ് യാത്ര - ആദ്യ ഘട്ടം",
+    objective: "Rafeek Sirajudeen സാറിനൊപ്പം പടിഞ്ഞാറേ ഇടനാഴിയിലേക്ക് (x: -22, y: 0, z: -4) നടക്കുക.",
+    target: { x: -22, y: 0, z: -4 },
+    speaker: "Rafeek Sirajudeen",
+    dialogue: "സൂക്ഷിച്ച് നടക്കൂ! Namya മാഡവും Lijo സാറും അടുത്തുള്ള ഇടനാഴികളിൽ നിരീക്ഷിക്കുന്നുണ്ട്. ലാബിന്റെ വാതിലിലേക്ക് വേഗം എത്താം."
+  },
+  {
+    num: 13,
+    title: "ആക്ട് 3 &bull; ഘട്ടം 13 / 16 &bull; ഇലക്ട്രോണിക്സ് ലാബ് പ്രവേശനം",
+    objective: "ഇലക്ട്രോണിക്സ് ലാബ് വാതിലിനടുത്ത് (x: -24.5, y: 0, z: 8.5) എത്തി ലാബ് ലോക്ക് തുറക്കുക.",
+    target: { x: -24.5, y: 0, z: 8.5 },
+    speaker: "Rafeek Sirajudeen",
+    dialogue: "ലാബ് വാതിൽ തുറന്നു! ഇനി അകത്തേക്ക് കയറി വർക്ക്ബെഞ്ചിലേക്ക് ചെല്ലൂ, ഞാൻ സർക്യൂട്ട് ടെസ്റ്റ് മോഡ് സജ്ജമാക്കാം."
+  },
+  {
+    num: 14,
+    title: "ആക്ട് 3 &bull; ഘട്ടം 14 / 16 &bull; സർക്യൂട്ട് കാലിബ്രേഷൻ & വൈവ ക്വിസ്",
+    objective: "ലാബ് ബെഞ്ചിൽ (x: -25.5, y: 0, z: 17.5) എത്തി Rafeek Sirajudeen സാറിനൊപ്പം ESP32 സർക്യൂട്ട് കാലിബ്രേറ്റ് ചെയ്യുക!",
     target: { x: -25.5, y: 0, z: 17.5 },
     speaker: "Rafeek Sirajudeen",
     dialogue: "നമ്മൾ ലാബിൽ എത്തിക്കഴിഞ്ഞു! ഇനി നമുക്ക് ഒരുമിച്ച് 3.3 വോൾട്ട് സർക്യൂട്ട് കാലിബ്രേറ്റ് ചെയ്യാം."
   },
   {
-    num: 7,
-    title: "ഘട്ടം 7 / 7 &bull; ഫൈനൽ വൈവ പവർ ഓൺ",
-    objective: "ഓസിലോസ്കോപ്പ് ബെഞ്ചിൽ തൊട്ട് പ്രോജക്റ്റ് പവർ ഓൺ ആക്കി വൈവ പൂർത്തിയാക്കുക!",
-    target: { x: -26.5, y: 0, z: 17.5 },
+    num: 15,
+    title: "ആക്ട് 3 &bull; ഘട്ടം 15 / 16 &bull; സിഗ്നൽ വേരിഫിക്കേഷൻ",
+    objective: "ഓസിലോസ്കോപ്പിൽ PWM വേവ്‌ഫോം സ്ഥിരീകരിക്കാൻ ബെഞ്ചിന്റെ ഇടതുഭാഗത്തേക്ക് (x: -27.2, y: 0, z: 17.5) നീങ്ങുക.",
+    target: { x: -27.2, y: 0, z: 17.5 },
+    speaker: "Rafeek Sirajudeen",
+    dialogue: "PWM ഫ്രീക്വൻസി കൃത്യമാണ്! അവസാന പടിയായി മെയിൻ പവർ സ്വിച്ച് ഓൺ ചെയ്ത് എക്സ്റ്റേണൽ വൈവ പൂർത്തിയാക്കാം."
+  },
+  {
+    num: 16,
+    title: "ആക്ട് 3 &bull; ഘട്ടം 16 / 16 &bull; ഫൈനൽ വൈവ പവർ ഓൺ",
+    objective: "മെയിൻ പവർ ബെഞ്ചിൽ (x: -26.2, y: 0, z: 18.2) എത്തി പ്രോജക്റ്റ് പവർ ഓൺ ആക്കി വൈവ പൂർത്തിയാക്കുക!",
+    target: { x: -26.2, y: 0, z: 18.2 },
     speaker: "Rafeek Sirajudeen",
     dialogue: "അടിപൊളി! ഓസിലോസ്കോപ്പിൽ കൃത്യമായ സിഗ്നൽ തെളിഞ്ഞു. എക്സ്റ്റേണൽ എക്സാമിനർക്ക് പ്രോജക്റ്റ് നന്നായി ഇഷ്ടപ്പെട്ടു—S+ ഗ്രേഡ് ഉറപ്പ്!"
   }
@@ -2029,7 +2134,7 @@ function setChapter(idx) {
   document.getElementById("hud-objective").textContent = ch.objective;
   missionBeacon.position.set(ch.target.x, ch.target.y + 1.8, ch.target.z);
 
-  isRaining = (idx === 3 || idx === 4);
+  isRaining = (idx >= 6 && idx <= 10);
   document.getElementById("hud-weather").textContent = isRaining ? "കാലാവസ്ഥ: മഴ (തെന്നുന്ന പ്രതലം)" : "കാലാവസ്ഥ: തെളിഞ്ഞത്";
   document.getElementById("hud-weather").style.color = isRaining ? "#ffd27a" : "#2ec4b6";
   if (rainParticles) rainParticles.visible = isRaining;
@@ -2273,14 +2378,14 @@ function triggerInteraction() {
     sfx.playCollect();
     showDialogue(ch.speaker, ch.dialogue);
 
-    if (currentChapterIdx === 1) {
+    if (currentChapterIdx === 2) {
       speedBoostTimer = 18.0;
       const chip = document.getElementById("chip-chaya");
       chip.textContent = "കട്ടൻ ചായ ബൂസ്റ്റ് സജീവം!";
       chip.classList.add("active");
     }
 
-    if (currentChapterIdx === 5) {
+    if (currentChapterIdx === 13) {
       openRafeekCoopModal();
       return;
     }
@@ -2307,7 +2412,7 @@ function finishSpeedrun() {
 
   const finalTimeSec = Number(elapsedSec.toFixed(2));
   const formatted = formatTime(finalTimeSec);
-  const rawScore = Math.max(1200, Math.round(10000 - finalTimeSec * 45 - penaltyCount * 350));
+  const rawScore = Math.max(2500, Math.round(12500 - finalTimeSec * 6.5 - penaltyCount * 350));
   let rank = "B";
   if (rawScore >= 7800) rank = "S+";
   else if (rawScore >= 6500) rank = "S";
@@ -2523,11 +2628,7 @@ function applyGraphicsSettings() {
       sunLight.shadow.map = null;
     }
   }
-  scene.traverse((obj) => {
-    if (obj.isMesh && obj.material) {
-      obj.material.needsUpdate = true;
-    }
-  });
+  // Keep cached materials compiled without forcing full-scene shader recompilation flicker
   renderer.shadowMap.needsUpdate = true;
 
   // Sync UI Pills
@@ -2807,7 +2908,7 @@ function animate(now) {
     if (playerChar.rightArm.elbow) playerChar.rightArm.elbow.rotation.x = elbowBend;
 
     // Rafeek Sirajudeen Escort Companion Behavior in Chapter 6
-    if (currentChapterIdx === 5 && rafeekSirNPC) {
+    if (currentChapterIdx >= 11 && currentChapterIdx <= 13 && rafeekSirNPC) {
       const destX = -24.5, destZ = 16.5;
       const rdx = destX - rafeekSirNPC.root.position.x;
       const rdz = destZ - rafeekSirNPC.root.position.z;
@@ -2943,10 +3044,10 @@ function animate(now) {
     const safeCam = resolveCameraCollision(pivotX, pivotY, pivotZ, rawCamX, rawCamY, rawCamZ);
     camTargetVec.set(safeCam.x, safeCam.y, safeCam.z);
 
-    // Snap immediately when pulled in by a wall so camera never dips inside walls
+    // Smooth anti-jitter camera damping so walls never cause sudden position/FOV flicker
     const curToDesired = camera.position.distanceTo(camTargetVec);
-    const lerpSpeed = curToDesired > 1.8 ? 0.48 : 0.26;
-    camera.position.lerp(camTargetVec, lerpSpeed);
+    const lerpSpeed = curToDesired > 2.2 ? 0.36 : 0.20;
+    camera.position.lerp(camTargetVec, Math.min(1, lerpSpeed * (dt * 60)));
     camera.lookAt(pivotX, pivotY, pivotZ);
   }
 
