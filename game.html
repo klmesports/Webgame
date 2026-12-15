@@ -34,6 +34,7 @@
       user-select: none;
       -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
+      touch-action: none;
     }
 
     html, body {
@@ -45,6 +46,7 @@
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       font-size: 16px;
       touch-action: none;
+      overscroll-behavior: none;
     }
 
     #gameCanvas {
@@ -173,7 +175,7 @@
       transform: scale(0.94);
     }
 
-    /* Phase Shift Banner */
+    /* Stage Transition Toast */
     .phase-banner {
       position: fixed;
       top: 74px;
@@ -211,7 +213,7 @@
       justify-content: center;
       padding: 20px;
       background: rgba(12, 9, 6, 0.90);
-      touch-action: manipulation;
+      touch-action: none;
     }
 
     .overlay.hidden {
@@ -328,6 +330,7 @@
       cursor: pointer;
       box-shadow: 0 8px 24px rgba(224, 160, 48, 0.28);
       transition: transform 0.12s, filter 0.15s, opacity 0.2s;
+      touch-action: manipulation;
     }
 
     .btn:hover:not(:disabled) {
@@ -378,13 +381,13 @@
 <body>
   <canvas id="gameCanvas"></canvas>
 
-  <!-- Top HUD (User ID Hidden) -->
+  <!-- Top HUD -->
   <div class="hud">
     <div class="player-badge">
       <span class="badge-dot"></span>
       <div class="player-meta">
         <div class="player-ign" id="hudPlayerName">Guest Player</div>
-        <div class="phase-tag" id="hudPhaseLabel">STAGE 1 • GOLDEN ARENA</div>
+        <div class="phase-tag" id="hudPhaseLabel">KLM ESPORTS ARENA</div>
       </div>
     </div>
 
@@ -397,7 +400,7 @@
     </div>
   </div>
 
-  <!-- Stage Transition Toast -->
+  <!-- Surprise Stage Transition Toast -->
   <div class="phase-banner" id="phaseBanner">STAGE SHIFT</div>
 
   <!-- Preloader Overlay -->
@@ -430,7 +433,7 @@
     <div class="card">
       <div class="tag">2027 Tournament Edition</div>
       <h1>Clumsy Bird</h1>
-      <p>Navigate through the golden cyber-pillars. Every 30 points shifts the arena between Monochrome, Classic Gold, and Reverse Flight modes!</p>
+      <p>Fly through the golden cyber-pillars, dodge the moving traps, and set the highest score on the leaderboard!</p>
       <button class="btn" id="startBtn">Tap, Click or Press Space</button>
       <div class="controls-hint">
         <span><span class="key-chip">TAP</span> Touch / iPad</span>
@@ -466,7 +469,7 @@
     // =========================================================================
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyLUpiEGhZqm7EA-uQabkqHtGyDvFWPrnOL5VSM2h4gCvWcHGXSG0plVf6URDrYObIO/exec";
     const CLIENT_TOKEN = "KLM_CB_2027_VERIFIED";
-    const CACHE_NAME = "klm-clumsy-bird-v5";
+    const CACHE_NAME = "klm-clumsy-bird-v6";
     const ALLOWED_ORIGINS = [
       "https://klmesports.github.io",
       "https://klm-esports.github.io",
@@ -608,7 +611,7 @@
           }
         });
 
-        // Phase shift chime
+        // Surprise Stage Shift chime
         let pp = 0;
         buffers.phase = renderOfflineBuffer(sr, 0.28, (t, d) => {
           const f = 520 * Math.pow(1040 / 520, t / d);
@@ -673,12 +676,17 @@
     })();
 
     const muteBtn = document.getElementById("muteBtn");
-    muteBtn.addEventListener("pointerdown", (e) => {
-      e.stopPropagation();
+    function handleMuteToggle(e) {
+      if (e) {
+        e.stopPropagation();
+        if (e.cancelable) e.preventDefault();
+      }
       AudioFX.unlock();
       const isMuted = AudioFX.toggleMute();
       muteBtn.textContent = isMuted ? "🔇" : "🔊";
-    });
+    }
+    muteBtn.addEventListener("pointerdown", handleMuteToggle, { passive: false });
+    muteBtn.addEventListener("touchstart", handleMuteToggle, { passive: false });
 
     // =========================================================================
     // 3. ZERO-BLANK-SCREEN DIRECT SPRITE & DUAL-THEME ENGINE
@@ -707,13 +715,13 @@
     const MIN_VERTICAL_SHIFT = 88;
     const GROUND_H = 78;
 
-    // 30-Point Cycle Stage System:
-    // Block 0 (0-29):   Classic Gold, Forward (Left -> Right)
-    // Block 1 (30-59):  Black & White, Forward
-    // Block 2 (60-89):  Classic Gold, Forward
-    // Block 3 (90-119): Classic Gold, Reverse (Right -> Left)
-    // Block 4 (120-149): Black & White, Reverse
-    // Block 5 (150-179): Classic Gold, Forward ... and loops every 150 points
+    // Hidden Surprise Stage Cycle (triggers unexpectedly every 30 points):
+    // 0-29:    Classic Gold, Forward (Left -> Right)
+    // 30-59:   Black & White, Forward
+    // 60-89:   Classic Gold, Forward
+    // 90-119:  Classic Gold, Reverse (Right -> Left)
+    // 120-149: Black & White, Reverse
+    // 150+:    Loops seamlessly
     let isBwTheme = false;
     let isReverseDir = false;
     let currentStageIndex = 0;
@@ -723,15 +731,15 @@
       const stageBlock = Math.floor(currentScore / 30);
       const cycleStep = stageBlock % 5;
       if (cycleStep === 0) {
-        return { stageBlock, bw: false, reverse: false, label: "GOLDEN ARENA" };
+        return { stageBlock, bw: false, reverse: false, label: "GOLDEN ARENA", toast: "GOLDEN ARENA" };
       } else if (cycleStep === 1) {
-        return { stageBlock, bw: true, reverse: false, label: "NOIR MONOCHROME" };
+        return { stageBlock, bw: true, reverse: false, label: "NOIR MODE", toast: "SURPRISE SHIFT: NOIR MODE!" };
       } else if (cycleStep === 2) {
-        return { stageBlock, bw: false, reverse: false, label: "GOLDEN RESTORED" };
+        return { stageBlock, bw: false, reverse: false, label: "GOLDEN ARENA", toast: "GOLDEN ARENA RESTORED!" };
       } else if (cycleStep === 3) {
-        return { stageBlock, bw: false, reverse: true, label: "MIRROR REVERSE" };
+        return { stageBlock, bw: false, reverse: true, label: "REVERSE FLIGHT", toast: "SURPRISE SHIFT: REVERSE FLIGHT!" };
       } else {
-        return { stageBlock, bw: true, reverse: true, label: "NOIR REVERSE" };
+        return { stageBlock, bw: true, reverse: true, label: "NOIR REVERSE", toast: "SURPRISE SHIFT: NOIR REVERSE!" };
       }
     }
 
@@ -909,7 +917,7 @@
       await new Promise(r => setTimeout(r, 25));
       AudioFX.prebuildBuffers();
 
-      updateProgress(55, "Rendering Dual-Theme Sprites...");
+      updateProgress(55, "Rendering Arena Sprites...");
       await new Promise(r => setTimeout(r, 25));
 
       renderThemedSprites(birdBodyGold, birdWingGold, pillarCapGold, {
@@ -991,7 +999,7 @@
     resizeCanvas(true);
 
     // =========================================================================
-    // 4. DYNAMIC ANTI-REPEAT OBSTACLES & STAGE PROGRESSION
+    // 4. DYNAMIC ANTI-REPEAT OBSTACLES & SURPRISE STAGE PROGRESSION
     // =========================================================================
     function getDifficultyParams(currentScore) {
       const speedRamp = Math.min(1, currentScore / 42);
@@ -1109,17 +1117,16 @@
       currentStageIndex = cfg.stageBlock;
 
       document.body.classList.toggle("bw-mode", isBwTheme);
-      hudPhaseLabel.textContent = `STAGE ${cfg.stageBlock + 1} • ${cfg.label}`;
+      hudPhaseLabel.textContent = cfg.label;
 
       if (dirChanged) {
-        // Flip active pipes to enter smoothly from the opposite side so gameplay never stalls or traps the player
         populatePipesForDirection();
       }
 
       if (announce && (blockChanged || dirChanged || themeChanged)) {
         flashAlpha = 0.38;
         AudioFX.phase();
-        showPhaseBanner(`STAGE ${cfg.stageBlock + 1}: ${cfg.label}`);
+        showPhaseBanner(cfg.toast);
       }
     }
 
@@ -1131,7 +1138,7 @@
       isReverseDir = false;
       currentStageIndex = 0;
       document.body.classList.remove("bw-mode");
-      hudPhaseLabel.textContent = "STAGE 1 • GOLDEN ARENA";
+      hudPhaseLabel.textContent = "GOLDEN ARENA";
       phaseBanner.classList.remove("show");
 
       bird.x = getBirdTargetX();
@@ -1269,19 +1276,26 @@
     }
 
     // =========================================================================
-    // 6. UNIVERSAL INPUT CONTROLS (IPAD/MOBILE TOUCH + MOUSE + SPACE + UP ARROW)
+    // 6. UNIVERSAL INPUT CONTROLS (MOBILE/DESKTOP-MODE TOUCH + MOUSE + KEYS)
     // =========================================================================
     let lastActionStamp = 0;
 
     function handlePrimaryAction(e) {
-      if (e && e.cancelable) e.preventDefault();
-      // Ignore secondary/right mouse buttons; allow touch, pen, and left mouse click
+      // Ignore interactive buttons so they handle their own clicks cleanly
+      if (e && e.target && e.target.closest && e.target.closest("button")) return;
+
+      // Ignore right-clicks; allow all touch, stylus, and left mouse clicks
       if (e && e.type === "pointerdown" && e.pointerType === "mouse" && e.button !== 0) return;
       if (e && e.type === "mousedown" && e.button !== 0) return;
 
-      // Deduplicate rapid double-fire between touchstart and pointerdown on iPad/Safari
+      if (e && e.cancelable && (gameState === "PLAYING" || gameState === "READY")) {
+        e.preventDefault();
+      }
+
+      // Deduplicate rapid double-fire between touchstart, pointerdown, and mousedown
+      // (crucial when Mobile Chrome is switched to "Desktop Site" mode)
       const now = performance.now();
-      if (now - lastActionStamp < 45) return;
+      if (now - lastActionStamp < 65) return;
       lastActionStamp = now;
 
       if (gameState === "PLAYING") {
@@ -1291,23 +1305,40 @@
       }
     }
 
-    document.getElementById("startBtn").addEventListener("pointerdown", (e) => {
-      e.stopPropagation();
-      if (e.cancelable) e.preventDefault();
+    const startBtn = document.getElementById("startBtn");
+    function triggerStartBtn(e) {
+      if (e) {
+        e.stopPropagation();
+        if (e.cancelable) e.preventDefault();
+      }
+      const now = performance.now();
+      if (now - lastActionStamp < 65) return;
+      lastActionStamp = now;
       startGame();
-    });
+    }
+    startBtn.addEventListener("touchstart", triggerStartBtn, { passive: false });
+    startBtn.addEventListener("pointerdown", triggerStartBtn, { passive: false });
+    startBtn.addEventListener("click", triggerStartBtn);
 
-    playAgainBtn.addEventListener("pointerdown", (e) => {
-      e.stopPropagation();
-      if (e.cancelable) e.preventDefault();
+    function triggerPlayAgainBtn(e) {
+      if (e) {
+        e.stopPropagation();
+        if (e.cancelable) e.preventDefault();
+      }
       if (isSubmittingScore) return;
+      const now = performance.now();
+      if (now - lastActionStamp < 65) return;
+      lastActionStamp = now;
       startGame();
-    });
+    }
+    playAgainBtn.addEventListener("touchstart", triggerPlayAgainBtn, { passive: false });
+    playAgainBtn.addEventListener("pointerdown", triggerPlayAgainBtn, { passive: false });
+    playAgainBtn.addEventListener("click", triggerPlayAgainBtn);
 
-    // Supports Touch (Mobile, iPad, Tablet), Mouse Click, and Stylus seamlessly
-    canvas.addEventListener("pointerdown", handlePrimaryAction, { passive: false });
-    canvas.addEventListener("touchstart", handlePrimaryAction, { passive: false });
-    canvas.addEventListener("mousedown", handlePrimaryAction);
+    // Document-level capture ensures touch works even in Mobile "Desktop Site" mode
+    document.addEventListener("touchstart", handlePrimaryAction, { passive: false, capture: true });
+    document.addEventListener("pointerdown", handlePrimaryAction, { passive: false, capture: true });
+    document.addEventListener("mousedown", handlePrimaryAction, { capture: true });
 
     // Keyboard Support: Spacebar, Up Arrow (ArrowUp), and W
     window.addEventListener("keydown", (e) => {
@@ -1456,7 +1487,7 @@
           hudScore.textContent = String(score);
           AudioFX.score();
 
-          // Every 30 points: trigger theme / direction cycle
+          // Surprise theme / direction shift every 30 points
           if (score % 30 === 0) {
             applyStageState(score, true);
           }
