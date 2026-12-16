@@ -1969,7 +1969,7 @@ function initCharactersAndNPCs() {
 }
 
 // 11. Extended 15-Minute Multi-Act Story & Objective System (16 Chapters)
-const CHAPTERS = [
+let CHAPTERS = [
   {
     num: 1,
     title: "ആക്ട് 1 &bull; ഘട്ടം 1 / 16 &bull; പോർട്ടിക്കോ അലാം",
@@ -2134,7 +2134,8 @@ function setChapter(idx) {
   document.getElementById("hud-objective").textContent = ch.objective;
   missionBeacon.position.set(ch.target.x, ch.target.y + 1.8, ch.target.z);
 
-  isRaining = (idx >= 6 && idx <= 10);
+  isRaining = season === 1 ? (idx >= 6 && idx <= 10) : (season === 3 || (season === 5 && idx >= 8));
+  placeCast(idx);
   document.getElementById("hud-weather").textContent = isRaining ? "കാലാവസ്ഥ: മഴ (തെന്നുന്ന പ്രതലം)" : "കാലാവസ്ഥ: തെളിഞ്ഞത്";
   document.getElementById("hud-weather").style.color = isRaining ? "#ffd27a" : "#2ec4b6";
   if (rainParticles) rainParticles.visible = isRaining;
@@ -2184,7 +2185,7 @@ function openRafeekCoopModal() {
         sfx.playAlert();
         showDialogue("Rafeek Sirajudeen", "സൂക്ഷിക്കണം! അമിത വോൾട്ടേജ് വന്നാൽ ചിപ്പ് കത്തിപ്പോകും. ഞാൻ 3.3 വോൾട്ട് ശരിയാക്കിയിട്ടുണ്ട്—ഇനി വേഗം പവർ ഓൺ ചെയ്യൂ!");
       }
-      setChapter(6);
+      setChapter(currentChapterIdx + 1);
     };
     container.appendChild(btn);
   });
@@ -2385,7 +2386,8 @@ function triggerInteraction() {
       chip.classList.add("active");
     }
 
-    if (currentChapterIdx === 13) {
+    if (season > 1 && currentChapterIdx === 7) { seasonQuiz(); return; }
+    if (season === 1 && currentChapterIdx === 13) {
       openRafeekCoopModal();
       return;
     }
@@ -2438,7 +2440,8 @@ function finishSpeedrun() {
     formattedTime: formatted,
     penalties: penaltyCount,
     rank: rank,
-    ghostPath: recordedGhostPath.slice(0, 180)
+    ghostPath: season === 1 ? recordedGhostPath.slice(0, 180) : [],
+    season, ...recordSeason(finalTimeSec)
   };
 
   submitGameScore(payload);
@@ -2469,6 +2472,7 @@ async function fetchLeaderboardInit() {
   try {
     const res = await fetch(`${SCRIPT_URL}?action=init&gameId=${encodeURIComponent(playerIdentity.gameId)}`);
     const data = await res.json();
+    if (data && Array.isArray(data.leaderboard)) remoteBoard = data.leaderboard;
     if (data && data.status === "success" && data.topGhost) {
       topGhostFrames = JSON.parse(data.topGhost);
       if (Array.isArray(topGhostFrames) && topGhostFrames.length > 0) {
@@ -3142,6 +3146,178 @@ function bootEngine() {
   }
   runNextStep();
 }
+
+// ===== SEASONS, NEW CAST, LEADERBOARD, VISUALS =====
+const S1 = CHAPTERS, $ = (id) => document.getElementById(id);
+let season = 1, remoteBoard = [], sky = null;
+const cast = {}, KEY = "KLM_GPTC_SEASONS_" + (playerIdentity.userId || "local");
+let times = [];
+const loadTimes = () => { try { times = JSON.parse(localStorage.getItem("KLM_GPTC_SEASONS_" + (playerIdentity.userId || "local"))) || []; } catch (e) {} };
+const total = (t) => t.reduce((a, b) => a + b, 0);
+const CAST = [["Shreyas",2,0x1f6f8b],["Aliyar",3,0x6b4c9a],["Ajayan",3,0x3c6e47],["Haris (K Mon)",4,0xb5452f],["Sabu",5,0x8a6d1d],["Keshu",5,0x2d4f8f]];
+
+// [title, waypoint order (Season 1 spots, 0-15), [speaker, line] x4]
+const SEASONS = {
+ 2: ["സീസൺ 2: കാണാതായ കോഡ്", [1,0,3,2, 4,5,6,7, 8,9,3,10, 11,12,13,15], [
+  ["Shreyas","അളിയാ, ഫേംവെയർ ഫയൽ ആരോ ഡിലീറ്റ് ചെയ്തു! മുറ്റത്തെ സൂചനകൾ നോക്കാം."],
+  ["Shreyas","ബാക്കപ്പ് ഒന്നാം നിലയിലാണെന്ന് അബിൻ പറഞ്ഞു."],
+  ["Akshay","പെൻഡ്രൈവിന്റെ ഒരു ഭാഗം ടാങ്കിനടുത്ത് കണ്ടവരുണ്ട്."],
+  ["Shreyas","കോഡ് കിട്ടി! ഇനി ലാബിൽ ഫ്ലാഷ് ചെയ്യാം."]]],
+ 3: ["സീസൺ 3: മഴക്കാല ടെക് ഫെസ്റ്റ്", [3,4,9,8, 5,6,7,2, 0,1,12,11, 10,13,14,15], [
+  ["Aliyar","ടെക് ഫെസ്റ്റ് ഇന്നാണ്, മഴയിൽ നമ്മുടെ സ്റ്റാളിലെ പാർട്സ് ചിതറി!"],
+  ["Ajayan","ബാക്കി പാർട്സ് മുകളിലെ ബാൽക്കണി വഴിയിലാണ്."],
+  ["Aliyar","പോർട്ടിക്കോ വഴി ലാബ് ഭാഗത്തേക്ക് നീങ്ങാം."],
+  ["Ajayan","എല്ലാം കിട്ടി! റോബോട്ട് ഓൺ ചെയ്യാം."]]],
+ 4: ["സീസൺ 4: K Mon ഓപ്പറേഷൻ", [2,1,12,11, 9,8,5,6, 7,3,4,0, 10,12,13,15], [
+  ["Haris (K Mon)","K Mon എത്തി മക്കളേ! നമ്മുടെ ഡ്രോൺ സ്റ്റാഫ് റൂമിൽ പോകും മുൻപ് ഭാഗങ്ങൾ എടുക്കണം."],
+  ["Haris (K Mon)","ശബ്ദമില്ലാതെ ടാങ്ക് വഴി മുകളിലേക്ക്."],
+  ["Muhammed Ishaque","ചായ കുടിച്ചിട്ട് മുറ്റത്തെ ബാറ്ററി നോക്ക്."],
+  ["Haris (K Mon)","ഡ്രോൺ റെഡി! ലാബിൽ ടെസ്റ്റ് ഫ്ലൈറ്റ്."]]],
+ 5: ["സീസൺ 5: അവസാന പ്രദർശനം", [0,2,4,9, 5,7,8,3, 1,6,10,12, 11,13,14,15], [
+  ["Sabu","അവസാന വർഷ എക്സിബിഷൻ! പവർ ബോർഡിന്റെ ഭാഗങ്ങൾ ക്യാമ്പസിൽ പലയിടത്താണ്."],
+  ["Keshu","ഞാൻ മുകളിൽ സിഗ്നൽ കണ്ടു, വാ!"],
+  ["Sabu","മഴ വരുന്നു, വേഗം ലാബ് ഭാഗത്തേക്ക്."],
+  ["Keshu","നമ്മൾ ഒരുമിച്ച് ജയിച്ചു! അവസാന സ്വിച്ച് ഓൺ ചെയ്യൂ."]]]
+};
+const QUIZ = { 2:["ESP32-ലേക്ക് കോഡ് ഫ്ലാഷ് ചെയ്യാൻ അമർത്തുന്ന ബട്ടൺ?",["BOOT","VOL+","CAPS"]],
+ 3:["നനഞ്ഞ സർക്യൂട്ട് കണ്ടാൽ ആദ്യം?",["പവർ ഓഫ് ചെയ്യുക","വെള്ളം ഒഴിക്കുക","വോൾട്ടേജ് കൂട്ടുക"]],
+ 4:["ഡ്രോൺ മോട്ടോർ വേഗം നിയന്ത്രിക്കുന്നത്?",["PWM","HDMI","ഫ്യൂസ്"]],
+ 5:["LED-ക്കൊപ്പം സീരീസിൽ വേണ്ടത്?",["റെസിസ്റ്റർ","സ്പീക്കർ","ആന്റിന"]] };
+
+function buildSeason(n) {
+  if (n === 1) return S1;
+  const [title, route, beats] = SEASONS[n];
+  return route.map((w, i) => {
+    const [speaker, line] = beats[i >> 2], t = S1[w].target, meet = i % 4 === 0;
+    return { target: t, speaker, dialogue: meet ? line : `സൂചന ${i + 1}/16 കിട്ടി. അടുത്ത മഞ്ഞ ബീക്കണിലേക്ക് പോകൂ.`,
+      title: `${title} &bull; ഘട്ടം ${i + 1} / 16`,
+      objective: `${meet ? speaker + "-നെ കാണുക" : "അടുത്ത സൂചന എടുക്കുക"} (x: ${t.x}, z: ${t.z}${t.y ? ", ഒന്നാം നില" : ""})` };
+  });
+}
+function placeCast(idx) {
+  if (season === 1) return;
+  const ch = CHAPTERS[idx - (idx % 4)], npc = cast[ch.speaker];
+  if (npc) npc.root.position.set(ch.target.x + 1.2, ch.target.y, ch.target.z);
+}
+function seasonQuiz() {
+  gameRunning = false;
+  const [q, opts] = QUIZ[season], box = $("quiz-options-container");
+  $("mentor-modal-desc").textContent = q; box.innerHTML = ""; speakMalayalam(q);
+  opts.map((text, i) => ({ text, ok: i === 0 })).sort(() => Math.random() - 0.5).forEach((o) => {
+    const b = document.createElement("button");
+    b.className = "quiz-option"; b.textContent = o.text;
+    b.onclick = () => {
+      $("mentor-modal").classList.add("hidden"); gameRunning = true;
+      elapsedSec = o.ok ? Math.max(0, elapsedSec - 10) : elapsedSec + 5;
+      o.ok ? sfx.playWin() : sfx.playAlert();
+      showDialogue("Rafeek Sirajudeen", o.ok ? "ശരിയാണ്! -10 സെക്കൻഡ്." : "തെറ്റി! +5 സെക്കൻഡ്.");
+      setChapter(currentChapterIdx + 1);
+    };
+    box.appendChild(b);
+  });
+  $("mentor-modal").classList.remove("hidden");
+}
+function recordSeason(t) {
+  loadTimes();
+  times[season - 1] = times[season - 1] ? Math.min(times[season - 1], t) : t;
+  try { localStorage.setItem("KLM_GPTC_SEASONS_" + (playerIdentity.userId || "local"), JSON.stringify(times)); } catch (e) {}
+  $("end-title").textContent = `സീസൺ ${season} പൂർത്തിയായി! ${"★".repeat(times.length)}`;
+  $("sync-status").style.color = "";
+  $("btn-next-season").classList.toggle("hidden", season === 5);
+  $("end-total").textContent = `സീസൺ സമയം ${formatTime(t)} | ആകെ ${formatTime(total(times))}`;
+  return { stars: times.length, seasonTimes: times, totalTimeSec: Number(total(times).toFixed(2)) };
+}
+function showBoard() {
+  loadTimes();
+  const rows = remoteBoard.filter((r) => Array.isArray(r.seasonTimes) && r.userId !== playerIdentity.userId)
+    .map((r) => ({ n: r.ign || r.name, t: r.seasonTimes }));
+  rows.push({ n: getDisplayName(), t: times });
+  rows.sort((a, b) => b.t.length - a.t.length || total(a.t) - total(b.t));
+  const list = $("board-list"); list.innerHTML = "";
+  rows.forEach((r, i) => {
+    const d = document.createElement("div");
+    d.textContent = `${i + 1}. ${r.n} ${"★".repeat(r.t.length)} — ആകെ ${r.t.length ? formatTime(total(r.t)) : "--"}`;
+    d.style.cssText = "font-size:16px;margin:6px 0;color:var(--gold-bright)";
+    list.appendChild(d);
+  });
+  times.forEach((t, i) => { const d = document.createElement("div"); d.textContent = `സീസൺ ${i + 1}: ${formatTime(t)}`; list.appendChild(d); });
+  $("board-screen").classList.remove("hidden");
+}
+function chooseSeason(n) {
+  loadTimes();
+  if (n > times.length + 1) return;
+  season = n; CHAPTERS = buildSeason(n);
+  $("season-row").querySelectorAll("button").forEach((b, i) => {
+    b.classList.toggle("active", i + 1 === n); b.disabled = i > times.length; b.style.opacity = b.disabled ? 0.35 : 1;
+  });
+}
+
+document.body.insertAdjacentHTML("beforeend", `<div id="board-screen" class="overlay-screen hidden" style="z-index:600;overflow:auto"><div class="game-title">ലീഡർബോർഡ്</div><div id="board-list"></div><button id="board-close" class="btn-gold">അടയ്ക്കുക</button></div>`);
+$("btn-start-mission").parentElement.insertAdjacentHTML("beforebegin", `<div id="season-row" style="display:flex;gap:6px;justify-content:center;margin:6px">${[1,2,3,4,5].map((n) => `<button class="btn-outline">S${n}</button>`).join("")}</div>`);
+$("btn-start-mission").parentElement.insertAdjacentHTML("beforeend", `<button class="btn-outline board-open">🏆 ലീഡർബോർഡ്</button>`);
+$("btn-play-again").insertAdjacentHTML("beforebegin", `<div id="end-total" style="margin-bottom:8px"></div><button id="btn-next-season" class="btn-gold">അടുത്ത സീസൺ</button> <button class="btn-outline board-open">🏆</button> `);
+$("season-row").querySelectorAll("button").forEach((b, i) => b.onclick = () => chooseSeason(i + 1));
+document.querySelectorAll(".board-open").forEach((b) => b.onclick = showBoard);
+$("board-close").onclick = () => $("board-screen").classList.add("hidden");
+$("btn-next-season").onclick = () => { chooseSeason(season + 1); startMission(); };
+
+const baseStart = startMission;
+$("btn-start-mission").removeEventListener("click", startMission);
+$("btn-play-again").removeEventListener("click", startMission);
+startMission = function () {
+  chooseSeason(season);
+  baseStart();
+  CAST.forEach(([name, from]) => cast[name].root.visible = season >= from);
+  facultyNPCs.forEach((f) => { f.baseSpeed = f.baseSpeed || f.speed; f.speed = f.baseSpeed * (1 + (season - 1) * 0.08); });
+  ghostChar.root.visible = season === 1 && topGhostFrames.length > 0;
+  applyMood();
+};
+$("btn-start-mission").addEventListener("click", startMission);
+$("btn-play-again").addEventListener("click", startMission);
+
+const baseInit = initCharactersAndNPCs;
+initCharactersAndNPCs = function () {
+  baseInit();
+  CAST.forEach(([name, , color], i) => {
+    cast[name] = createHumanCharacter({ shirtColor: color, pantColor: 0x1a1e24, label: name, hasBackpack: true });
+    cast[name].root.position.set(-7 + i * 2.8, 0, -3);
+    cast[name].root.visible = false;
+  });
+};
+
+// Sky, filmic light and sharper textures; building geometry is untouched
+const MOODS = [[0x3f78b8,0xf2d7ae,0xffe2b0,1.35],[0x35558f,0xffb27a,0xffb066,1.45],[0x4a5866,0xaab4bc,0xcfd8e6,0.8],[0x2b2a55,0xe0786a,0xff9466,1.2],[0x0b1630,0x49618c,0x9db8ff,0.85]];
+function applyMood() {
+  const [top, low, sun, power] = MOODS[season - 1];
+  if (!sky) {
+    camera.far = Math.max(camera.far, 800); camera.updateProjectionMatrix();
+    sky = new THREE.Mesh(new THREE.SphereGeometry(350, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false,
+      uniforms: { top: { value: new THREE.Color() }, low: { value: new THREE.Color() } },
+      vertexShader: "varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+      fragmentShader: "uniform vec3 top,low;varying vec3 p;void main(){gl_FragColor=vec4(mix(low,top,pow(max(normalize(p).y,0.),.6)),1.);}" }));
+    scene.add(sky);
+  }
+  sky.material.uniforms.top.value.set(top); sky.material.uniforms.low.value.set(low);
+  scene.fog.color.set(low); sunLight.color.set(sun); sunLight.intensity = power; hemiLight.intensity = 0.7;
+  renderer.shadowMap.needsUpdate = true;
+}
+const baseGfx = applyGraphicsSettings;
+applyGraphicsSettings = function () {
+  baseGfx();
+  const high = !/smooth/.test(gfxSettings.quality);
+  renderer.toneMapping = high ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
+  renderer.shadowMap.type = high ? THREE.PCFSoftShadowMap : THREE.BasicShadowMap;
+  sunLight.shadow.bias = -0.0005;
+  scene.traverse((o) => {
+    if (!o.material) return;
+    if (o.material.map) { o.material.map.anisotropy = high ? renderer.capabilities.getMaxAnisotropy() : 1; o.material.map.needsUpdate = true; }
+    o.material.needsUpdate = true;
+  });
+  applyMood();
+};
+chooseSeason(1);
+window.addEventListener("message", () => { if (!gameRunning) chooseSeason(season); });
+$("start-screen").style.cssText += "overflow-y:auto;justify-content:safe center";
 
 bootEngine();
 </script>
