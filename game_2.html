@@ -3935,5 +3935,123 @@ document.body.appendChild(vignette);
 
 bootEngine();
 </script>
+<style>
+#lobby{position:fixed;inset:0;z-index:400;display:none;flex-direction:column;justify-content:space-between;align-items:center;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));pointer-events:none;color:#fff;font-weight:700}
+#lobby>div{pointer-events:auto;display:flex;gap:6px;justify-content:center;align-items:center;max-width:100%}
+#lobby button{padding:7px 12px;border:1px solid #fff5;border-radius:6px;background:#0d1820d9;color:#fff;font:700 13px sans-serif;white-space:nowrap}
+#lobby button.on,#lobby button.active{background:#ffd27a;color:#17120c}
+#lobby #lb-go{background:#d9631f;font-size:17px;padding:9px 34px}
+#lb-chars{display:flex;gap:6px;overflow-x:auto;max-width:96vw}
+#radar-canvas{border-radius:50%;border:2px solid #9fd8ff99;opacity:.9}
+@media (hover:hover) and (pointer:fine){#btn-squad::after{content:" [1]"}#btn-phone::after{content:" [2]"}#btn-buzzer::after{content:" [3]"}
+#hud-layer::after{content:"WASD move · Drag look · Space jump · C crouch · E interact";position:fixed;right:8px;bottom:4px;font-size:11px;color:#fff;background:#0009;padding:3px 7px;border-radius:4px;pointer-events:none}}
+</style>
+<script>
+(() => {
+// Overcast monsoon sky for Season 1
+MOODS[0] = [0x6c7882, 0xb4bec3, 0xdbe3ec, 0.95];
+
+// Extra character detail
+const make = createHumanCharacter;
+createHumanCharacter = (o) => {
+  const c = make(o), skin = c.head.children[0].material, hair = c.head.children[1].material;
+  const add = (p, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); p.add(m); return m; };
+  const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+  const lam = (color) => new THREE.MeshLambertMaterial({ color });
+  add(c.head, new THREE.ConeGeometry(0.024, 0.06, 8), skin, 0, -0.015, 0.165);
+  [-1, 1].forEach((s) => {
+    add(c.head, new THREE.SphereGeometry(0.032, 8, 8), skin, s * 0.152, 0, 0).scale.set(0.5, 1, 0.7);
+    add(c.head, box(0.05, 0.012, 0.012), hair, s * 0.055, 0.052, 0.154);
+  });
+  add(c.head, box(0.17, 0.05, 0.07), hair, 0, 0.15, 0.105).rotation.x = 0.25;
+  if (!o.isFaculty) [-1, 1].forEach((s) => { add(c.upperBody, box(0.016, 0.26, 0.008), lam(0x1d4e9e), 0.08 + s * 0.035, 0.49, 0.182).rotation.z = -s * 0.28; });
+  if (o.hasBackpack) {
+    const strap = lam(0x22262a);
+    [-0.17, 0.17].forEach((x) => add(c.upperBody, box(0.045, 0.4, 0.02), strap, x, 0.37, 0.175));
+    add(c.upperBody, box(0.25, 0.18, 0.05), strap, 0, 0.25, -0.3);
+  }
+  return c;
+};
+
+// Rain puddles and distant hills (instanced, one draw call each)
+const d = new THREE.Object3D();
+const instanced = (geo, mat, count) => { const m = new THREE.InstancedMesh(geo, mat, count); m.frustumCulled = false; scene.add(m); return m; };
+const puddles = instanced(new THREE.CircleGeometry(1, 20), new THREE.MeshPhongMaterial({ color: 0x4d5c68, specular: 0xdde6ee, shininess: 110, transparent: true, opacity: 0.5, depthWrite: false }), 70);
+let n = 0;
+for (let i = 1; n < 70 && i < 600; i++) {
+  const x = Math.sin(i * 12.9898) * 34, z = Math.sin(i * 78.233) * 30;
+  if (!openGround(x, z)) continue;
+  d.position.set(x, 0.07, z); d.rotation.set(-Math.PI / 2, 0, i); d.scale.set(0.5 + (i % 5) * 0.3, 0.3 + (i % 3) * 0.25, 1);
+  d.updateMatrix(); puddles.setMatrixAt(n++, d.matrix);
+}
+puddles.count = n;
+const hills = instanced(new THREE.SphereGeometry(1, 16, 8), new THREE.MeshLambertMaterial({ color: 0x3f5c48 }), 26);
+for (let i = 0; i < 26; i++) {
+  const a = (i / 26) * Math.PI * 2, r = 150 + (i % 3) * 14;
+  d.position.set(Math.cos(a) * r, -4, Math.sin(a) * r); d.rotation.set(0, 0, 0); d.scale.set(30, 16 + ((i * 7) % 17), 30);
+  d.updateMatrix(); hills.setMatrixAt(i, d.matrix);
+}
+
+// Lobby and role swap: [shirt, pants, skin, hair size]
+const LOOKS = {
+  default: [0xd8d3c4, 0x1e2229, 0xb97a55, 1],
+  "Abin": [0x8e3b46, 0x2f4a6d, 0xc68a62, 1.03],
+  "Bibin Raj": [0x5d7290, 0x25364f, 0xa96f4b, 0.98],
+  "Muhammed Ishaque": [0x2f6b5a, 0x23262b, 0xc99470, 1.06],
+  "Akshay": [0xc9a24a, 0x31343c, 0xb07650, 1]
+};
+CAST.forEach(([name, , color], i) => { LOOKS[name] = [color, 0x1a1e24, [0xc18760, 0xa66c49, 0xcf9a74][i % 3], 0.98 + (i % 3) * 0.03]; });
+const slot = (name) => squadNPCs.find((s) => s.name === name) || cast[name];
+const paint = (ch, [shirt, pant, skin, h]) => {
+  ch.torso.material.color.setHex(shirt); ch.pelvis.material.color.setHex(pant);
+  ch.head.children[0].material.color.setHex(skin); ch.head.children[1].scale.set(0.93 * h, 1.06 * h, 0.99 * h);
+};
+let hero = "default", inLobby = false;
+const L = document.createElement("div");
+L.id = "lobby";
+L.innerHTML = `<div><button data-a="settings">Settings</button><button data-a="graphics">Graphics</button><button data-a="board">Leaderboard</button></div>
+<div style="flex-direction:column"><div id="lb-chars"></div><div id="lb-seasons"></div><button id="lb-go">START MISSION</button></div>`;
+document.body.appendChild(L);
+function choose(name) {
+  hero = name;
+  Object.keys(LOOKS).forEach((k) => paint(k === "default" ? playerChar : slot(k), LOOKS[k]));
+  if (name !== "default") { paint(playerChar, LOOKS[name]); paint(slot(name), LOOKS.default); }
+  L.querySelectorAll("[data-n]").forEach((b) => b.classList.toggle("on", b.dataset.n === name));
+}
+function openLobby() {
+  $("start-screen").classList.add("hidden");
+  $("lb-seasons").appendChild($("season-row"));
+  Object.keys(LOOKS).forEach((name) => {
+    const b = document.createElement("button");
+    b.dataset.n = name; b.textContent = name === "default" ? getDisplayName() : name;
+    b.onclick = () => choose(name);
+    $("lb-chars").appendChild(b);
+  });
+  applyMood(); inLobby = true; L.style.display = "flex"; choose(hero);
+}
+L.addEventListener("click", (e) => { const a = e.target.dataset.a; if (a === "board") showBoard(); else if (a) openGraphicsModal(a); });
+$("lb-go").onclick = () => { inLobby = false; L.style.display = "none"; startMission(); };
+
+const draw = renderer.render.bind(renderer);
+renderer.render = (s, cam) => {
+  if (inLobby) {
+    playerChar.root.position.set(0, 0, 4);
+    playerChar.root.rotation.y = Math.sin(performance.now() / 1400) * 0.5;
+    cam.position.set(0.6, 1.75, 8.4); cam.lookAt(0, 0.7, 4);
+  }
+  draw(s, cam);
+};
+
+// Fullscreen + landscape on the first Start tap, then the lobby
+const start = $("btn-start-mission");
+start.removeEventListener("click", startMission);
+start.addEventListener("click", () => {
+  sfx.init();
+  const el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (req) Promise.resolve(req.call(el)).then(() => screen.orientation.lock("landscape")).catch(() => {});
+  openLobby();
+});
+})();
+</script>
 </body>
 </html>
