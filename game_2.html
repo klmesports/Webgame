@@ -839,7 +839,8 @@
   <div class="action-cluster">
     <button class="touch-btn" id="tbtn-crouch">കുനിയുക</button>
     <button class="touch-btn" id="tbtn-jump">ചാടുക</button>
-    <button class="touch-btn primary" id="tbtn-interact" style="grid-column: span 2; width: 142px; border-radius: 32px;">സംസാരിക്കുക / എടുക്കുക</button>
+    <button class="touch-btn" id="tbtn-door" style="border-color:#2ec4b6; color:#2ec4b6;">🚪 വാതിൽ</button>
+    <button class="touch-btn primary" id="tbtn-interact">സംസാരിക്കുക / എടുക്കുക</button>
   </div>
 </div>
 
@@ -1234,7 +1235,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x7fb3d5);
 scene.fog = new THREE.FogExp2(0x8ec1de, 0.0068);
 
-const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.35, 450);
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.55, 420);
 
 const hemiLight = new THREE.HemisphereLight(0xfff6e5, 0x694228, 0.85);
 scene.add(hemiLight);
@@ -1370,17 +1371,7 @@ function buildCampusWorld() {
   northRoof.castShadow = true;
   scene.add(northRoof);
 
-  // Classroom Windows with Grills
-  matWindow.polygonOffset = true; matWindow.polygonOffsetFactor = -1; matWindow.polygonOffsetUnits = -1;
-  const winGeo = new THREE.PlaneGeometry(2.4, 1.8);
-  [-20, -8, 8, 20].forEach((wx) => {
-    const wG = new THREE.Mesh(winGeo, matWindow);
-    wG.position.set(wx, 2.3, -23.66);
-    scene.add(wG);
-    const w1 = new THREE.Mesh(winGeo, matWindow);
-    w1.position.set(wx, 6.5, -23.66);
-    scene.add(w1);
-  });
+  // Classroom 3D Openable Casement Windows are mounted via buildInteriorUpgrade()
 
   // Iconic Orange Portico
   createMesh(new THREE.BoxGeometry(10, 0.35, 7.5), matFloor, 0, 0.17, -10.5, false, true, false);
@@ -2281,6 +2272,13 @@ document.getElementById("tbtn-jump").addEventListener("touchstart", (e) => {
 });
 document.getElementById("tbtn-interact").addEventListener("touchstart", (e) => {
   e.preventDefault();
+  if (gameRunning) triggerInteraction();
+});
+document.getElementById("tbtn-door").addEventListener("touchstart", (e) => {
+  e.preventDefault();
+  if (gameRunning) triggerInteraction();
+});
+document.getElementById("tbtn-door").addEventListener("click", () => {
   if (gameRunning) triggerInteraction();
 });
 
@@ -3249,7 +3247,7 @@ const MOODS = [[0x3f78b8,0xf2d7ae,0xffe2b0,1.35],[0x35558f,0xffb27a,0xffb066,1.4
 function applyMood() {
   const [top, low, sun, power] = MOODS[season - 1];
   if (!sky) {
-    camera.near = 0.35; camera.far = 450; camera.updateProjectionMatrix();
+    camera.near = 0.55; camera.far = 420; camera.updateProjectionMatrix();
     sky = new THREE.Mesh(new THREE.SphereGeometry(350, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false,
       uniforms: { top: { value: new THREE.Color() }, low: { value: new THREE.Color() } },
       vertexShader: "varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
@@ -3408,7 +3406,7 @@ applyGraphicsSettings = function () {
     if (sunLight.shadow.map) { sunLight.shadow.map.dispose(); sunLight.shadow.map = null; }
   }
   sunLight.shadow.normalBias = .03; sunLight.shadow.radius = 2;
-  renderer.shadowMap.autoUpdate = high; // moving character shadows on HD / HDR
+  renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
   detail.forEach((m) => { m.visible = !/smooth/.test(q); });
   canvas.style.filter = q === "hdr" ? "saturate(1.14) contrast(1.06)" : "none";
@@ -3492,7 +3490,7 @@ applyGraphicsSettings = function () {
   const isHDR = gfxSettings.quality === "hdr";
   const isHD = gfxSettings.quality === "hd" || isHDR;
   renderer.shadowMap.type = isHD ? THREE.PCFSoftShadowMap : THREE.BasicShadowMap;
-  renderer.shadowMap.autoUpdate = isHD && gfxSettings.shadows === "on";
+  renderer.shadowMap.autoUpdate = false;
   renderer.outputEncoding = THREE.sRGBEncoding;
   if (isHD) {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -3523,7 +3521,7 @@ document.body.appendChild(vignette);
    CIRCUIT BREAK architectural & interaction upgrade layer
    Keeps the original chapter/season/leaderboard systems and game loop.
    ======================================================================== */
-camera.near = 0.35; camera.far = 450; camera.updateProjectionMatrix();
+camera.near = 0.55; camera.far = 420; camera.updateProjectionMatrix();
 sunLight.shadow.bias = -0.00032;
 sunLight.shadow.normalBias = 0.018;
 sunLight.shadow.radius = 2;
@@ -3571,6 +3569,8 @@ subtitleReopen.addEventListener("click", () => {
   subtitlesDismissed = false;
   subtitleReopen.classList.remove("visible");
   $("dialogue-box").classList.remove("hidden");
+  clearTimeout(dialogueTimeout);
+  dialogueTimeout = setTimeout(() => $("dialogue-box").classList.add("hidden"), 5600);
 });
 const originalShowDialogue = showDialogue;
 showDialogue = function(speaker,msg,duration) {
@@ -3601,16 +3601,16 @@ function addRoomLight(parent,x,y,z) {
   const light=new THREE.PointLight(0xffe5b2,1.5,13,1.7); light.position.set(x,y,z); parent.add(light); return light;
 }
 const roomLights=[], interactables=[], animatedDoors=[], studentNPCs=[];
-function addDoor({x,y,z,width=1.35,height=2.55,axis="z",label="Door",openAngle=-1.18,doorMat=archMat.wood}) {
+function addDoor({x,y,z,width=1.35,height=2.55,axis="z",label="Door",openAngle=-1.35,doorMat=archMat.wood}) {
   const hinge=new THREE.Group(); hinge.position.set(x-width/2,y-height/2,z); scene.add(hinge);
   const leaf=addArchBox(hinge,new THREE.BoxGeometry(width,height,.11),doorMat,width/2,height/2,0);
   addArchBox(leaf,new THREE.BoxGeometry(width*.72,height*.34,.025),archMat.trim,0,-height*.25,.07);
   const knob=addArchBox(leaf,new THREE.SphereGeometry(.055,10,8),archMat.iron,width*.39,0,.11);
   const frame=new THREE.Group(); frame.position.set(x,y-height/2,z); scene.add(frame);
-  addArchBox(frame,new THREE.BoxGeometry(width+.16,.12,.22),archMat.trim,0,height/2,0);
-  addArchBox(frame,new THREE.BoxGeometry(.12,height,.22),archMat.trim,-width/2,0,0);
-  addArchBox(frame,new THREE.BoxGeometry(.12,height,.22),archMat.trim,width/2,0,0);
-  const col={minX:x-width/2-.05,maxX:x+width/2+.05,minY:y-height/2,maxY:y+height/2,minZ:z-.14,maxZ:z+.14};
+  addArchBox(frame,new THREE.BoxGeometry(width+.16,.12,.22),archMat.trim,0,height,0);
+  addArchBox(frame,new THREE.BoxGeometry(.12,height,.22),archMat.trim,-width/2,height/2,0);
+  addArchBox(frame,new THREE.BoxGeometry(.12,height,.22),archMat.trim,width/2,height/2,0);
+  const col={minX:x-width/2-.05,maxX:x+width/2+.05,minY:y-height/2,maxY:y+height/2,minZ:z-.16,maxZ:z+.16};
   colliders.push(col);
   const d={hinge,leaf,collider:col,x,y,z,width,axis,open:false,target:0,openAngle,label};
   animatedDoors.push(d);
@@ -3703,8 +3703,8 @@ function createElectronicsLab() {
   addLightSwitch(-29.7,1.45,10.18,labSet,"Electronics Lab interior switch");
 }
 function createClassroom(x,z,y=0,firstFloor=false) {
-  const h=3.75, w=8.4, d=8.8;
-  // Three-sided interior fit-out with an open corridor doorway.
+  const h=3.72, w=8.2, d=7.4;
+  // Three-sided interior fit-out aligned cleanly inside the main wing without Z-fighting.
   makeRoomShell(x,z,w,d,y,h,true);
   addDoor({x,y:y+2.55,z:z-d/2,width:1.45,height:2.55,label:firstFloor?"First-floor classroom":"Classroom"});
   addArchBox(scene,new THREE.BoxGeometry(3.3,1.45,.08),archMat.blackboard,x,y+2.55,z-d/2+.16,false,false);
@@ -3735,10 +3735,10 @@ function createClassroom(x,z,y=0,firstFloor=false) {
 }
 function buildInteriorUpgrade() {
   createElectronicsLab();
-  createClassroom(-8.5,-18,0,false);
-  createClassroom(8.5,-18,0,false);
-  createClassroom(-8.5,-18,4.4,true);
-  createClassroom(8.5,-18,4.4,true);
+  createClassroom(-8.5,-19.8,0,false);
+  createClassroom(8.5,-19.8,0,false);
+  createClassroom(-8.5,-19.8,4.4,true);
+  createClassroom(8.5,-19.8,4.4,true);
   // Rectangular balcony access door from the first-floor corridor.
   addDoor({x:-15,y:6.95,z:-14.0,width:1.5,height:2.55,label:"Balcony access",openAngle:1.22});
   // Upper corridor parapets close exposed edges around the stair opening.
@@ -3772,7 +3772,7 @@ initCharactersAndNPCs = function() {
   if(rafeekSirNPC) { rafeekSirNPC.root.position.set(-2.1,0,-19.9); rafeekSirNPC.root.rotation.y=Math.PI; rafeekSirNPC.teaching=true; }
 };
 function nearestInteractable() {
-  let best=null,dist=2.15;
+  let best=null,dist=2.95;
   for(const item of interactables) {
     const d=Math.hypot(playerState.x-item.x,playerState.z-item.z);
     if(d<dist && Math.abs(playerState.y-(item.y||0))<2.5) {best=item;dist=d;}
@@ -3790,8 +3790,11 @@ triggerInteraction=function() {
   _triggerInteractionEnhanced();
 };
 // Add a subtle proximity hint without expensive raycasting.
-const interactHint=document.createElement("div");
-interactHint.style.cssText="position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:180;color:#ffe0a0;background:rgba(10,8,5,.62);border:1px solid rgba(255,210,122,.35);border-radius:18px;padding:5px 10px;font:700 11px Rajdhani,sans-serif;display:none;pointer-events:none";
+const interactHint=document.createElement("button");
+interactHint.type="button";
+interactHint.style.cssText="position:fixed;left:50%;bottom:154px;transform:translateX(-50%);z-index:220;color:#0c0906;background:linear-gradient(135deg,#ffd27a,#e0a030);border:2px solid #fff3d1;border-radius:24px;padding:10px 18px;font:800 13px 'Noto Sans Malayalam','Rajdhani',sans-serif;display:none;pointer-events:auto;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.75);";
+interactHint.addEventListener("touchstart",(e)=>{e.preventDefault();if(gameRunning)triggerInteraction();},{passive:false});
+interactHint.addEventListener("click",()=>{if(gameRunning)triggerInteraction();});
 document.body.appendChild(interactHint);
 
 const _animateEnhanced=animate;
@@ -3799,8 +3802,25 @@ animate=function(now) {
   _animateEnhanced(now);
   if(gameRunning) {
     const item=nearestInteractable();
-    interactHint.style.display=item?"block":"none";
-    if(item) interactHint.textContent="E  /  INTERACT  ·  "+item.label;
+    const doorBtn=document.getElementById("tbtn-door");
+    if(item) {
+      interactHint.style.display="block";
+      const icon = item.kind==="door" ? "🚪 " : (item.kind==="window" ? "🪟 " : "💡 ");
+      const actionMl = item.kind==="door" ? "തുറക്കുക / അടയ്ക്കുക" : (item.kind==="window" ? "ജനൽ തുറക്കുക / അടയ്ക്കുക" : "ലൈറ്റ് ഓൺ / ഓഫ്");
+      interactHint.textContent = icon + actionMl + " (" + item.label + ")";
+      if(doorBtn) {
+        doorBtn.style.background = "linear-gradient(135deg,#2ec4b6,#1b9aaa)";
+        doorBtn.style.color = "#0c0906";
+        doorBtn.textContent = item.kind==="door" ? "🚪 തുറക്കുക" : (item.kind==="window" ? "🪟 ജനൽ" : "💡 സ്വിച്ച്");
+      }
+    } else {
+      interactHint.style.display="none";
+      if(doorBtn) {
+        doorBtn.style.background = "rgba(23, 18, 12, 0.9)";
+        doorBtn.style.color = "#2ec4b6";
+        doorBtn.textContent = "🚪 വാതിൽ";
+      }
+    }
   } else interactHint.style.display="none";
   const dt=Math.min((now-(animate._last||now))/1000,.05); animate._last=now;
   for(const d of animatedDoors) {
@@ -3813,7 +3833,7 @@ animate=function(now) {
     const pad=d.open?.12:.10;
     d.collider.minX=minX-pad; d.collider.maxX=maxX+pad;
     d.collider.minZ=minZ-pad; d.collider.maxZ=maxZ+pad;
-    if(Math.abs(delta)<.025 && d.open) { d.collider.minX=d.x-0.05; d.collider.maxX=d.x+0.05; d.collider.minZ=d.z-.06; d.collider.maxZ=d.z+.06; }
+    if(d.open && Math.abs(d.hinge.rotation.y) > 0.65) { d.collider.minX=d.x-d.width/2-.04; d.collider.maxX=d.x-d.width/2+.08; d.collider.minZ=d.z-.10; d.collider.maxZ=d.z+.10; }
   }
   for(const w of windowObjects) w.leaves.forEach(({g,side})=>{
     const target=w.open?side*.78:0; g.rotation.y+=(target-g.rotation.y)*Math.min(1,dt*4);
