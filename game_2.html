@@ -1234,7 +1234,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x7fb3d5);
 scene.fog = new THREE.FogExp2(0x8ec1de, 0.0068);
 
-const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.25, 240);
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.35, 450);
 
 const hemiLight = new THREE.HemisphereLight(0xfff6e5, 0x694228, 0.85);
 scene.add(hemiLight);
@@ -1319,7 +1319,9 @@ function buildCampusWorld() {
   createMesh(new THREE.BoxGeometry(0.8, 3.2, 94), matGreenWall, 55, 1.6, -1, false, true, true);
 
   // === MAIN U-SHAPED ACADEMIC BUILDING (2 FLOORS) ===
-  createMesh(new THREE.BoxGeometry(56, 4.2, 0.6), matWall, 0, 2.1, -24, true, true, true);
+  [
+    [-23.34, 9.32], [-11.50, 11.66], [0, 8.65], [11.50, 11.66], [23.34, 9.32]
+  ].forEach(([wx, ww]) => createMesh(new THREE.BoxGeometry(ww, 4.2, 0.6), matWall, wx, 2.1, -24, true, true, true));
   createMesh(new THREE.BoxGeometry(0.5, 4.2, 7.5), matWall, -14, 2.1, -20.2, true, true, true);
   createMesh(new THREE.BoxGeometry(0.5, 4.2, 7.5), matWall, 14, 2.1, -20.2, true, true, true);
   createMesh(new THREE.BoxGeometry(58, 0.3, 10), matFloor, 0, 0.15, -19, false, true, false);
@@ -1351,7 +1353,9 @@ function buildCampusWorld() {
   addBoxCollider(19.4, 4.22, -22.4, 4.0, 0.36, 3.2);
 
   // First Floor Back Wall & Classroom Dividers
-  createMesh(new THREE.BoxGeometry(56, 4.2, 0.6), matWall, 0, 6.4, -24, true, true, true);
+  [
+    [-23.34, 9.32], [-11.50, 11.66], [0, 8.65], [11.50, 11.66], [23.34, 9.32]
+  ].forEach(([wx, ww]) => createMesh(new THREE.BoxGeometry(ww, 4.2, 0.6), matWall, wx, 6.4, -24, true, true, true));
   createMesh(new THREE.BoxGeometry(0.5, 4.2, 7.5), matWall, -12, 6.4, -20.2, true, true, true);
   createMesh(new THREE.BoxGeometry(0.5, 4.2, 7.5), matWall, 12, 6.4, -20.2, true, true, true);
 
@@ -1395,23 +1399,29 @@ function buildCampusWorld() {
   signMesh.position.set(0, 5.2, -6.55);
   scene.add(signMesh);
 
-  // Iconic Round Balcony Projection
-  const roundBalcony = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 0.4, 24), matFloor);
-  roundBalcony.position.set(-16, 4.2, -13);
-  roundBalcony.castShadow = true;
-  scene.add(roundBalcony);
-  const roundRail = new THREE.Mesh(
-    new THREE.CylinderGeometry(3.35, 3.35, 1.0, 24, 1, true),
-    new THREE.MeshStandardMaterial({ color: 0xd96b27, side: THREE.DoubleSide })
-  );
-  roundRail.position.set(-16, 4.9, -13);
-  scene.add(roundRail);
+  // Rectangular front verandah projection (replaces the former circular balcony).
+  const balconyDeck = new THREE.Mesh(new THREE.BoxGeometry(10, 0.38, 3.0), matFloor);
+  balconyDeck.position.set(-15, 4.2, -12.7);
+  balconyDeck.castShadow = true; balconyDeck.receiveShadow = true; scene.add(balconyDeck);
+  addBoxCollider(-15, 4.2, -12.7, 10, 0.38, 3.0);
+  const balconyRailMat = new THREE.MeshStandardMaterial({ color: 0xd96b27, roughness: 0.62 });
+  createMesh(new THREE.BoxGeometry(10, 0.18, 0.16), balconyRailMat, -15, 4.75, -11.25, true, true, false);
+  createMesh(new THREE.BoxGeometry(0.16, 0.95, 3.0), balconyRailMat, -20, 4.72, -12.7, true, true, false);
+  createMesh(new THREE.BoxGeometry(0.16, 0.95, 3.0), balconyRailMat, -10, 4.72, -12.7, true, true, false);
+  for (let bx = -19.5; bx <= -10.5; bx += 1.5) {
+    createMesh(new THREE.BoxGeometry(0.12, 0.72, 0.12), balconyRailMat, bx, 4.68, -11.25, true, true, false);
+  }
+  for (const bx of [-19.5, -15, -10.5]) {
+    createMesh(new THREE.BoxGeometry(0.34, 4.0, 0.34), matPillar, bx, 2.0, -12.7, true, true, true);
+  }
 
   // === WEST WING (ELECTRONICS LAB & WORKSHOPS) ===
   createMesh(new THREE.BoxGeometry(0.6, 4.4, 38), matWall, -30, 2.2, 5, true, true, true);
   createMesh(new THREE.BoxGeometry(9, 0.3, 38), matFloor, -25.5, 0.15, 5, false, true, false);
   createMesh(new THREE.BoxGeometry(9.5, 0.45, 38.5), matRoof, -25.5, 4.5, 5, false, true, false);
-  createMesh(new THREE.BoxGeometry(8.5, 4.2, 0.5), matWall, -25.5, 2.1, 10, true, true, true);
+  // Split entrance wall leaves a clear, hinged doorway into the Electronics Lab.
+  createMesh(new THREE.BoxGeometry(3.35, 4.2, 0.5), matWall, -28.075, 2.1, 10, true, true, true);
+  createMesh(new THREE.BoxGeometry(3.35, 4.2, 0.5), matWall, -22.925, 2.1, 10, true, true, true);
   createMesh(new THREE.BoxGeometry(0.5, 4.2, 12), matWall, -21.2, 2.1, 17, true, true, true);
 
   // === EAST WING (CLASSROOMS & CANTEEN BLOCK) ===
@@ -1556,11 +1566,7 @@ function buildCampusWorld() {
     createMesh(new THREE.BoxGeometry(2.8, 0.14, 0.55), matOrange, wx, 3.28, -23.45, true, true, false);
     createMesh(new THREE.BoxGeometry(2.8, 0.14, 0.55), matOrange, wx, 7.48, -23.45, true, true, false);
   });
-  [-18, -5, 5, 18].forEach((dx) => {
-    const door = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 2.5), matDoor);
-    door.position.set(dx, 1.45, -23.66);
-    scene.add(door);
-  });
+  // Hinged 3D door leaves are installed by the interactive architecture layer below.
 
   // Pillar Pedestal Bases & Top Capitals (Instanced for 60 FPS)
   const capGeo = new THREE.BoxGeometry(0.84, 0.24, 0.84);
@@ -2473,8 +2479,8 @@ function getFloorHeightAt(x, z, currentY) {
   }
   // 2. First Floor Slab & Round Balcony Zone (y = 4.4)
   const inMainUpper = (x >= -29.2 && x <= 29.2 && z >= -24.2 && z <= -13.8);
-  const inRoundBalcony = Math.hypot(x - (-16), z - (-13)) <= 3.5;
-  if ((inMainUpper || inRoundBalcony) && currentY >= 3.0) {
+  const inRectBalcony = x >= -20.2 && x <= -9.8 && z >= -14.3 && z <= -11.1;
+  if ((inMainUpper || inRectBalcony) && currentY >= 3.0) {
     return 4.4;
   }
   return 0;
@@ -3243,7 +3249,7 @@ const MOODS = [[0x3f78b8,0xf2d7ae,0xffe2b0,1.35],[0x35558f,0xffb27a,0xffb066,1.4
 function applyMood() {
   const [top, low, sun, power] = MOODS[season - 1];
   if (!sky) {
-    camera.far = Math.max(camera.far, 800); camera.updateProjectionMatrix();
+    camera.near = 0.35; camera.far = 450; camera.updateProjectionMatrix();
     sky = new THREE.Mesh(new THREE.SphereGeometry(350, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false,
       uniforms: { top: { value: new THREE.Color() }, low: { value: new THREE.Color() } },
       vertexShader: "varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
@@ -3263,8 +3269,7 @@ applyGraphicsSettings = function () {
   sunLight.shadow.bias = -0.0005;
   scene.traverse((o) => {
     if (!o.material) return;
-    if (o.material.map) { o.material.map.anisotropy = high ? renderer.capabilities.getMaxAnisotropy() : 1; o.material.map.needsUpdate = true; }
-    o.material.needsUpdate = true;
+    if (o.material.map) o.material.map.anisotropy = high ? renderer.capabilities.getMaxAnisotropy() : 1;
   });
   applyMood();
 };
@@ -3512,6 +3517,321 @@ applyGraphicsSettings = function () {
 const vignette = document.createElement("div");
 vignette.style.cssText = "position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.38))";
 document.body.appendChild(vignette);
+
+
+/* ========================================================================
+   CIRCUIT BREAK architectural & interaction upgrade layer
+   Keeps the original chapter/season/leaderboard systems and game loop.
+   ======================================================================== */
+camera.near = 0.35; camera.far = 450; camera.updateProjectionMatrix();
+sunLight.shadow.bias = -0.00032;
+sunLight.shadow.normalBias = 0.018;
+sunLight.shadow.radius = 2;
+sunLight.shadow.camera.near = 8;
+sunLight.shadow.camera.far = 150;
+sunLight.shadow.camera.updateProjectionMatrix();
+
+const subtitleStyle = document.createElement("style");
+subtitleStyle.textContent = `
+#dialogue-box {
+  bottom: max(82px, env(safe-area-inset-bottom) + 74px) !important;
+  width:min(540px,76vw) !important; padding:7px 12px 8px !important;
+  background:rgba(12,9,6,.50) !important; border:1px solid rgba(255,210,122,.38) !important;
+  border-radius:7px !important; box-shadow:0 5px 18px rgba(0,0,0,.32) !important;
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+}
+#dialogue-box .dialogue-msg {font-size:clamp(11px,1.15vw,13px)!important;line-height:1.35!important;margin-top:2px!important;text-shadow:0 1px 3px #000}
+#dialogue-box .speaker-name {font-size:10px!important;letter-spacing:.5px}
+#dialogue-box .btn-speak-mini {font-size:10px;padding:2px 6px}
+#dialogue-box .subtitle-close {background:transparent;border:0;color:#fff;font-size:19px;line-height:18px;padding:0 3px;cursor:pointer}
+#subtitle-reopen {position:fixed;right:14px;bottom:94px;z-index:190;background:rgba(12,9,6,.55);color:#ffe0a0;border:1px solid rgba(255,210,122,.45);border-radius:18px;padding:7px 11px;font-size:11px;display:none;backdrop-filter:blur(7px);cursor:pointer}
+#subtitle-reopen.visible {display:block}
+.mission-panel {background:rgba(12,9,6,.56)!important;backdrop-filter:blur(7px);padding:6px 9px!important;max-width:310px!important}
+.objective-text {font-size:12px!important}
+`;
+document.head.appendChild(subtitleStyle);
+const subtitleReopen = document.createElement("button");
+subtitleReopen.id = "subtitle-reopen";
+subtitleReopen.type = "button";
+subtitleReopen.textContent = "▤ SUBTITLES";
+document.body.appendChild(subtitleReopen);
+let subtitlesDismissed = false;
+const subtitleClose = document.createElement("button");
+subtitleClose.className = "subtitle-close";
+subtitleClose.type = "button";
+subtitleClose.setAttribute("aria-label","Hide subtitles");
+subtitleClose.textContent = "×";
+document.querySelector("#dialogue-box .dialogue-header").appendChild(subtitleClose);
+subtitleClose.addEventListener("click", () => {
+  subtitlesDismissed = true;
+  $("dialogue-box").classList.add("hidden");
+  subtitleReopen.classList.add("visible");
+});
+subtitleReopen.addEventListener("click", () => {
+  subtitlesDismissed = false;
+  subtitleReopen.classList.remove("visible");
+  $("dialogue-box").classList.remove("hidden");
+});
+const originalShowDialogue = showDialogue;
+showDialogue = function(speaker,msg,duration) {
+  if (subtitlesDismissed) return;
+  subtitleReopen.classList.remove("visible");
+  originalShowDialogue(speaker,msg,duration);
+};
+
+/* All new architecture uses cached shared materials and modest geometry counts. */
+const archMat = {
+  wall:new THREE.MeshStandardMaterial({color:0xe8e0d1,roughness:.82}),
+  trim:new THREE.MeshStandardMaterial({color:0x9b7654,roughness:.72}),
+  wood:new THREE.MeshStandardMaterial({color:0x59351a,roughness:.65}),
+  glass:new THREE.MeshPhysicalMaterial({color:0x8ebbd0,roughness:.16,metalness:.08,transparent:true,opacity:.38,side:THREE.DoubleSide}),
+  iron:new THREE.MeshStandardMaterial({color:0x303942,metalness:.72,roughness:.38}),
+  desk:new THREE.MeshStandardMaterial({color:0x80552f,roughness:.72}),
+  blackboard:new THREE.MeshStandardMaterial({color:0x183a2c,roughness:.95}),
+  switch:new THREE.MeshStandardMaterial({color:0xd8d1bf,roughness:.55}),
+  tubeOn:new THREE.MeshStandardMaterial({color:0xfff1c8,emissive:0xffd47a,emissiveIntensity:1.4}),
+  tubeOff:new THREE.MeshStandardMaterial({color:0x8a887f,emissive:0x171717,emissiveIntensity:.05}),
+  metal:new THREE.MeshStandardMaterial({color:0x444d56,metalness:.68,roughness:.36})
+};
+function addArchBox(parent,geo,mat,x,y,z,cast=true,receive=true) {
+  const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.castShadow=cast; m.receiveShadow=receive;
+  m.material=mat; parent.add(m); return m;
+}
+function addRoomLight(parent,x,y,z) {
+  const light=new THREE.PointLight(0xffe5b2,1.5,13,1.7); light.position.set(x,y,z); parent.add(light); return light;
+}
+const roomLights=[], interactables=[], animatedDoors=[], studentNPCs=[];
+function addDoor({x,y,z,width=1.35,height=2.55,axis="z",label="Door",openAngle=-1.18,doorMat=archMat.wood}) {
+  const hinge=new THREE.Group(); hinge.position.set(x-width/2,y-height/2,z); scene.add(hinge);
+  const leaf=addArchBox(hinge,new THREE.BoxGeometry(width,height,.11),doorMat,width/2,height/2,0);
+  addArchBox(leaf,new THREE.BoxGeometry(width*.72,height*.34,.025),archMat.trim,0,-height*.25,.07);
+  const knob=addArchBox(leaf,new THREE.SphereGeometry(.055,10,8),archMat.iron,width*.39,0,.11);
+  const frame=new THREE.Group(); frame.position.set(x,y-height/2,z); scene.add(frame);
+  addArchBox(frame,new THREE.BoxGeometry(width+.16,.12,.22),archMat.trim,0,height/2,0);
+  addArchBox(frame,new THREE.BoxGeometry(.12,height,.22),archMat.trim,-width/2,0,0);
+  addArchBox(frame,new THREE.BoxGeometry(.12,height,.22),archMat.trim,width/2,0,0);
+  const col={minX:x-width/2-.05,maxX:x+width/2+.05,minY:y-height/2,maxY:y+height/2,minZ:z-.14,maxZ:z+.14};
+  colliders.push(col);
+  const d={hinge,leaf,collider:col,x,y,z,width,axis,open:false,target:0,openAngle,label};
+  animatedDoors.push(d);
+  interactables.push({x,y:y-height/2+.9,z,kind:"door",label,action:()=>{d.open=!d.open;d.target=d.open?openAngle:0;sfx.tone(d.open?420:260,"triangle",.09,.07);}});
+  return d;
+}
+function addWindow({x,y,z,width=2.2,height=1.35}) {
+  // Recessed frame, two operable casement leaves, glass and safety grille.
+  const frame=new THREE.Group(); frame.position.set(x,y,z); scene.add(frame);
+  addArchBox(frame,new THREE.BoxGeometry(width+.18,.12,.22),archMat.trim,0,height/2,0);
+  addArchBox(frame,new THREE.BoxGeometry(width+.18,.12,.22),archMat.trim,0,-height/2,0);
+  addArchBox(frame,new THREE.BoxGeometry(.12,height,.22),archMat.trim,-width/2,0,0);
+  addArchBox(frame,new THREE.BoxGeometry(.12,height,.22),archMat.trim,width/2,0,0);
+  const leaves=[];
+  for(const side of [-1,1]) {
+    const g=new THREE.Group(); g.position.x=side*width/2; frame.add(g);
+    const pane=addArchBox(g,new THREE.BoxGeometry(width/2-.06,height-.08,.055),archMat.glass, -side*(width/4-.03),0,0,false,true);
+    addArchBox(g,new THREE.BoxGeometry(.055,height-.08,.08),archMat.wood,-side*(width/4-.03),0,.045);
+    leaves.push({g,side});
+  }
+  for(let i=1;i<=3;i++) addArchBox(frame,new THREE.BoxGeometry(.035,height-.12,.06),archMat.iron, -width/2+i*width/4,0,.09,false,false);
+  const w={x,y,z,leaves,open:false}; interactables.push({x,y,z,kind:"window",label:"Casement window",action:()=>{w.open=!w.open;sfx.tone(w.open?520:300,"triangle",.08,.06);}});
+  windowObjects.push(w);
+}
+const windowObjects=[];
+function addLightSwitch(x,y,z,lightSet,label="Room lights") {
+  const sw=addArchBox(scene,new THREE.BoxGeometry(.22,.28,.07),archMat.switch,x,y,z,false,false);
+  const rocker=addArchBox(sw,new THREE.BoxGeometry(.08,.14,.045),archMat.iron,0,0,.055,false,false);
+  interactables.push({x,y,z,kind:"switch",label,action:()=>{
+    const on=!lightSet.on; lightSet.on=on;
+    lightSet.lights.forEach(l=>l.visible=on);
+    lightSet.tubes.forEach(t=>t.material=on?archMat.tubeOn:archMat.tubeOff);
+    rocker.rotation.x=on?-.22:.22;
+    sfx.tone(on?780:330,"sine",.07,.055);
+  }});
+  return sw;
+}
+function makeRoomShell(x,z,w,d,y=0,h=3.9,frontOpen=false) {
+  // Floors, ceiling and three perimeter walls; front wall is split around the doorway.
+  addArchBox(scene,new THREE.BoxGeometry(w,.18,d),archMat.trim,x,y-.09,z);
+  addArchBox(scene,new THREE.BoxGeometry(w,.16,d),archMat.wall,x,y+h,z,false,true);
+  addArchBox(scene,new THREE.BoxGeometry(.18,h,d),archMat.wall,x-w/2,y+h/2,z);
+  addArchBox(scene,new THREE.BoxGeometry(.18,h,d),archMat.wall,x+w/2,y+h/2,z);
+  addBoxCollider(x-w/2,y+h/2,z,.18,h,d); addBoxCollider(x+w/2,y+h/2,z,.18,h,d);
+  addArchBox(scene,new THREE.BoxGeometry(w,h,.18),archMat.wall,x,y+h/2,z+d/2);
+  addBoxCollider(x,y+h/2,z+d/2,w,h,.18);
+  if(frontOpen) {
+    const side=(w-1.55)/2;
+    addArchBox(scene,new THREE.BoxGeometry(side,h,.18),archMat.wall,x-w/2+side/2,y+h/2,z-d/2);
+    addArchBox(scene,new THREE.BoxGeometry(side,h,.18),archMat.wall,x+w/2-side/2,y+h/2,z-d/2);
+    addBoxCollider(x-w/2+side/2,y+h/2,z-d/2,side,h,.18);
+    addBoxCollider(x+w/2-side/2,y+h/2,z-d/2,side,h,.18);
+  } else { addArchBox(scene,new THREE.BoxGeometry(w,h,.18),archMat.wall,x,y+h/2,z-d/2); addBoxCollider(x,y+h/2,z-d/2,w,h,.18); }
+}
+function createElectronicsLab() {
+  // Existing west-wing shell is retained; close its rear wall and finish the ceiling.
+  addArchBox(scene,new THREE.BoxGeometry(8.8,4.2,.18),archMat.wall,-25.6,2.1,24.0,true,true);
+  addBoxCollider(-25.6,2.1,24.0,8.8,4.2,.18);
+  addArchBox(scene,new THREE.BoxGeometry(8.8,.18,14),archMat.trim,-25.6,3.98,17,false,true);
+  addArchBox(scene,new THREE.BoxGeometry(8.8,.16,14),archMat.wall,-25.6,4.36,17,false,true);
+  // Front entrance is left open by the split wall added to the base building.
+  addDoor({x:-25.5,y:2.55,z:10.05,width:1.55,height:2.65,label:"Electronics Lab entrance",openAngle:-1.35});
+  // Workbenches with equipment arranged along both sides.
+  for(let row=0;row<2;row++) {
+    const bz=13.3+row*5.0;
+    addArchBox(scene,new THREE.BoxGeometry(7.3,.16,1.15),archMat.desk,-25.6,.92,bz);
+    for(let i=0;i<4;i++) {
+      const bx=-28.25+i*1.75;
+      addArchBox(scene,new THREE.BoxGeometry(.95,.5,.52),archMat.metal,bx,1.25,bz-.12);
+      const screen=addArchBox(scene,new THREE.BoxGeometry(.66,.42,.045),archMat.blackboard,bx,1.62,bz-.28,false,false);
+      addArchBox(scene,new THREE.BoxGeometry(.48,.025,.025),archMat.tubeOn,bx,1.62,bz-.245,false,false);
+      addArchBox(scene,new THREE.CylinderGeometry(.035,.035,.22,8),archMat.iron,bx,1.1,bz+.24,false,false);
+    }
+  }
+  // Soldering stations, component racks and wall whiteboard.
+  for(let i=0;i<3;i++) {
+    addArchBox(scene,new THREE.BoxGeometry(.28,.34,.28),archMat.iron,-29.2,1.18,14+i*2.4);
+    addArchBox(scene,new THREE.CylinderGeometry(.025,.04,.38,8),archMat.trim,-29.2,1.52,14+i*2.4);
+  }
+  addArchBox(scene,new THREE.BoxGeometry(2.6,1.25,.08),archMat.switch,-25.5,2.55,23.88,false,false);
+  addArchBox(scene,new THREE.BoxGeometry(2.45,1.1,.035),new THREE.MeshStandardMaterial({color:0xf4f1e8}),-25.5,2.55,23.82,false,false);
+  const labSet={on:true,lights:[],tubes:[]};
+  for(let i=0;i<3;i++) {
+    const x=-28+i*2.4;
+    const tube=addArchBox(scene,new THREE.BoxGeometry(1.8,.07,.12),archMat.tubeOn,x,3.72,15+i*3,false,false);
+    labSet.tubes.push(tube); const l=addRoomLight(scene,x,3.5,15+i*3); labSet.lights.push(l);
+  }
+  roomLights.push(labSet);
+  addLightSwitch(-26.45,1.45,10.18,labSet,"Electronics Lab light switch");
+  addLightSwitch(-29.7,1.45,10.18,labSet,"Electronics Lab interior switch");
+}
+function createClassroom(x,z,y=0,firstFloor=false) {
+  const h=3.75, w=8.4, d=8.8;
+  // Three-sided interior fit-out with an open corridor doorway.
+  makeRoomShell(x,z,w,d,y,h,true);
+  addDoor({x,y:y+2.55,z:z-d/2,width:1.45,height:2.55,label:firstFloor?"First-floor classroom":"Classroom"});
+  addArchBox(scene,new THREE.BoxGeometry(3.3,1.45,.08),archMat.blackboard,x,y+2.55,z-d/2+.16,false,false);
+  addArchBox(scene,new THREE.BoxGeometry(3.5,.12,.18),archMat.trim,x,y+1.8,z-d/2+.12,false,false);
+  // desks and paired bench rows
+  for(let r=0;r<3;r++) for(let c=0;c<3;c++) {
+    const dx=x-2.65+c*2.65, dz=z-2.2+r*2.15;
+    addArchBox(scene,new THREE.BoxGeometry(1.45,.12,.62),archMat.desk,dx,y+.92,dz);
+    for(const legX of [-.58,.58]) addArchBox(scene,new THREE.BoxGeometry(.07,.82,.07),archMat.iron,dx+legX,y+.43,dz);
+    addArchBox(scene,new THREE.BoxGeometry(1.5,.16,.34),archMat.desk,dx,y+.52,dz+.56);
+  }
+  const set={on:true,lights:[],tubes:[]};
+  for(let i=0;i<2;i++) {
+    const tx=x-1.8+i*3.6;
+    set.tubes.push(addArchBox(scene,new THREE.BoxGeometry(2.1,.06,.12),archMat.tubeOn,tx,y+3.45,z,false,false));
+    set.lights.push(addRoomLight(scene,tx,y+3.25,z));
+  }
+  roomLights.push(set);
+  addLightSwitch(x-1.05,y+1.4,z-d/2-.16,set,"Classroom light switch");
+  // Student characters are seated low behind the desk edge; their breathing/head motion is updated per frame.
+  for(let i=0;i<6;i++) {
+    const sx=x-2.55+(i%3)*2.55, sz=z-2.25+Math.floor(i/3)*2.1;
+    const npc=createHumanCharacter({shirtColor:[0xddd6c5,0xc9d8e2,0xe5d1b7][i%3],pantColor:0x26303a,label:""});
+    npc.root.position.set(sx,y,sz+.52); npc.root.scale.setScalar(.82);
+    npc.root.rotation.y=Math.PI;
+    studentNPCs.push({npc,baseY:y,phase:i*1.7,seat:true});
+  }
+}
+function buildInteriorUpgrade() {
+  createElectronicsLab();
+  createClassroom(-8.5,-18,0,false);
+  createClassroom(8.5,-18,0,false);
+  createClassroom(-8.5,-18,4.4,true);
+  createClassroom(8.5,-18,4.4,true);
+  // Rectangular balcony access door from the first-floor corridor.
+  addDoor({x:-15,y:6.95,z:-14.0,width:1.5,height:2.55,label:"Balcony access",openAngle:1.22});
+  // Upper corridor parapets close exposed edges around the stair opening.
+  addArchBox(scene,new THREE.BoxGeometry(7.4,1.05,.18),archMat.wall,25.2,4.95,-13.65);
+  addArchBox(scene,new THREE.BoxGeometry(.18,1.05,6.8),archMat.wall,21.45,4.95,-17.0);
+  addArchBox(scene,new THREE.BoxGeometry(.18,1.05,6.8),archMat.wall,17.35,4.95,-17.0);
+  // Casement windows at the front facade, ground and first levels.
+  for(const wx of [-20,-8,8,20]) {
+    addWindow({x:wx,y:2.45,z:-23.55,width:2.15,height:1.35});
+    addWindow({x:wx,y:6.65,z:-23.55,width:2.15,height:1.35});
+  }
+  // Hinged classroom doors, two levels.
+  for(const dx of [-18,-5,5,18]) {
+    addDoor({x:dx,y:2.65,z:-23.62,width:1.35,height:2.5,label:"Ground-floor classroom"});
+    addDoor({x:dx,y:6.85,z:-23.62,width:1.35,height:2.5,label:"First-floor classroom"});
+  }
+  // Teaching scene: Rafeek Sirajudeen in front of the board, facing the class.
+  if(rafeekSirNPC) {
+    rafeekSirNPC.root.position.set(-2.1,0,-19.9);
+    rafeekSirNPC.root.rotation.y=Math.PI;
+    rafeekSirNPC.teaching=true;
+  }
+}
+const _buildCampusWorld = buildCampusWorld;
+buildCampusWorld = function() { _buildCampusWorld(); buildInteriorUpgrade(); };
+
+const _initCharsEnhanced = initCharactersAndNPCs;
+initCharactersAndNPCs = function() {
+  _initCharsEnhanced();
+  // Ensure teacher pose/placement is correct after NPC creation.
+  if(rafeekSirNPC) { rafeekSirNPC.root.position.set(-2.1,0,-19.9); rafeekSirNPC.root.rotation.y=Math.PI; rafeekSirNPC.teaching=true; }
+};
+function nearestInteractable() {
+  let best=null,dist=2.15;
+  for(const item of interactables) {
+    const d=Math.hypot(playerState.x-item.x,playerState.z-item.z);
+    if(d<dist && Math.abs(playerState.y-(item.y||0))<2.5) {best=item;dist=d;}
+  }
+  return best;
+}
+const _triggerInteractionEnhanced=triggerInteraction;
+triggerInteraction=function() {
+  const item=nearestInteractable();
+  if(item) {
+    item.action();
+    showDialogue("INTERACT",item.label+" — "+(item.kind==="switch"?"ലൈറ്റ് ടോഗിൾ ചെയ്തു":item.kind==="window"?"ജനൽ തുറക്കുക / അടയ്ക്കുക":"വാതിൽ തുറക്കുക / അടയ്ക്കുക"),1800);
+    return;
+  }
+  _triggerInteractionEnhanced();
+};
+// Add a subtle proximity hint without expensive raycasting.
+const interactHint=document.createElement("div");
+interactHint.style.cssText="position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:180;color:#ffe0a0;background:rgba(10,8,5,.62);border:1px solid rgba(255,210,122,.35);border-radius:18px;padding:5px 10px;font:700 11px Rajdhani,sans-serif;display:none;pointer-events:none";
+document.body.appendChild(interactHint);
+
+const _animateEnhanced=animate;
+animate=function(now) {
+  _animateEnhanced(now);
+  if(gameRunning) {
+    const item=nearestInteractable();
+    interactHint.style.display=item?"block":"none";
+    if(item) interactHint.textContent="E  /  INTERACT  ·  "+item.label;
+  } else interactHint.style.display="none";
+  const dt=Math.min((now-(animate._last||now))/1000,.05); animate._last=now;
+  for(const d of animatedDoors) {
+    const delta=d.target-d.hinge.rotation.y;
+    d.hinge.rotation.y += delta*Math.min(1,dt*5.5);
+    // Rotating door leaf collider follows its swept AABB; when fully open the passage is clear.
+    const a=d.hinge.rotation.y, w=d.width, cx=d.x-d.width/2, cz=d.z;
+    const ex=cx+Math.cos(a)*w, ez=cz-Math.sin(a)*w;
+    const minX=Math.min(cx,ex),maxX=Math.max(cx,ex),minZ=Math.min(cz,ez),maxZ=Math.max(cz,ez);
+    const pad=d.open?.12:.10;
+    d.collider.minX=minX-pad; d.collider.maxX=maxX+pad;
+    d.collider.minZ=minZ-pad; d.collider.maxZ=maxZ+pad;
+    if(Math.abs(delta)<.025 && d.open) { d.collider.minX=d.x-0.05; d.collider.maxX=d.x+0.05; d.collider.minZ=d.z-.06; d.collider.maxZ=d.z+.06; }
+  }
+  for(const w of windowObjects) w.leaves.forEach(({g,side})=>{
+    const target=w.open?side*.78:0; g.rotation.y+=(target-g.rotation.y)*Math.min(1,dt*4);
+  });
+  for(const st of studentNPCs) {
+    const n=st.npc, t=now*.001+st.phase;
+    n.upperBody.position.y=.88+Math.sin(t*1.35)*.018;
+    n.head.rotation.x=Math.sin(t*.75)*.045;
+    n.leftArm.rotation.x=-.10+Math.sin(t*.9)*.025;
+    n.rightArm.rotation.x=-.12+Math.sin(t*1.05+1)*.035;
+  }
+  if(rafeekSirNPC && rafeekSirNPC.teaching) {
+    const t=now*.001;
+    rafeekSirNPC.rightArm.rotation.x=-.45+Math.sin(t*1.8)*.28;
+    rafeekSirNPC.rightArm.rotation.z=-.18+Math.sin(t*1.1)*.08;
+    rafeekSirNPC.head.rotation.x=Math.sin(t*.8)*.035;
+  }
+};
 
 bootEngine();
 </script>
