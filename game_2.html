@@ -198,7 +198,7 @@
     background: rgba(224, 160, 48, 0.22);
   }
 
-  /* Top HUD Bar */
+  /* Top HUD Bar (Cleared below Portal Back/Fullscreen Bar & Semi-Transparent) */
   #hud-layer {
     position: fixed;
     inset: 0;
@@ -208,40 +208,42 @@
 
   .top-hud {
     position: absolute;
-    top: 10px;
-    left: 12px;
-    right: 12px;
+    top: 46px;
+    left: 10px;
+    right: 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
     pointer-events: none;
   }
 
   .hud-pill {
-    background: rgba(23, 18, 12, 0.9);
-    border: 1px solid var(--border-gold);
-    padding: 6px 12px;
+    background: rgba(23, 18, 12, 0.48);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    border: 1px solid rgba(224, 160, 48, 0.35);
+    padding: 4px 9px;
     border-radius: 6px;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     pointer-events: auto;
   }
 
   .player-tag {
     color: var(--gold-bright);
     font-weight: 700;
-    font-size: 14px;
+    font-size: 12px;
   }
 
   .timer-display {
     font-family: 'Barlow Condensed', sans-serif;
-    font-size: 22px;
+    font-size: 19px;
     font-weight: 800;
     color: var(--gold-bright);
     letter-spacing: 1px;
-    min-width: 72px;
+    min-width: 64px;
     text-align: center;
   }
   .timer-penalty {
@@ -253,47 +255,50 @@
     100% { transform: scale(1); }
   }
 
-  /* Mission Banner */
+  /* Compact Semi-Transparent Mission Banner */
   .mission-panel {
     position: absolute;
-    top: 62px;
-    left: 12px;
-    max-width: 360px;
-    background: rgba(23, 18, 12, 0.9);
+    top: 102px;
+    left: 10px;
+    max-width: 245px;
+    background: rgba(23, 18, 12, 0.44);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
     border-left: 3px solid var(--gold-main);
-    border-top: 1px solid var(--border-gold);
-    border-right: 1px solid var(--border-gold);
-    border-bottom: 1px solid var(--border-gold);
-    padding: 8px 12px;
+    border-top: 1px solid rgba(224, 160, 48, 0.28);
+    border-right: 1px solid rgba(224, 160, 48, 0.28);
+    border-bottom: 1px solid rgba(224, 160, 48, 0.28);
+    padding: 5px 8px;
     border-radius: 0 6px 6px 0;
     pointer-events: auto;
   }
   .chapter-label {
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 800;
     color: var(--gold-main);
-    letter-spacing: 0.8px;
+    letter-spacing: 0.5px;
   }
   .objective-text {
-    font-size: 13px;
+    font-size: 11px;
     font-weight: 600;
     color: var(--text-light);
-    margin-top: 3px;
-    line-height: 1.38;
+    margin-top: 2px;
+    line-height: 1.3;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.85);
   }
   .status-chips {
     display: flex;
-    gap: 5px;
-    margin-top: 6px;
+    gap: 4px;
+    margin-top: 4px;
     flex-wrap: wrap;
   }
   .chip {
-    font-size: 10px;
+    font-size: 9px;
     font-weight: 700;
-    padding: 2px 7px;
+    padding: 1px 5px;
     border-radius: 4px;
-    background: #0c0906;
-    border: 1px solid var(--border-gold);
+    background: rgba(12, 9, 6, 0.55);
+    border: 1px solid rgba(224, 160, 48, 0.3);
     color: var(--text-muted);
   }
   .chip.active {
@@ -304,15 +309,17 @@
   /* Dialogue Toast */
   #dialogue-box {
     position: absolute;
-    bottom: 88px;
+    bottom: 84px;
     left: 50%;
     transform: translateX(-50%);
-    width: min(580px, 86vw);
-    background: rgba(23, 18, 12, 0.96);
-    border: 1px solid var(--gold-main);
+    width: min(520px, 76vw);
+    background: rgba(23, 18, 12, 0.52);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgba(224, 160, 48, 0.42);
     border-radius: 8px;
-    padding: 10px 14px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.8);
+    padding: 7px 12px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.45);
     pointer-events: auto;
   }
   .dialogue-header {
@@ -322,52 +329,55 @@
     gap: 8px;
   }
   .speaker-name {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 800;
     color: var(--gold-bright);
-    letter-spacing: 0.8px;
+    letter-spacing: 0.6px;
   }
   .btn-speak-mini {
     background: rgba(224, 160, 48, 0.16);
-    border: 1px solid var(--gold-main);
+    border: 1px solid rgba(224, 160, 48, 0.5);
     color: var(--gold-bright);
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 700;
-    padding: 2px 8px;
+    padding: 2px 6px;
     border-radius: 4px;
     cursor: pointer;
   }
   .dialogue-msg {
-    font-size: 14px;
+    font-size: 12px;
     color: var(--text-light);
-    margin-top: 4px;
-    line-height: 1.42;
+    margin-top: 3px;
+    line-height: 1.36;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.9);
   }
 
   /* Stealth Alert Meter */
   #stealth-bar-wrap {
     position: absolute;
-    top: 62px;
-    right: 12px;
-    width: 165px;
-    background: rgba(23, 18, 12, 0.9);
-    border: 1px solid var(--border-gold);
-    padding: 6px 10px;
+    top: 102px;
+    right: 10px;
+    width: 142px;
+    background: rgba(23, 18, 12, 0.45);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    border: 1px solid rgba(224, 160, 48, 0.3);
+    padding: 5px 8px;
     border-radius: 6px;
   }
   .stealth-label {
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 700;
     display: flex;
     justify-content: space-between;
-    color: var(--text-muted);
+    color: var(--text-light);
   }
   .stealth-track {
     width: 100%;
-    height: 6px;
-    background: #0c0906;
+    height: 5px;
+    background: rgba(12, 9, 6, 0.65);
     border-radius: 4px;
-    margin-top: 4px;
+    margin-top: 3px;
     overflow: hidden;
   }
   #stealth-fill {
@@ -377,7 +387,7 @@
     transition: width 0.1s, background 0.15s;
   }
 
-  /* Touch Controls Layer */
+  /* Touch Controls Layer (Low Opacity for Clear Screen Visibility) */
   #touch-controls {
     position: fixed;
     inset: 0;
@@ -387,77 +397,80 @@
 
   #joystick-zone {
     position: absolute;
-    left: 20px;
-    bottom: 20px;
-    width: 126px;
-    height: 126px;
+    left: 16px;
+    bottom: 16px;
+    width: 112px;
+    height: 112px;
     border-radius: 50%;
-    background: rgba(23, 18, 12, 0.5);
-    border: 2px solid rgba(224, 160, 48, 0.45);
+    background: rgba(23, 18, 12, 0.28);
+    border: 1.5px solid rgba(224, 160, 48, 0.36);
     pointer-events: auto;
     display: flex;
     align-items: center;
     justify-content: center;
   }
   #joystick-knob {
-    width: 50px;
-    height: 50px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
-    background: radial-gradient(circle, var(--gold-bright), var(--gold-main));
-    box-shadow: 0 0 14px rgba(224, 160, 48, 0.6);
+    background: radial-gradient(circle, rgba(255, 210, 122, 0.78), rgba(224, 160, 48, 0.58));
+    box-shadow: 0 0 10px rgba(224, 160, 48, 0.35);
   }
 
   #camera-touch-zone {
     position: absolute;
-    top: 56px;
+    top: 96px;
     right: 0;
     width: 52vw;
-    height: calc(100vh - 56px);
+    height: calc(100vh - 96px);
     pointer-events: auto;
     z-index: 140;
   }
 
   .action-cluster {
     position: absolute;
-    right: 20px;
-    bottom: 20px;
+    right: 16px;
+    bottom: 18px;
     display: grid;
-    grid-template-columns: repeat(2, 66px);
-    gap: 10px;
+    grid-template-columns: repeat(2, 58px);
+    gap: 12px;
     pointer-events: auto;
     z-index: 160;
   }
   .touch-btn {
-    width: 66px;
-    height: 66px;
+    width: 58px;
+    height: 58px;
     border-radius: 50%;
-    background: rgba(23, 18, 12, 0.9);
-    border: 2px solid var(--gold-main);
+    background: rgba(23, 18, 12, 0.38);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 1.5px solid rgba(224, 160, 48, 0.52);
     color: var(--gold-bright);
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 800;
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 4px;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.65);
+    padding: 3px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+    text-shadow: 0 1px 2px #000;
   }
   .touch-btn:active, .touch-btn.pressed {
-    background: var(--gold-main);
+    background: rgba(224, 160, 48, 0.78);
     color: #0c0906;
     transform: scale(0.93);
   }
   .touch-btn.primary {
-    border-color: var(--gold-bright);
-    background: rgba(224, 160, 48, 0.24);
+    border-color: rgba(255, 210, 122, 0.7);
+    background: rgba(224, 160, 48, 0.22);
   }
 
-  /* Gadget Dock */
+  /* Gadget Dock (Positioned with clear separation from right action cluster) */
   .gadget-dock {
     position: absolute;
     bottom: 12px;
-    left: 50%;
+    left: 44%;
     transform: translateX(-50%);
     display: flex;
     gap: 6px;
@@ -465,17 +478,46 @@
     z-index: 160;
   }
   .gadget-btn {
-    background: rgba(23, 18, 12, 0.92);
-    border: 1px solid var(--border-gold);
+    background: rgba(23, 18, 12, 0.44);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 1px solid rgba(224, 160, 48, 0.38);
     color: var(--text-light);
-    padding: 6px 9px;
+    padding: 5px 8px;
     border-radius: 6px;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 700;
     cursor: pointer;
     display: flex;
     align-items: center;
     gap: 4px;
+    text-shadow: 0 1px 2px #000;
+  }
+
+  /* Settings & Graphics Tab Switcher */
+  .modal-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border-gold);
+    padding-bottom: 8px;
+  }
+  .modal-tab-btn {
+    flex: 1;
+    background: #0c0906;
+    border: 1px solid var(--border-gold);
+    color: var(--text-muted);
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .modal-tab-btn.active {
+    background: linear-gradient(135deg, var(--gold-main), #b97d1c);
+    color: #0c0906;
+    border-color: var(--gold-bright);
   }
   .gadget-btn span.key-hint {
     background: var(--border-gold);
@@ -651,7 +693,7 @@
     <div style="font-size:12px; color:var(--text-muted); background:#0c0906; padding:9px; border-radius:6px; border:1px solid var(--border-gold); margin-bottom:16px; line-height:1.45;">
       <b>നിയന്ത്രണങ്ങൾ:</b> ഇടത് ജോയ്സ്റ്റിക് / WASD (നടക്കാൻ) &bull; സ്ക്രീനിൽ സ്വൈപ്പ് ചെയ്യുക (ചുറ്റും നോക്കാൻ) &bull; കുനിയുക (C) &bull; ചാടുക (Space) &bull; സംസാരിക്കുക/എടുക്കുക (E)
     </div>
-    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;"><button id="btn-start-mission" class="btn-gold">കളി തുടങ്ങാം</button><button id="btn-open-gfx-start" class="btn-outline" style="padding:10px 16px; font-size:14px;">⚙️ ഗ്രാഫിക്സ് / FPS</button></div>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;"><button id="btn-start-mission" class="btn-gold">കളി തുടങ്ങാം</button><button id="btn-open-gfx-start" class="btn-outline" style="padding:10px 16px; font-size:14px;">⚙️ Settings / Graphics</button></div>
   </div>
 </div>
 
@@ -704,47 +746,90 @@
 </div>
 
 
-<!-- BGMI-Style Graphics & FPS Settings Modal -->
+<!-- Tabbed Settings & Graphics Modal -->
 <div id="graphics-modal" class="overlay-screen hidden" style="z-index: 650;">
   <div class="modal-card">
-    <div class="klm-badge">BGMI-STYLE DISPLAY &amp; PERFORMANCE</div>
-    <div class="game-title" style="font-size:24px; margin-bottom:12px;">ഗ്രാഫിക്സ് &amp; FPS സെറ്റിംഗ്സ്</div>
+    <div class="klm-badge">KLM ESPORTS &bull; GAME MENU</div>
+    <div class="modal-tabs">
+      <button class="modal-tab-btn active" id="tab-btn-settings">⚙️ Settings (സെറ്റിംഗ്സ്)</button>
+      <button class="modal-tab-btn" id="tab-btn-graphics">🎮 Graphics (ഗ്രാഫിക്സ്)</button>
+    </div>
 
-    <div class="settings-group">
-      <div class="settings-label">
-        <span>ഗ്രാഫിക്സ് (Graphics Quality)</span>
-        <span id="gfx-desc-tag" style="font-size:11px; color:var(--success);">4GB RAM / Smooth</span>
+    <!-- TAB 1: SETTINGS (Sound, Touch Controls, Camera View) -->
+    <div id="tab-pane-settings">
+      <div class="settings-group">
+        <div class="settings-label">
+          <span>ശബ്ദ വായന (Voice &amp; Audio)</span>
+          <span style="font-size:11px; color:var(--gold-bright);">മലയാളം ശബ്ദം</span>
+        </div>
+        <div class="pill-row two-col">
+          <button id="btn-voice-toggle" class="seg-btn selected">ശബ്ദം: ഓൺ (ON)</button>
+          <button id="btn-voice-off" class="seg-btn">ശബ്ദം: ഓഫ് (OFF)</button>
+        </div>
       </div>
-      <div class="pill-row" id="gfx-quality-row" style="grid-template-columns: repeat(5, 1fr);">
-        <button class="seg-btn" data-val="supersmooth">Super Smooth<br><span style="font-size:10px;">സൂപ്പർ സ്മൂത്ത്</span></button>
-        <button class="seg-btn" data-val="smooth">Smooth<br><span style="font-size:10px;">സ്മൂത്ത്</span></button>
-        <button class="seg-btn selected" data-val="balanced">Balanced<br><span style="font-size:10px;">ബാലൻസ്ഡ്</span></button>
-        <button class="seg-btn" data-val="hd">HD<br><span style="font-size:10px;">ഹൈ</span></button>
-        <button class="seg-btn" data-val="hdr">HDR<br><span style="font-size:10px;">അൾട്രാ</span></button>
+
+      <div class="settings-group">
+        <div class="settings-label">
+          <span>ടച്ച് കൺട്രോളുകൾ (Touch Controls)</span>
+          <span style="font-size:11px; color:var(--text-muted);">മൊബൈൽ / ടാബ്</span>
+        </div>
+        <div class="pill-row" style="grid-template-columns: repeat(3, 1fr);" id="touch-mode-row">
+          <button class="seg-btn selected" data-touch="AUTO">ഓട്ടോ (Auto)</button>
+          <button class="seg-btn" data-touch="ON">ഓൺ (On)</button>
+          <button class="seg-btn" data-touch="OFF">ഓഫ് (Off)</button>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-label">
+          <span>ക്യാമറ വ്യൂ (Camera Mode)</span>
+          <span style="font-size:11px; color:var(--text-muted);">TPP / FPP</span>
+        </div>
+        <div class="pill-row two-col" id="cam-mode-row">
+          <button class="seg-btn selected" data-cam="3RD">3RD Person (TPP)</button>
+          <button class="seg-btn" data-cam="1ST">1ST Person (FPP)</button>
+        </div>
       </div>
     </div>
 
-    <div class="settings-group">
-      <div class="settings-label">
-        <span>ഫ്രെയിം റേറ്റ് (Frame Rate / FPS)</span>
-        <span id="fps-desc-tag" style="font-size:11px; color:var(--gold-bright);">60 FPS Target</span>
+    <!-- TAB 2: GRAPHICS (Quality, FPS, Shadows) -->
+    <div id="tab-pane-graphics" class="hidden">
+      <div class="settings-group">
+        <div class="settings-label">
+          <span>ഗ്രാഫിക്സ് (Graphics Quality)</span>
+          <span id="gfx-desc-tag" style="font-size:11px; color:var(--success);">4GB RAM / Smooth</span>
+        </div>
+        <div class="pill-row" id="gfx-quality-row" style="grid-template-columns: repeat(5, 1fr);">
+          <button class="seg-btn" data-val="supersmooth">Super Smooth<br><span style="font-size:10px;">സൂപ്പർ സ്മൂത്ത്</span></button>
+          <button class="seg-btn" data-val="smooth">Smooth<br><span style="font-size:10px;">സ്മൂത്ത്</span></button>
+          <button class="seg-btn selected" data-val="balanced">Balanced<br><span style="font-size:10px;">ബാലൻസ്ഡ്</span></button>
+          <button class="seg-btn" data-val="hd">HD<br><span style="font-size:10px;">ഹൈ</span></button>
+          <button class="seg-btn" data-val="hdr">HDR<br><span style="font-size:10px;">അൾട്രാ</span></button>
+        </div>
       </div>
-      <div class="pill-row" id="fps-limit-row">
-        <button class="seg-btn" data-val="30">Low<br><span style="font-size:10px;">30 FPS</span></button>
-        <button class="seg-btn" data-val="40">Medium<br><span style="font-size:10px;">40 FPS</span></button>
-        <button class="seg-btn selected" data-val="60">High<br><span style="font-size:10px;">60 FPS</span></button>
-        <button class="seg-btn" data-val="120">Extreme<br><span style="font-size:10px;">Max FPS</span></button>
-      </div>
-    </div>
 
-    <div class="settings-group">
-      <div class="settings-label">
-        <span>നിഴലുകൾ (Shadows)</span>
-        <span style="font-size:11px; color:var(--text-muted);">ഓഫ് ചെയ്താൽ വേഗത കൂടും</span>
+      <div class="settings-group">
+        <div class="settings-label">
+          <span>ഫ്രെയിം റേറ്റ് (Frame Rate / FPS)</span>
+          <span id="fps-desc-tag" style="font-size:11px; color:var(--gold-bright);">60 FPS Target</span>
+        </div>
+        <div class="pill-row" id="fps-limit-row">
+          <button class="seg-btn" data-val="30">Low<br><span style="font-size:10px;">30 FPS</span></button>
+          <button class="seg-btn" data-val="40">Medium<br><span style="font-size:10px;">40 FPS</span></button>
+          <button class="seg-btn selected" data-val="60">High<br><span style="font-size:10px;">60 FPS</span></button>
+          <button class="seg-btn" data-val="120">Extreme<br><span style="font-size:10px;">Max FPS</span></button>
+        </div>
       </div>
-      <div class="pill-row two-col" id="shadows-row">
-        <button class="seg-btn" data-val="off">Disable (ഓഫ്)</button>
-        <button class="seg-btn selected" data-val="on">Enable (ഓൺ)</button>
+
+      <div class="settings-group">
+        <div class="settings-label">
+          <span>നിഴലുകൾ (Shadows)</span>
+          <span style="font-size:11px; color:var(--text-muted);">ഓഫ് ചെയ്താൽ വേഗത കൂടും</span>
+        </div>
+        <div class="pill-row two-col" id="shadows-row">
+          <button class="seg-btn" data-val="off">Disable (ഓഫ്)</button>
+          <button class="seg-btn selected" data-val="on">Enable (ഓൺ)</button>
+        </div>
       </div>
     </div>
 
@@ -758,27 +843,25 @@
 <div id="hud-layer" class="hidden">
   <div class="top-hud">
     <div class="hud-pill">
-      <canvas id="radar-canvas" width="74" height="74"></canvas>
+      <canvas id="radar-canvas" width="58" height="58" style="width:58px;height:58px;"></canvas>
       <div>
-        <div style="font-size:10px; color:var(--text-muted);">കളിക്കാരൻ</div>
+        <div style="font-size:9px; color:var(--text-muted);">കളിക്കാരൻ</div>
         <div class="player-tag" id="hud-player-name">Player</div>
-        <div style="font-size:11px; color:var(--success);" id="hud-weather">കാലാവസ്ഥ: തെളിഞ്ഞത്</div>
+        <div style="font-size:10px; color:var(--success);" id="hud-weather">കാലാവസ്ഥ: തെളിഞ്ഞത്</div>
       </div>
     </div>
 
     <div class="hud-pill">
       <div>
-        <div style="font-size:10px; color:var(--text-muted); text-align:center;">സമയം</div>
+        <div style="font-size:9px; color:var(--text-muted); text-align:center;">സമയം</div>
         <div class="timer-display" id="hud-timer">00:00.0</div>
       </div>
     </div>
 
     <div class="hud-pill">
       <span class="fps-badge" id="hud-fps-counter">60 FPS</span>
-      <button id="btn-open-graphics" class="btn-outline" title="ഗ്രാഫിക്സ് & FPS സെറ്റിംഗ്സ്">⚙️ ഗ്രാഫിക്സ്</button>
-      <button id="btn-voice-toggle" class="btn-outline active" title="ശബ്ദ വായന ഓൺ/ഓഫ്">ശബ്ദം: ഓൺ</button>
-      <button id="btn-toggle-touch" class="btn-outline">ടച്ച്: ഓട്ടോ</button>
-      <button id="btn-camera-mode" class="btn-outline">ക്യാമറ: 3RD</button>
+      <button id="btn-open-settings" class="btn-outline" title="Settings">⚙️ Settings</button>
+      <button id="btn-open-graphics" class="btn-outline" title="Graphics">🎮 Graphics</button>
     </div>
   </div>
 
@@ -942,16 +1025,20 @@ function speakMalayalam(text, force = false) {
   } catch (e) {}
 }
 
-document.getElementById("btn-voice-toggle").addEventListener("click", (e) => {
-  voiceEnabled = !voiceEnabled;
-  e.currentTarget.textContent = voiceEnabled ? "ശബ്ദം: ഓൺ" : "ശബ്ദം: ഓഫ്";
-  e.currentTarget.classList.toggle("active", voiceEnabled);
+function setVoiceState(enabled) {
+  voiceEnabled = enabled;
+  const onBtn = document.getElementById("btn-voice-toggle");
+  const offBtn = document.getElementById("btn-voice-off");
+  if (onBtn) onBtn.classList.toggle("selected", voiceEnabled);
+  if (offBtn) offBtn.classList.toggle("selected", !voiceEnabled);
   if (!voiceEnabled && "speechSynthesis" in window) {
     window.speechSynthesis.cancel();
   } else if (voiceEnabled && lastSpokenText) {
     speakMalayalam(lastSpokenText, true);
   }
-});
+}
+document.getElementById("btn-voice-toggle").addEventListener("click", () => setVoiceState(true));
+document.getElementById("btn-voice-off").addEventListener("click", () => setVoiceState(false));
 
 document.getElementById("btn-replay-voice").addEventListener("click", () => {
   if (lastSpokenText) speakMalayalam(lastSpokenText, true);
@@ -968,10 +1055,9 @@ function updateTouchVisibility() {
   const isTouchDevice = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0);
   const showTouch = touchModeState === "ON" || (touchModeState === "AUTO" && isTouchDevice);
   const touchLayer = document.getElementById("touch-controls");
-  const btn = document.getElementById("btn-toggle-touch");
-  const labelMap = { AUTO: "ടച്ച്: ഓട്ടോ", ON: "ടച്ച്: ഓൺ", OFF: "ടച്ച്: ഓഫ്" };
-  btn.textContent = labelMap[touchModeState];
-  btn.classList.toggle("active", showTouch);
+  document.querySelectorAll("#touch-mode-row .seg-btn").forEach((b) => {
+    b.classList.toggle("selected", b.dataset.touch === touchModeState);
+  });
   if (showTouch && gameRunning) {
     touchLayer.classList.remove("hidden");
   } else {
@@ -979,11 +1065,11 @@ function updateTouchVisibility() {
   }
 }
 
-document.getElementById("btn-toggle-touch").addEventListener("click", () => {
-  if (touchModeState === "AUTO") touchModeState = "ON";
-  else if (touchModeState === "ON") touchModeState = "OFF";
-  else touchModeState = "AUTO";
-  updateTouchVisibility();
+document.querySelectorAll("#touch-mode-row .seg-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    touchModeState = btn.dataset.touch;
+    updateTouchVisibility();
+  });
 });
 
 // 4. Web Audio Procedural Sound Effects
@@ -1325,7 +1411,7 @@ function buildCampusWorld() {
   ].forEach(([wx, ww]) => createMesh(new THREE.BoxGeometry(ww, 4.2, 0.6), matWall, wx, 2.1, -24, true, true, true));
   createMesh(new THREE.BoxGeometry(0.5, 4.2, 7.5), matWall, -14, 2.1, -20.2, true, true, true);
   createMesh(new THREE.BoxGeometry(0.5, 4.2, 7.5), matWall, 14, 2.1, -20.2, true, true, true);
-  createMesh(new THREE.BoxGeometry(58, 0.3, 10), matFloor, 0, 0.15, -19, false, true, false);
+  createMesh(new THREE.BoxGeometry(58, 0.3, 10), matFloor, 0, 0.16, -19, false, true, false);
 
   // First Floor Slab (Split Visual Meshes + Split Colliders leaving clean Stairwell Opening at x=17.4..21.4, z=-13.6..-20.8)
   const leftUpperSlab = new THREE.Mesh(new THREE.BoxGeometry(46.4, 0.36, 10), matFloor);
@@ -1374,7 +1460,7 @@ function buildCampusWorld() {
   // Classroom 3D Openable Casement Windows are mounted via buildInteriorUpgrade()
 
   // Iconic Orange Portico
-  createMesh(new THREE.BoxGeometry(10, 0.35, 7.5), matFloor, 0, 0.17, -10.5, false, true, false);
+  createMesh(new THREE.BoxGeometry(10, 0.34, 7.5), matFloor, 0, 0.18, -10.5, false, true, false);
   createMesh(new THREE.BoxGeometry(10.4, 4.4, 7.8), matOrange, 0, 4.4, -10.5, true, true, true);
   const porticoRoof = new THREE.Mesh(new THREE.ConeGeometry(7.6, 2.4, 4), matRoof);
   porticoRoof.position.set(0, 7.8, -10.5);
@@ -1408,7 +1494,7 @@ function buildCampusWorld() {
 
   // === WEST WING (ELECTRONICS LAB & WORKSHOPS) ===
   createMesh(new THREE.BoxGeometry(0.6, 4.4, 38), matWall, -30, 2.2, 5, true, true, true);
-  createMesh(new THREE.BoxGeometry(9, 0.3, 38), matFloor, -25.5, 0.15, 5, false, true, false);
+  createMesh(new THREE.BoxGeometry(9, 0.3, 38), matFloor, -25.5, 0.16, 5, false, true, false);
   createMesh(new THREE.BoxGeometry(9.5, 0.45, 38.5), matRoof, -25.5, 4.5, 5, false, true, false);
   // Split entrance wall leaves a clear, hinged doorway into the Electronics Lab.
   createMesh(new THREE.BoxGeometry(3.35, 4.2, 0.5), matWall, -28.075, 2.1, 10, true, true, true);
@@ -1417,7 +1503,7 @@ function buildCampusWorld() {
 
   // === EAST WING (CLASSROOMS & CANTEEN BLOCK) ===
   createMesh(new THREE.BoxGeometry(0.6, 4.4, 38), matWall, 30, 2.2, 5, true, true, true);
-  createMesh(new THREE.BoxGeometry(9, 0.3, 38), matFloor, 25.5, 0.15, 5, false, true, false);
+  createMesh(new THREE.BoxGeometry(9, 0.3, 38), matFloor, 25.5, 0.16, 5, false, true, false);
   createMesh(new THREE.BoxGeometry(9.5, 0.45, 38.5), matRoof, 25.5, 4.5, 5, false, true, false);
   createMesh(new THREE.BoxGeometry(8.5, 4.2, 0.5), matWall, 25.5, 2.1, 6, true, true, true);
 
@@ -1531,24 +1617,24 @@ function buildCampusWorld() {
 
   // === BGMI-STYLE ARCHITECTURAL TRIM: PLINTHS, SUNSHADES, DOORS, WALKWAYS & PILLAR CAPS ===
   const matPlinth = new THREE.MeshStandardMaterial({ color: 0x5c5852, roughness: 0.88 });
-  const matPath = new THREE.MeshStandardMaterial({ map: TextureCache["concrete_path"], roughness: 0.78 });
+  const matPath = new THREE.MeshStandardMaterial({ map: TextureCache["concrete_path"], roughness: 0.78, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   const matDoor = new THREE.MeshStandardMaterial({ map: TextureCache["wood_door"], roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
 
-  // Concrete Plinth Base around Main U-Block
-  createMesh(new THREE.BoxGeometry(58.4, 0.36, 10.4), matPlinth, 0, 0.12, -19, false, true, false);
-  createMesh(new THREE.BoxGeometry(9.4, 0.36, 38.4), matPlinth, -25.5, 0.12, 5, false, true, false);
-  createMesh(new THREE.BoxGeometry(9.4, 0.36, 38.4), matPlinth, 25.5, 0.12, 5, false, true, false);
+  // Concrete Plinth Base around Main U-Block (Top at y=0.22, safely below floor top y=0.31)
+  createMesh(new THREE.BoxGeometry(58.4, 0.24, 10.4), matPlinth, 0, 0.10, -19, false, true, false);
+  createMesh(new THREE.BoxGeometry(9.4, 0.24, 38.4), matPlinth, -25.5, 0.10, 5, false, true, false);
+  createMesh(new THREE.BoxGeometry(9.4, 0.24, 38.4), matPlinth, 25.5, 0.10, 5, false, true, false);
 
-  // Courtyard Concrete Walkways (Connecting Main Gate -> Portico -> Labs)
+  // Courtyard Concrete Walkways (Distinct Y offsets so crossWalkway & mainWalkway never Z-fight)
   const mainWalkway = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 46), matPath);
   mainWalkway.rotation.x = -Math.PI / 2;
-  mainWalkway.position.set(0, 0.03, 16);
+  mainWalkway.position.set(0, 0.022, 16);
   mainWalkway.receiveShadow = true;
   scene.add(mainWalkway);
 
   const crossWalkway = new THREE.Mesh(new THREE.PlaneGeometry(44, 3.4), matPath);
   crossWalkway.rotation.x = -Math.PI / 2;
-  crossWalkway.position.set(0, 0.03, 8);
+  crossWalkway.position.set(0, 0.032, 8);
   crossWalkway.receiveShadow = true;
   scene.add(crossWalkway);
 
@@ -1629,13 +1715,13 @@ function createHumanCharacter(options) {
   const matGear = new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.72 });
   const matPack = new THREE.MeshStandardMaterial({ color: 0x3b4238, bumpMap: fabricBump, bumpScale: 0.02, roughness: 0.84 });
 
-  // Ground Contact Shadow Disc under Character Feet (BGMI Grounded Look)
+  // Ground Contact Shadow Disc under Character Feet (Elevated + polygonOffset to eliminate Z-fighting)
   const contactShadow = new THREE.Mesh(
     new THREE.CircleGeometry(0.42, 16),
-    new THREE.MeshBasicMaterial({ color: 0x0a0705, transparent: true, opacity: 0.38, depthWrite: false })
+    new THREE.MeshBasicMaterial({ color: 0x0a0705, transparent: true, opacity: 0.36, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })
   );
   contactShadow.rotation.x = -Math.PI / 2;
-  contactShadow.position.y = 0.02;
+  contactShadow.position.y = 0.045;
   root.add(contactShadow);
 
   // Pelvis / Waist Base
@@ -2282,10 +2368,14 @@ document.getElementById("tbtn-door").addEventListener("click", () => {
   if (gameRunning) triggerInteraction();
 });
 
-document.getElementById("btn-camera-mode").addEventListener("click", (e) => {
-  playerState.firstPerson = !playerState.firstPerson;
-  e.currentTarget.textContent = playerState.firstPerson ? "ക്യാമറ: 1ST" : "ക്യാമറ: 3RD";
-  playerChar.root.visible = !playerState.firstPerson;
+document.querySelectorAll("#cam-mode-row .seg-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    playerState.firstPerson = (btn.dataset.cam === "1ST");
+    document.querySelectorAll("#cam-mode-row .seg-btn").forEach((b) => {
+      b.classList.toggle("selected", b === btn);
+    });
+    if (playerChar) playerChar.root.visible = !playerState.firstPerson;
+  });
 });
 
 // 15. Gadgets & Squad Actions
@@ -2488,8 +2578,8 @@ const radarCanvas = document.getElementById("radar-canvas");
 const radarCtx = radarCanvas.getContext("2d");
 
 function drawRadar() {
-  radarCtx.clearRect(0, 0, 74, 74);
-  const cx = 37, cy = 37, scale = 0.7;
+  radarCtx.clearRect(0, 0, 58, 58);
+  const cx = 29, cy = 29, scale = 0.56;
 
   radarCtx.fillStyle = "#ffd27a";
   radarCtx.beginPath();
@@ -2612,9 +2702,18 @@ function applyGraphicsSettings() {
 }
 
 let wasRunningBeforeSettings = false;
-function openGraphicsModal() {
+function switchModalTab(tabName) {
+  const isSettings = (tabName === "settings");
+  document.getElementById("tab-btn-settings").classList.toggle("active", isSettings);
+  document.getElementById("tab-btn-graphics").classList.toggle("active", !isSettings);
+  document.getElementById("tab-pane-settings").classList.toggle("hidden", !isSettings);
+  document.getElementById("tab-pane-graphics").classList.toggle("hidden", isSettings);
+}
+
+function openGraphicsModal(defaultTab = "graphics") {
   wasRunningBeforeSettings = gameRunning;
   gameRunning = false;
+  switchModalTab(defaultTab);
   applyGraphicsSettings();
   document.getElementById("graphics-modal").classList.remove("hidden");
 }
@@ -2625,8 +2724,11 @@ function closeGraphicsModal() {
   if (wasRunningBeforeSettings) gameRunning = true;
 }
 
-document.getElementById("btn-open-graphics").addEventListener("click", openGraphicsModal);
-document.getElementById("btn-open-gfx-start").addEventListener("click", openGraphicsModal);
+document.getElementById("tab-btn-settings").addEventListener("click", () => switchModalTab("settings"));
+document.getElementById("tab-btn-graphics").addEventListener("click", () => switchModalTab("graphics"));
+document.getElementById("btn-open-settings").addEventListener("click", () => openGraphicsModal("settings"));
+document.getElementById("btn-open-graphics").addEventListener("click", () => openGraphicsModal("graphics"));
+document.getElementById("btn-open-gfx-start").addEventListener("click", () => openGraphicsModal("settings"));
 document.getElementById("btn-close-graphics").addEventListener("click", closeGraphicsModal);
 
 document.querySelectorAll("#gfx-quality-row .seg-btn").forEach((btn) => {
@@ -3544,8 +3646,8 @@ subtitleStyle.textContent = `
 #dialogue-box .subtitle-close {background:transparent;border:0;color:#fff;font-size:19px;line-height:18px;padding:0 3px;cursor:pointer}
 #subtitle-reopen {position:fixed;right:14px;bottom:94px;z-index:190;background:rgba(12,9,6,.55);color:#ffe0a0;border:1px solid rgba(255,210,122,.45);border-radius:18px;padding:7px 11px;font-size:11px;display:none;backdrop-filter:blur(7px);cursor:pointer}
 #subtitle-reopen.visible {display:block}
-.mission-panel {background:rgba(12,9,6,.56)!important;backdrop-filter:blur(7px);padding:6px 9px!important;max-width:310px!important}
-.objective-text {font-size:12px!important}
+.mission-panel {background:rgba(12,9,6,.44)!important;backdrop-filter:blur(5px);padding:5px 8px!important;max-width:245px!important}
+.objective-text {font-size:11px!important}
 `;
 document.head.appendChild(subtitleStyle);
 const subtitleReopen = document.createElement("button");
@@ -3650,7 +3752,7 @@ function addLightSwitch(x,y,z,lightSet,label="Room lights") {
 }
 function makeRoomShell(x,z,w,d,y=0,h=3.9,frontOpen=false) {
   // Floors, ceiling and three perimeter walls; front wall is split around the doorway.
-  addArchBox(scene,new THREE.BoxGeometry(w,.18,d),archMat.trim,x,y-.09,z);
+  addArchBox(scene,new THREE.BoxGeometry(w,.12,d),archMat.trim,x,y+.26,z);
   addArchBox(scene,new THREE.BoxGeometry(w,.16,d),archMat.wall,x,y+h,z,false,true);
   addArchBox(scene,new THREE.BoxGeometry(.18,h,d),archMat.wall,x-w/2,y+h/2,z);
   addArchBox(scene,new THREE.BoxGeometry(.18,h,d),archMat.wall,x+w/2,y+h/2,z);
