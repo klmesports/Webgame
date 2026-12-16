@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Noto+Sans+Malayalam:wght@500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/BufferGeometryUtils.js"></script>
 <style>
   :root {
     --bg-dark: #0c0906;
@@ -219,9 +220,8 @@
   }
 
   .hud-pill {
-    background: rgba(23, 18, 12, 0.48);
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
+    background: rgba(23, 18, 12, 0.78);
+    
     border: 1px solid rgba(224, 160, 48, 0.35);
     padding: 4px 9px;
     border-radius: 6px;
@@ -261,9 +261,8 @@
     top: 102px;
     left: 10px;
     max-width: 245px;
-    background: rgba(12, 9, 6, 0.44);
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
+    background: rgba(12, 9, 6, 0.76);
+    
     border-left: 3px solid var(--gold-main);
     border-top: 1px solid rgba(224, 160, 48, 0.28);
     border-right: 1px solid rgba(224, 160, 48, 0.28);
@@ -313,9 +312,8 @@
     left: 50%;
     transform: translateX(-50%);
     width: min(540px, 76vw);
-    background: rgba(12, 9, 6, 0.54);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: rgba(12, 9, 6, 0.82);
+    
     border: 1px solid rgba(255, 210, 122, 0.38);
     border-radius: 7px;
     padding: 7px 12px 8px;
@@ -372,7 +370,7 @@
     padding: 7px 11px;
     font-size: 11px;
     display: none;
-    backdrop-filter: blur(7px);
+    
     cursor: pointer;
   }
   #subtitle-reopen.visible { display: block; }
@@ -383,9 +381,8 @@
     top: 102px;
     right: 10px;
     width: 142px;
-    background: rgba(23, 18, 12, 0.45);
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
+    background: rgba(23, 18, 12, 0.76);
+    
     border: 1px solid rgba(224, 160, 48, 0.3);
     padding: 5px 8px;
     border-radius: 6px;
@@ -468,9 +465,8 @@
     width: 58px;
     height: 58px;
     border-radius: 50%;
-    background: rgba(23, 18, 12, 0.38);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
+    background: rgba(23, 18, 12, 0.68);
+    
     border: 1.5px solid rgba(224, 160, 48, 0.52);
     color: var(--gold-bright);
     font-size: 10px;
@@ -505,9 +501,8 @@
     z-index: 160;
   }
   .gadget-btn {
-    background: rgba(23, 18, 12, 0.44);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
+    background: rgba(23, 18, 12, 0.72);
+    
     border: 1px solid rgba(224, 160, 48, 0.38);
     color: var(--text-light);
     padding: 5px 8px;
@@ -1197,13 +1192,13 @@ const speckle = (g, s, n, col, a, b) => {
 };
 
 function buildAllTextures() {
-  TextureCache["laterite"] = canvasTex(1024, (g, s) => {
+  TextureCache["laterite"] = canvasTex(512, (g, s) => {
     g.fillStyle = "#80533a";
     g.fillRect(0, 0, s, s);
     speckle(g, s, 90, () => `rgba(${rnd(60,110)|0},${rnd(80,115)|0},45,.28)`, 30, 90);
-    speckle(g, s, 14000, () => `hsl(${rnd(14,32)},${rnd(30,50)}%,${rnd(20,50)}%)`, 1, 4);
+    speckle(g, s, 3800, () => `hsl(${rnd(14,32)},${rnd(30,50)}%,${rnd(20,50)}%)`, 1, 4);
     speckle(g, s, 700, () => `hsl(30,12%,${rnd(40,70)}%)`, 2, 7);
-    for (let i = 0; i < 6000; i++) {
+    for (let i = 0; i < 1800; i++) {
       const x = rnd(0, s), y = rnd(0, s);
       g.strokeStyle = `hsla(${rnd(70,110)},45%,${rnd(22,42)}%,.8)`;
       g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd(-6, 6), y - rnd(4, 14)); g.stroke();
@@ -1213,7 +1208,7 @@ function buildAllTextures() {
   TextureCache["laterite_bump"] = canvasTex(512, (g, s) => {
     g.fillStyle = "#808080";
     g.fillRect(0, 0, s, s);
-    for (let i = 0; i < 16000; i++) {
+    for (let i = 0; i < 4500; i++) {
       const v = Math.floor(rnd(65, 195));
       g.fillStyle = `rgb(${v},${v},${v})`;
       const x = rnd(0, s), y = rnd(0, s), r = rnd(0.5, 2.8);
@@ -1334,7 +1329,7 @@ function buildAllTextures() {
 const canvas = $("game-canvas");
 const renderer = new THREE.WebGLRenderer({
   canvas,
-  antialias: true,
+  antialias: false,
   powerPreference: "high-performance",
   stencil: false
 });
@@ -1422,17 +1417,17 @@ function buildWallWithOpenings(xStart, xEnd, yBottom, height, zPos, thickness, m
 
 // 8. Architectural Interactive Components (Doors, Windows, Lights)
 const archMat = {
-  wall: new THREE.MeshStandardMaterial({ color: 0xe8e0d1, roughness: 0.82 }),
-  trim: new THREE.MeshStandardMaterial({ color: 0x9b7654, roughness: 0.72 }),
-  wood: new THREE.MeshStandardMaterial({ color: 0x59351a, roughness: 0.65 }),
-  glass: new THREE.MeshPhysicalMaterial({ color: 0x8ebbd0, roughness: 0.16, metalness: 0.08, transparent: true, opacity: 0.38, side: THREE.DoubleSide }),
-  iron: new THREE.MeshStandardMaterial({ color: 0x303942, metalness: 0.72, roughness: 0.38 }),
-  desk: new THREE.MeshStandardMaterial({ color: 0x80552f, roughness: 0.72 }),
-  blackboard: new THREE.MeshStandardMaterial({ color: 0x183a2c, roughness: 0.95 }),
-  switch: new THREE.MeshStandardMaterial({ color: 0xd8d1bf, roughness: 0.55 }),
-  tubeOn: new THREE.MeshStandardMaterial({ color: 0xfff1c8, emissive: 0xffd47a, emissiveIntensity: 1.4 }),
-  tubeOff: new THREE.MeshStandardMaterial({ color: 0x8a887f, emissive: 0x171717, emissiveIntensity: 0.05 }),
-  metal: new THREE.MeshStandardMaterial({ color: 0x444d56, metalness: 0.68, roughness: 0.36 })
+  wall: new THREE.MeshLambertMaterial({ color: 0xe8e0d1 }),
+  trim: new THREE.MeshLambertMaterial({ color: 0x9b7654 }),
+  wood: new THREE.MeshLambertMaterial({ color: 0x59351a }),
+  glass: new THREE.MeshLambertMaterial({ color: 0x8ebbd0, transparent: true, opacity: 0.38, side: THREE.DoubleSide }),
+  iron: new THREE.MeshLambertMaterial({ color: 0x303942 }),
+  desk: new THREE.MeshLambertMaterial({ color: 0x80552f }),
+  blackboard: new THREE.MeshLambertMaterial({ color: 0x183a2c }),
+  switch: new THREE.MeshLambertMaterial({ color: 0xd8d1bf }),
+  tubeOn: new THREE.MeshBasicMaterial({ color: 0xfff1c8 }),
+  tubeOff: new THREE.MeshLambertMaterial({ color: 0x8a887f }),
+  metal: new THREE.MeshLambertMaterial({ color: 0x444d56 })
 };
 
 function addArchBox(parent, geo, mat, x, y, z, cast = true, receive = true) {
@@ -1526,7 +1521,8 @@ function addLightSwitch(x, y, z, lightSet, label = "Room lights") {
     action: () => {
       const on = !lightSet.on;
       lightSet.on = on;
-      lightSet.lights.forEach((l) => l.visible = on);
+      const allowRoomLights = (gfxSettings.quality === "balanced" || gfxSettings.quality === "hd" || gfxSettings.quality === "hdr");
+      lightSet.lights.forEach((l) => l.visible = on && allowRoomLights);
       lightSet.tubes.forEach((t) => t.material = on ? archMat.tubeOn : archMat.tubeOff);
       lightSet.rockers.forEach((r) => r.rotation.x = on ? -0.22 : 0.22);
       sfx.tone(on ? 780 : 330, "sine", 0.07, 0.055);
@@ -1542,24 +1538,18 @@ let labEntranceDoor = null;
 function buildCampusWorld() {
   buildAllTextures();
 
-  const matLaterite = new THREE.MeshStandardMaterial({
-    map: TextureCache["laterite"],
-    bumpMap: TextureCache["laterite_bump"],
-    bumpScale: 0.06,
-    roughness: 0.92
-  });
-  const matWall = new THREE.MeshStandardMaterial({ map: TextureCache["wall_cream"], roughness: 0.72 });
-  const matOrange = new THREE.MeshStandardMaterial({ color: 0xd96b27, roughness: 0.58 });
-  const matRoof = new THREE.MeshStandardMaterial({ map: TextureCache["terracotta"], roughness: 0.65 });
-  const matFloor = new THREE.MeshStandardMaterial({ map: TextureCache["floor_tiles"], roughness: 0.45 });
-  const matPillar = new THREE.MeshStandardMaterial({ color: 0xf7f2e7, roughness: 0.5 });
-  const matGreenWall = new THREE.MeshStandardMaterial({ color: 0x2a593a, roughness: 0.85 });
-  const matWood = new THREE.MeshStandardMaterial({ color: 0x6e4322, roughness: 0.55 });
-  const matMetal = new THREE.MeshStandardMaterial({ color: 0x2f353d, metalness: 0.5, roughness: 0.35 });
-  const matPlinth = new THREE.MeshStandardMaterial({ color: 0x5c5852, roughness: 0.88 });
-  const matPath = new THREE.MeshStandardMaterial({
+  const matLaterite = new THREE.MeshLambertMaterial({ map: TextureCache["laterite"] });
+  const matWall = new THREE.MeshLambertMaterial({ map: TextureCache["wall_cream"] });
+  const matOrange = new THREE.MeshLambertMaterial({ color: 0xd96b27 });
+  const matRoof = new THREE.MeshLambertMaterial({ map: TextureCache["terracotta"] });
+  const matFloor = new THREE.MeshLambertMaterial({ map: TextureCache["floor_tiles"] });
+  const matPillar = new THREE.MeshLambertMaterial({ color: 0xf7f2e7 });
+  const matGreenWall = new THREE.MeshLambertMaterial({ color: 0x2a593a });
+  const matWood = new THREE.MeshLambertMaterial({ color: 0x6e4322 });
+  const matMetal = new THREE.MeshLambertMaterial({ color: 0x2f353d });
+  const matPlinth = new THREE.MeshLambertMaterial({ color: 0x5c5852 });
+  const matPath = new THREE.MeshLambertMaterial({
     map: TextureCache["concrete_path"],
-    roughness: 0.78,
     polygonOffset: true,
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2
@@ -1918,13 +1908,13 @@ function createHumanCharacter(options) {
   const root = new THREE.Group();
 
   const fabricBump = TextureCache["fabric_bump"] || null;
-  const matShirt = new THREE.MeshStandardMaterial({ color: shirtColor, bumpMap: fabricBump, bumpScale: 0.015, roughness: 0.82, metalness: 0.02 });
-  const matPant = new THREE.MeshStandardMaterial({ color: pantColor, bumpMap: fabricBump, bumpScale: 0.018, roughness: 0.88, metalness: 0.02 });
-  const matSkin = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.58, metalness: 0.01 });
-  const matHair = new THREE.MeshStandardMaterial({ color: 0x161310, roughness: 0.92 });
-  const matShoe = new THREE.MeshStandardMaterial({ color: 0x181a1f, roughness: 0.52 });
-  const matGear = new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.72 });
-  const matPack = new THREE.MeshStandardMaterial({ color: 0x3b4238, bumpMap: fabricBump, bumpScale: 0.02, roughness: 0.84 });
+  const matShirt = new THREE.MeshLambertMaterial({ color: shirtColor });
+  const matPant = new THREE.MeshLambertMaterial({ color: pantColor });
+  const matSkin = new THREE.MeshLambertMaterial({ color: skinColor });
+  const matHair = new THREE.MeshLambertMaterial({ color: 0x161310 });
+  const matShoe = new THREE.MeshLambertMaterial({ color: 0x181a1f });
+  const matGear = new THREE.MeshLambertMaterial({ color: 0x26292e });
+  const matPack = new THREE.MeshLambertMaterial({ color: 0x3b4238 });
 
   const contactShadow = new THREE.Mesh(
     new THREE.CircleGeometry(0.42, 16),
@@ -2521,7 +2511,7 @@ function openSeasonQuizModal() {
 
 // 15. Rain Particle System
 function initRainSystem() {
-  const count = 650;
+  const count = 300;
   const geo = new THREE.BufferGeometry();
   const positions = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) {
@@ -3116,7 +3106,7 @@ function applyMood() {
   renderer.shadowMap.needsUpdate = true;
 }
 
-let gfxSettings = { quality: "balanced", fps: 60, shadows: "on" };
+let gfxSettings = { quality: "smooth", fps: 60, shadows: "off" };
 try {
   const savedGfx = localStorage.getItem("KLM_GPTC_GFX");
   if (savedGfx) gfxSettings = { ...gfxSettings, ...JSON.parse(savedGfx) };
@@ -3133,33 +3123,37 @@ function applyGraphicsSettings() {
   let descText = "Balanced (1.0x)";
 
   if (q === "supersmooth") {
-    pixelScale = Math.min(dpr, 0.72);
+    pixelScale = 0.58;
     fogDensity = 0.011;
     shadowMapSize = 512;
-    descText = "Super Smooth • 4GB RAM 60 FPS";
+    descText = "Super Smooth • Zero Heat 60 FPS";
   } else if (q === "smooth") {
-    pixelScale = Math.min(dpr, 0.85);
+    pixelScale = 0.72;
     fogDensity = 0.009;
     shadowMapSize = 512;
-    descText = "Smooth • പരമാവധി വേഗത";
+    descText = "Smooth • കുറഞ്ഞ ചൂട് / വേഗത";
   } else if (q === "balanced") {
-    pixelScale = Math.min(dpr, 1.15);
+    pixelScale = Math.min(dpr, 0.95);
     fogDensity = 0.0068;
     shadowMapSize = 1024;
     descText = "Balanced • സ്റ്റാൻഡേർഡ്";
   } else if (q === "hd") {
-    pixelScale = Math.min(dpr, 1.45);
+    pixelScale = Math.min(dpr, 1.25);
     fogDensity = 0.0055;
-    shadowMapSize = 2048;
+    shadowMapSize = 1024;
     descText = "HD • ഉയർന്ന വ്യക്തത";
   } else if (q === "hdr") {
-    pixelScale = Math.min(dpr, 2.0);
+    pixelScale = Math.min(dpr, 1.65);
     fogDensity = 0.0045;
-    shadowMapSize = Math.min(4096, renderer.capabilities.maxTextureSize);
+    shadowMapSize = 2048;
     descText = "HDR • അൾട്രാ ക്വാളിറ്റി";
   }
 
-  const high = !/smooth/.test(q);
+  const high = (q === "hd" || q === "hdr");
+  const allowRoomLights = (q === "balanced" || q === "hd" || q === "hdr");
+  roomLights.forEach((set) => {
+    set.lights.forEach((l) => { l.visible = allowRoomLights && set.on; });
+  });
   renderer.setPixelRatio(pixelScale);
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.toneMapping = high ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
@@ -3254,7 +3248,7 @@ function foliageMesh(tex, w, h, count, place, shadows) {
   geo.translate(0, h / 2, 0);
   const n = geo.attributes.normal;
   for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0);
-  const mat = new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.75 });
+  const mat = new THREE.MeshLambertMaterial({ map: tex, alphaTest: 0.45, side: THREE.DoubleSide });
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uT = wind;
     sh.vertexShader = "uniform float uT;\n" + sh.vertexShader.replace("#include <begin_vertex>",
@@ -3267,7 +3261,7 @@ function foliageMesh(tex, w, h, count, place, shadows) {
     m.setMatrixAt(i, o.matrix);
     m.setColorAt(i, c.setHSL(rnd(0.18, 0.32), rnd(0.1, 0.4), rnd(0.6, 0.95)));
   }
-  m.frustumCulled = false;
+  m.frustumCulled = true;
   m.receiveShadow = true;
   m.castShadow = shadows;
   if (shadows) m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.45 });
@@ -3323,15 +3317,93 @@ function buildFoliage(bark) {
     p.position.set(x + Math.cos(a) * h * 3.1, 4.6 + v * r * 1.9, z + Math.sin(a) * h * 3.1);
     p.rotation.set(rnd(-0.7, 0.7), rnd(0, 6.28), rnd(-0.5, 0.5));
   }, true);
-  crown(trees, 260, 1.15);
-  crown(all.slice(7), 80, 2);
+  crown(trees, 160, 1.25);
+  crown(all.slice(7), 50, 2.2);
 
   const spot = () => { let x, z; do { x = rnd(-53, 53); z = rnd(-46, 44); } while (!openGround(x, z)); return [x, z]; };
-  detail.push(foliageMesh(blades, 0.6, 0.42, 5500, (p) => {
+  detail.push(foliageMesh(blades, 0.6, 0.42, 1600, (p) => {
     const [x, z] = spot(), s = rnd(0.5, 1.25);
     p.position.set(x, 0, z); p.rotation.set(0, rnd(0, 6.28), 0); p.scale.setScalar(s);
   }, false));
   detail[0].onBeforeRender = () => { wind.value = performance.now() * 0.0015; };
+}
+
+
+// BGMI-Style Static Geometry Batcher (Merges static meshes by material to slash Draw Calls)
+function batchStaticWorldMeshes() {
+  if (!THREE.BufferGeometryUtils || !THREE.BufferGeometryUtils.mergeBufferGeometries) return;
+  const dynamicRoots = new Set();
+  animatedDoors.forEach((d) => { dynamicRoots.add(d.hinge); });
+  windowObjects.forEach((w) => { w.leaves.forEach(({ g }) => dynamicRoots.add(g)); });
+  ceilingFans.forEach((f) => dynamicRoots.add(f));
+  studentNPCs.forEach((s) => dynamicRoots.add(s.npc.root));
+  squadNPCs.forEach((s) => dynamicRoots.add(s.root));
+  facultyNPCs.forEach((f) => dynamicRoots.add(f.root));
+  Object.values(cast).forEach((c) => dynamicRoots.add(c.root));
+  if (playerChar) dynamicRoots.add(playerChar.root);
+  if (ghostChar) dynamicRoots.add(ghostChar.root);
+  if (rafeekSirNPC) dynamicRoots.add(rafeekSirNPC.root);
+  if (missionBeacon) dynamicRoots.add(missionBeacon);
+  if (rainParticles) dynamicRoots.add(rainParticles);
+  if (sky) dynamicRoots.add(sky);
+
+  function isDynamic(obj) {
+    let curr = obj;
+    while (curr) {
+      if (dynamicRoots.has(curr)) return true;
+      curr = curr.parent;
+    }
+    return false;
+  }
+
+  const buckets = new Map();
+  const toRemove = [];
+  scene.updateMatrixWorld(true);
+
+  scene.traverse((obj) => {
+    if (!obj.isMesh || obj.isInstancedMesh || isDynamic(obj)) return;
+    if (!obj.geometry || !obj.geometry.attributes || !obj.geometry.attributes.position) return;
+    const mat = obj.material;
+    if (!mat || Array.isArray(mat) || mat.transparent) return;
+
+    const key = mat.uuid + "_" + (obj.castShadow ? 1 : 0) + "_" + (obj.receiveShadow ? 1 : 0);
+    if (!buckets.has(key)) {
+      buckets.set(key, { mat, cast: obj.castShadow, receive: obj.receiveShadow, geos: [] });
+    }
+    const cloned = obj.geometry.index ? obj.geometry.toNonIndexed() : obj.geometry.clone();
+    if (!cloned.attributes.uv) {
+      const count = cloned.attributes.position.count;
+      cloned.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(count * 2), 2));
+    }
+    cloned.applyMatrix4(obj.matrixWorld);
+    buckets.get(key).geos.push(cloned);
+    toRemove.push(obj);
+  });
+
+  buckets.forEach((b) => {
+    if (b.geos.length < 2) {
+      b.geos.forEach((g) => g.dispose());
+      return;
+    }
+    const merged = THREE.BufferGeometryUtils.mergeBufferGeometries(b.geos, false);
+    b.geos.forEach((g) => g.dispose());
+    if (merged) {
+      merged.computeBoundingSphere();
+      const mesh = new THREE.Mesh(merged, b.mat);
+      mesh.castShadow = b.cast;
+      mesh.receiveShadow = b.receive;
+      mesh.matrixAutoUpdate = false;
+      scene.add(mesh);
+    }
+  });
+
+  toRemove.forEach((obj) => {
+    const key = obj.material.uuid + "_" + (obj.castShadow ? 1 : 0) + "_" + (obj.receiveShadow ? 1 : 0);
+    if (buckets.get(key) && buckets.get(key).geos.length >= 2 && obj.parent) {
+      obj.parent.remove(obj);
+      obj.geometry.dispose();
+    }
+  });
 }
 
 // 23. Main Single-Pass 60 FPS Animation Loop
@@ -3353,12 +3425,17 @@ function animate(now) {
   frameCounter++;
 
   fpsFrames++;
-  if (now - fpsLastCheck >= 600) {
+  if (now - fpsLastCheck >= 750) {
     const currentFps = Math.round((fpsFrames * 1000) / (now - fpsLastCheck));
     const fpsEl = $("hud-fps-counter");
     if (fpsEl) {
       fpsEl.textContent = currentFps + " FPS";
       fpsEl.style.color = currentFps >= 45 ? "#2ec4b6" : (currentFps >= 28 ? "#ffd27a" : "#e63946");
+    }
+    // Auto Dynamic Resolution Scaling (DRS): steps down pixel ratio if thermal throttling drops FPS < 42
+    if (gameRunning && currentFps < 42 && renderer.getPixelRatio() > 0.52) {
+      const nextRatio = Math.max(0.52, Number((renderer.getPixelRatio() - 0.08).toFixed(2)));
+      renderer.setPixelRatio(nextRatio);
     }
     fpsFrames = 0;
     fpsLastCheck = now;
@@ -3396,12 +3473,20 @@ function animate(now) {
     });
   }
 
-  // Seated Students & Teacher Idle Motion
-  for (let i = 0; i < studentNPCs.length; i++) {
-    const st = studentNPCs[i];
-    const n = st.npc, t = now * 0.001 + st.phase;
-    n.upperBody.position.y = 0.88 + Math.sin(t * 1.35) * 0.018;
-    n.head.rotation.x = Math.sin(t * 0.75) * 0.045;
+  // BGMI-Style Distance Culling for Classroom NPCs (Skip animation & hide if > 24m away)
+  if (frameCounter % 3 === 0) {
+    for (let i = 0; i < studentNPCs.length; i++) {
+      const st = studentNPCs[i];
+      const n = st.npc;
+      const distSq = (n.root.position.x - playerState.x) ** 2 + (n.root.position.z - playerState.z) ** 2;
+      const near = distSq < 576; // 24m radius
+      n.root.visible = near;
+      if (near) {
+        const t = now * 0.001 + st.phase;
+        n.upperBody.position.y = 0.88 + Math.sin(t * 1.35) * 0.018;
+        n.head.rotation.x = Math.sin(t * 0.75) * 0.045;
+      }
+    }
   }
   if (rafeekSirNPC && rafeekSirNPC.teaching) {
     const t = now * 0.001;
@@ -3411,7 +3496,7 @@ function animate(now) {
 
   if (gameRunning) {
     elapsedSec += dt;
-    $("hud-timer").textContent = formatTime(elapsedSec);
+    if (frameCounter % 4 === 0) $("hud-timer").textContent = formatTime(elapsedSec);
 
     if (speedBoostTimer > 0) {
       speedBoostTimer -= dt;
@@ -3810,6 +3895,7 @@ function bootEngine() {
     { p: 55, text: "3D കഥാപാത്രങ്ങളെ തയ്യാറാക്കുന്നു...", fn: initCharactersAndNPCs },
     { p: 80, text: "മഴയും ഫിസിക്സ് എഞ്ചിനും ലോഡ് ചെയ്യുന്നു...", fn: initRainSystem },
     { p: 100, text: "60 FPS ഗ്രാഫിക്സ് റാമിൽ സജ്ജമാക്കുന്നു...", fn: () => {
+      batchStaticWorldMeshes();
       chooseSeason(1);
       applyGraphicsSettings();
       renderer.compile(scene, camera);
