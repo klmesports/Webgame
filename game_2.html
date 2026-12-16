@@ -3261,7 +3261,7 @@ function foliageMesh(tex, w, h, count, place, shadows) {
     m.setMatrixAt(i, o.matrix);
     m.setColorAt(i, c.setHSL(rnd(0.18, 0.32), rnd(0.1, 0.4), rnd(0.6, 0.95)));
   }
-  m.frustumCulled = true;
+  m.frustumCulled = false;
   m.receiveShadow = true;
   m.castShadow = shadows;
   if (shadows) m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.45 });
