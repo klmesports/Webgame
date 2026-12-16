@@ -198,7 +198,7 @@
     background: rgba(224, 160, 48, 0.22);
   }
 
-  /* Top HUD Bar (Cleared below Portal Back/Fullscreen Bar & Semi-Transparent) */
+  /* Top HUD Bar */
   #hud-layer {
     position: fixed;
     inset: 0;
@@ -261,7 +261,7 @@
     top: 102px;
     left: 10px;
     max-width: 245px;
-    background: rgba(23, 18, 12, 0.44);
+    background: rgba(12, 9, 6, 0.44);
     backdrop-filter: blur(5px);
     -webkit-backdrop-filter: blur(5px);
     border-left: 3px solid var(--gold-main);
@@ -309,17 +309,17 @@
   /* Dialogue Toast */
   #dialogue-box {
     position: absolute;
-    bottom: 84px;
+    bottom: max(82px, env(safe-area-inset-bottom) + 74px);
     left: 50%;
     transform: translateX(-50%);
-    width: min(520px, 76vw);
-    background: rgba(23, 18, 12, 0.52);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    border: 1px solid rgba(224, 160, 48, 0.42);
-    border-radius: 8px;
-    padding: 7px 12px;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    width: min(540px, 76vw);
+    background: rgba(12, 9, 6, 0.54);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 210, 122, 0.38);
+    border-radius: 7px;
+    padding: 7px 12px 8px;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.35);
     pointer-events: auto;
   }
   .dialogue-header {
@@ -329,10 +329,10 @@
     gap: 8px;
   }
   .speaker-name {
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 800;
     color: var(--gold-bright);
-    letter-spacing: 0.6px;
+    letter-spacing: 0.5px;
   }
   .btn-speak-mini {
     background: rgba(224, 160, 48, 0.16);
@@ -345,12 +345,37 @@
     cursor: pointer;
   }
   .dialogue-msg {
-    font-size: 12px;
+    font-size: clamp(11px, 1.15vw, 13px);
     color: var(--text-light);
-    margin-top: 3px;
-    line-height: 1.36;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.9);
+    margin-top: 2px;
+    line-height: 1.35;
+    text-shadow: 0 1px 3px #000;
   }
+  .subtitle-close {
+    background: transparent;
+    border: 0;
+    color: #fff;
+    font-size: 19px;
+    line-height: 18px;
+    padding: 0 3px;
+    cursor: pointer;
+  }
+  #subtitle-reopen {
+    position: fixed;
+    right: 14px;
+    bottom: 94px;
+    z-index: 190;
+    background: rgba(12, 9, 6, 0.55);
+    color: #ffe0a0;
+    border: 1px solid rgba(255, 210, 122, 0.45);
+    border-radius: 18px;
+    padding: 7px 11px;
+    font-size: 11px;
+    display: none;
+    backdrop-filter: blur(7px);
+    cursor: pointer;
+  }
+  #subtitle-reopen.visible { display: block; }
 
   /* Stealth Alert Meter */
   #stealth-bar-wrap {
@@ -387,7 +412,7 @@
     transition: width 0.1s, background 0.15s;
   }
 
-  /* Touch Controls Layer (Low Opacity for Clear Screen Visibility) */
+  /* Touch Controls Layer */
   #touch-controls {
     position: fixed;
     inset: 0;
@@ -436,6 +461,8 @@
     gap: 12px;
     pointer-events: auto;
     z-index: 160;
+    padding: 8px;
+    border-radius: 16px;
   }
   .touch-btn {
     width: 58px;
@@ -466,7 +493,7 @@
     background: rgba(224, 160, 48, 0.22);
   }
 
-  /* Gadget Dock (Positioned with clear separation from right action cluster) */
+  /* Gadget Dock */
   .gadget-dock {
     position: absolute;
     bottom: 12px;
@@ -552,15 +579,14 @@
   }
 
   #radar-canvas {
-    width: 74px;
-    height: 74px;
+    width: 58px;
+    height: 58px;
     border-radius: 50%;
     border: 2px solid var(--gold-main);
     background: rgba(12, 9, 6, 0.92);
   }
 
-
-  /* BGMI-Style Graphics Settings Modal */
+  /* Graphics Settings Modal */
   .settings-group {
     text-align: left;
     margin-bottom: 14px;
@@ -678,7 +704,7 @@
 </div>
 
 <!-- Start Briefing Modal -->
-<div id="start-screen" class="overlay-screen hidden">
+<div id="start-screen" class="overlay-screen hidden" style="overflow-y:auto; justify-content:safe center;">
   <div class="modal-card">
     <div class="klm-badge">GPTC പുനലൂർ &bull; S6 ഇലക്ട്രോണിക്സ്</div>
     <div class="game-title" style="font-size:28px;">മിഷൻ: സർക്യൂട്ട് ബ്രേക്ക്</div>
@@ -690,10 +716,21 @@
       കൂട്ടുകാരായ <b>അബിൻ, മുഹമ്മദ് ഇസ്ഹാക്ക്, ബിബിൻ രാജ്, അക്ഷയ്</b> എന്നിവരുടെ സഹായത്തോടെ അധ്യാപകരുടെ കണ്ണുവെട്ടിച്ച്
       ഇലക്ട്രോണിക്സ് ലാബിലുള്ള <b>Rafeek Sirajudeen</b> സാറിന്റെ അടുത്തെത്തി പ്രോജക്റ്റ് ശരിയാക്കി പവർ ഓൺ ചെയ്യുക!
     </p>
-    <div style="font-size:12px; color:var(--text-muted); background:#0c0906; padding:9px; border-radius:6px; border:1px solid var(--border-gold); margin-bottom:16px; line-height:1.45;">
+    <div style="font-size:12px; color:var(--text-muted); background:#0c0906; padding:9px; border-radius:6px; border:1px solid var(--border-gold); margin-bottom:12px; line-height:1.45;">
       <b>നിയന്ത്രണങ്ങൾ:</b> ഇടത് ജോയ്സ്റ്റിക് / WASD (നടക്കാൻ) &bull; സ്ക്രീനിൽ സ്വൈപ്പ് ചെയ്യുക (ചുറ്റും നോക്കാൻ) &bull; കുനിയുക (C) &bull; ചാടുക (Space) &bull; സംസാരിക്കുക/എടുക്കുക (E)
     </div>
-    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;"><button id="btn-start-mission" class="btn-gold">കളി തുടങ്ങാം</button><button id="btn-open-gfx-start" class="btn-outline" style="padding:10px 16px; font-size:14px;">⚙️ Settings / Graphics</button></div>
+    <div id="season-row" style="display:flex;gap:6px;justify-content:center;margin:6px 0 12px;">
+      <button class="btn-outline">S1</button>
+      <button class="btn-outline">S2</button>
+      <button class="btn-outline">S3</button>
+      <button class="btn-outline">S4</button>
+      <button class="btn-outline">S5</button>
+    </div>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <button id="btn-start-mission" class="btn-gold">കളി തുടങ്ങാം</button>
+      <button id="btn-open-gfx-start" class="btn-outline" style="padding:10px 16px; font-size:14px;">⚙️ Settings / Graphics</button>
+      <button class="btn-outline board-open" style="padding:10px 14px; font-size:14px;">🏆 ലീഡർബോർഡ്</button>
+    </div>
   </div>
 </div>
 
@@ -737,14 +774,18 @@
       </div>
     </div>
 
+    <div id="end-total" style="margin-bottom:8px; color:var(--gold-bright); font-weight:700; font-size:14px;"></div>
     <div id="sync-status" style="font-size:13px; color:var(--gold-bright); margin-bottom:14px;">
       സ്കോർ KLM Esports ലീഡർബോർഡിലേക്ക് അയക്കുന്നു...
     </div>
 
-    <button id="btn-play-again" class="btn-gold">വീണ്ടും കളിക്കുക</button>
+    <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+      <button id="btn-next-season" class="btn-gold">അടുത്ത സീസൺ</button>
+      <button id="btn-play-again" class="btn-gold">വീണ്ടും കളിക്കുക</button>
+      <button class="btn-outline board-open" style="padding:10px 14px;">🏆 ലീഡർബോർഡ്</button>
+    </div>
   </div>
 </div>
-
 
 <!-- Tabbed Settings & Graphics Modal -->
 <div id="graphics-modal" class="overlay-screen hidden" style="z-index: 650;">
@@ -755,7 +796,7 @@
       <button class="modal-tab-btn" id="tab-btn-graphics">🎮 Graphics (ഗ്രാഫിക്സ്)</button>
     </div>
 
-    <!-- TAB 1: SETTINGS (Sound, Touch Controls, Camera View) -->
+    <!-- TAB 1: SETTINGS -->
     <div id="tab-pane-settings">
       <div class="settings-group">
         <div class="settings-label">
@@ -792,7 +833,7 @@
       </div>
     </div>
 
-    <!-- TAB 2: GRAPHICS (Quality, FPS, Shadows) -->
+    <!-- TAB 2: GRAPHICS -->
     <div id="tab-pane-graphics" class="hidden">
       <div class="settings-group">
         <div class="settings-label">
@@ -843,7 +884,7 @@
 <div id="hud-layer" class="hidden">
   <div class="top-hud">
     <div class="hud-pill">
-      <canvas id="radar-canvas" width="58" height="58" style="width:58px;height:58px;"></canvas>
+      <canvas id="radar-canvas" width="58" height="58"></canvas>
       <div>
         <div style="font-size:9px; color:var(--text-muted);">കളിക്കാരൻ</div>
         <div class="player-tag" id="hud-player-name">Player</div>
@@ -868,7 +909,7 @@
   <!-- Chapter & Objective Tracker -->
   <div class="mission-panel">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-      <div class="chapter-label" id="hud-chapter">ഘട്ടം 1 / 7 &bull; മെയിൻ പോർട്ടിക്കോ</div>
+      <div class="chapter-label" id="hud-chapter">ഘട്ടം 1 / 16 &bull; മെയിൻ പോർട്ടിക്കോ</div>
       <button id="btn-read-obj" class="btn-speak-mini" title="ലക്ഷ്യം വായിച്ചു കേൾപ്പിക്കുക">🔊 വായിക്കുക</button>
     </div>
     <div class="objective-text" id="hud-objective">മോഷ്ടിക്കപ്പെട്ട കിറ്റ് എവിടെയാണെന്ന് അറിയാൻ മെയിൻ പോർട്ടിക്കോയിലുള്ള അബിനെയും ബിബിൻ രാജിനെയും കാണുക.</div>
@@ -894,7 +935,10 @@
   <div id="dialogue-box" class="hidden">
     <div class="dialogue-header">
       <div class="speaker-name" id="dialogue-speaker">അറിയിപ്പ്</div>
-      <button id="btn-replay-voice" class="btn-speak-mini">🔊 വീണ്ടും കേൾക്കുക</button>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <button id="btn-replay-voice" class="btn-speak-mini">🔊 വീണ്ടും കേൾക്കുക</button>
+        <button id="btn-close-subtitle" class="subtitle-close" type="button" aria-label="Hide subtitles">&times;</button>
+      </div>
     </div>
     <div class="dialogue-msg" id="dialogue-text">ഗവൺമെന്റ് പോളിടെക്നിക് കോളേജ് പുനലൂരിലേക്ക് സ്വാഗതം.</div>
   </div>
@@ -913,7 +957,9 @@
   </div>
 </div>
 
-<!-- Touch Controls (Mobile + iPad Toggleable) -->
+<button id="subtitle-reopen" type="button">▤ SUBTITLES</button>
+
+<!-- Touch Controls -->
 <div id="touch-controls" class="hidden">
   <div id="joystick-zone">
     <div id="joystick-knob"></div>
@@ -927,11 +973,19 @@
   </div>
 </div>
 
+<!-- Leaderboard Overlay -->
+<div id="board-screen" class="overlay-screen hidden" style="z-index:600;overflow:auto;">
+  <div class="modal-card">
+    <div class="game-title" style="font-size:28px; margin-bottom:10px;">🏆 ലീഡർബോർഡ്</div>
+    <div id="board-list" style="margin-bottom:14px;"></div>
+    <button id="board-close" class="btn-gold">അടയ്ക്കുക</button>
+  </div>
+</div>
+
 <script>
 /**
  * ============================================================================
- * CIRCUIT BREAK: GPTC PUNALUR - 60 FPS OPTIMIZED ENGINE + FIXED STAIR PHYSICS
- * Integrated with KLM Esports iframe specification & Apps Script Backend
+ * CIRCUIT BREAK: GPTC PUNALUR - BUG-FIXED & OPTIMIZED 60 FPS ENGINE
  * ============================================================================
  */
 
@@ -941,6 +995,7 @@ const ALLOWED_ORIGINS = [
   "https://klm-esports.github.io",
   window.location.origin
 ];
+const $ = (id) => document.getElementById(id);
 
 // 1. KLM Esports Player Identity State
 const urlParams = new URLSearchParams(window.location.search);
@@ -958,9 +1013,9 @@ function getDisplayName() {
 
 function evaluateAuthLock() {
   const isLocked = playerIdentity.isGuest === true || playerIdentity.isGuest === "true" || !playerIdentity.userId;
-  const lockEl = document.getElementById("guest-lock-screen");
-  const startEl = document.getElementById("start-screen");
-  const preloaderEl = document.getElementById("preloader-screen");
+  const lockEl = $("guest-lock-screen");
+  const startEl = $("start-screen");
+  const preloaderEl = $("preloader-screen");
 
   if (isLocked) {
     preloaderEl.classList.add("hidden");
@@ -969,8 +1024,8 @@ function evaluateAuthLock() {
     return false;
   } else {
     lockEl.classList.add("hidden");
-    document.getElementById("hud-player-name").textContent = getDisplayName();
-    document.getElementById("welcome-player-msg").textContent = "കളിക്കാരൻ: " + getDisplayName();
+    $("hud-player-name").textContent = getDisplayName();
+    $("welcome-player-msg").textContent = "കളിക്കാരൻ: " + getDisplayName();
     return true;
   }
 }
@@ -987,7 +1042,8 @@ window.addEventListener("message", (event) => {
     };
     const unlocked = evaluateAuthLock();
     if (unlocked && assetsReady && !gameRunning) {
-      document.getElementById("start-screen").classList.remove("hidden");
+      $("start-screen").classList.remove("hidden");
+      chooseSeason(season);
     }
   }
 });
@@ -1027,34 +1083,28 @@ function speakMalayalam(text, force = false) {
 
 function setVoiceState(enabled) {
   voiceEnabled = enabled;
-  const onBtn = document.getElementById("btn-voice-toggle");
-  const offBtn = document.getElementById("btn-voice-off");
-  if (onBtn) onBtn.classList.toggle("selected", voiceEnabled);
-  if (offBtn) offBtn.classList.toggle("selected", !voiceEnabled);
+  $("btn-voice-toggle").classList.toggle("selected", voiceEnabled);
+  $("btn-voice-off").classList.toggle("selected", !voiceEnabled);
   if (!voiceEnabled && "speechSynthesis" in window) {
     window.speechSynthesis.cancel();
   } else if (voiceEnabled && lastSpokenText) {
     speakMalayalam(lastSpokenText, true);
   }
 }
-document.getElementById("btn-voice-toggle").addEventListener("click", () => setVoiceState(true));
-document.getElementById("btn-voice-off").addEventListener("click", () => setVoiceState(false));
-
-document.getElementById("btn-replay-voice").addEventListener("click", () => {
-  if (lastSpokenText) speakMalayalam(lastSpokenText, true);
-});
-
-document.getElementById("btn-read-obj").addEventListener("click", () => {
+$("btn-voice-toggle").addEventListener("click", () => setVoiceState(true));
+$("btn-voice-off").addEventListener("click", () => setVoiceState(false));
+$("btn-replay-voice").addEventListener("click", () => { if (lastSpokenText) speakMalayalam(lastSpokenText, true); });
+$("btn-read-obj").addEventListener("click", () => {
   const ch = CHAPTERS[currentChapterIdx];
   if (ch) speakMalayalam(ch.objective, true);
 });
 
-// 3. Touch Controls Auto-Detection & iPad Toggle
+// 3. Touch Controls Auto-Detection
 let touchModeState = "AUTO";
 function updateTouchVisibility() {
   const isTouchDevice = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0);
   const showTouch = touchModeState === "ON" || (touchModeState === "AUTO" && isTouchDevice);
-  const touchLayer = document.getElementById("touch-controls");
+  const touchLayer = $("touch-controls");
   document.querySelectorAll("#touch-mode-row .seg-btn").forEach((b) => {
     b.classList.toggle("selected", b.dataset.touch === touchModeState);
   });
@@ -1106,8 +1156,9 @@ class SoundEngine {
 }
 const sfx = new SoundEngine();
 
-// 5. Procedural PBR Textures (Cached in RAM, Balanced Resolution for 60 FPS)
+// 5. Procedural PBR Textures
 const TextureCache = {};
+const rnd = (a, b) => a + Math.random() * (b - a);
 function createProceduralTexture(key, width, height, drawFn, repeatX = 1, repeatY = 1) {
   if (TextureCache[key]) return TextureCache[key];
   const canvas = document.createElement("canvas");
@@ -1119,43 +1170,57 @@ function createProceduralTexture(key, width, height, drawFn, repeatX = 1, repeat
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(repeatX, repeatY);
+  tex.encoding = THREE.sRGBEncoding;
   tex.anisotropy = 2;
   TextureCache[key] = tex;
   return tex;
 }
 
+function canvasTex(size, draw, repeat = 1) {
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  draw(c.getContext("2d"), size);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(repeat, repeat);
+  t.encoding = THREE.sRGBEncoding;
+  return t;
+}
+
+const speckle = (g, s, n, col, a, b) => {
+  for (let i = 0; i < n; i++) {
+    g.fillStyle = col();
+    g.beginPath();
+    g.ellipse(rnd(0, s), rnd(0, s), rnd(a, b), rnd(a, b) * 0.7, rnd(0, 3), 0, 6.3);
+    g.fill();
+  }
+};
+
 function buildAllTextures() {
-  // BGMI Erangel-style Blended Laterite Soil + Grass Patches
-  createProceduralTexture("laterite", 256, 256, (ctx, w, h) => {
-    ctx.fillStyle = "#7d442d";
-    ctx.fillRect(0, 0, w, h);
-    for (let i = 0; i < 2200; i++) {
-      const x = Math.random() * w;
-      const y = Math.random() * h;
-      const r = 1 + Math.random() * 2.8;
-      ctx.fillStyle = Math.random() > 0.5 ? "#5e301e" : "#96563b";
-      ctx.fillRect(x, y, r, r);
+  TextureCache["laterite"] = canvasTex(1024, (g, s) => {
+    g.fillStyle = "#80533a";
+    g.fillRect(0, 0, s, s);
+    speckle(g, s, 90, () => `rgba(${rnd(60,110)|0},${rnd(80,115)|0},45,.28)`, 30, 90);
+    speckle(g, s, 14000, () => `hsl(${rnd(14,32)},${rnd(30,50)}%,${rnd(20,50)}%)`, 1, 4);
+    speckle(g, s, 700, () => `hsl(30,12%,${rnd(40,70)}%)`, 2, 7);
+    for (let i = 0; i < 6000; i++) {
+      const x = rnd(0, s), y = rnd(0, s);
+      g.strokeStyle = `hsla(${rnd(70,110)},45%,${rnd(22,42)}%,.8)`;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd(-6, 6), y - rnd(4, 14)); g.stroke();
     }
-    // Natural grass clusters blended into soil
-    for (let g = 0; g < 480; g++) {
-      ctx.fillStyle = Math.random() > 0.4 ? "rgba(58, 96, 44, 0.52)" : "rgba(78, 118, 54, 0.42)";
-      ctx.beginPath();
-      ctx.arc(Math.random() * w, Math.random() * h, 2 + Math.random() * 5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }, 28, 28);
+  }, 28);
 
-  createProceduralTexture("laterite_bump", 128, 128, (ctx, w, h) => {
-    ctx.fillStyle = "#808080";
-    ctx.fillRect(0, 0, w, h);
-    for (let i = 0; i < 1100; i++) {
-      const v = Math.floor(75 + Math.random() * 150);
-      ctx.fillStyle = `rgb(${v},${v},${v})`;
-      ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+  TextureCache["laterite_bump"] = canvasTex(512, (g, s) => {
+    g.fillStyle = "#808080";
+    g.fillRect(0, 0, s, s);
+    for (let i = 0; i < 16000; i++) {
+      const v = Math.floor(rnd(65, 195));
+      g.fillStyle = `rgb(${v},${v},${v})`;
+      const x = rnd(0, s), y = rnd(0, s), r = rnd(0.5, 2.8);
+      g.fillRect(x, y, r, r);
     }
-  }, 28, 28);
+  }, 28);
 
-  // BGMI Fabric Weave & Wrinkle Bump Map for Realistic Clothing
   createProceduralTexture("fabric_bump", 128, 128, (ctx, w, h) => {
     ctx.fillStyle = "#808080";
     ctx.fillRect(0, 0, w, h);
@@ -1165,31 +1230,16 @@ function buildAllTextures() {
       ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, h); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(w, i); ctx.stroke();
     }
-    // Subtle cloth folds
-    for (let f = 0; f < 14; f++) {
-      ctx.strokeStyle = f % 2 === 0 ? "rgba(165,165,165,0.35)" : "rgba(90,90,90,0.35)";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(0, Math.random() * h);
-      ctx.quadraticCurveTo(w * 0.5, Math.random() * h, w, Math.random() * h);
-      ctx.stroke();
-    }
   }, 2, 2);
 
-  // Concrete Walkway & Courtyard Paving Texture
   createProceduralTexture("concrete_path", 128, 128, (ctx, w, h) => {
     ctx.fillStyle = "#9e988e";
     ctx.fillRect(0, 0, w, h);
     ctx.strokeStyle = "#787269";
     ctx.lineWidth = 2;
     ctx.strokeRect(2, 2, w - 4, h - 4);
-    for (let i = 0; i < 450; i++) {
-      ctx.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)";
-      ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
-    }
   }, 4, 18);
 
-  // Wooden Classroom Door Texture
   createProceduralTexture("wood_door", 128, 256, (ctx, w, h) => {
     ctx.fillStyle = "#59351a";
     ctx.fillRect(0, 0, w, h);
@@ -1223,15 +1273,10 @@ function buildAllTextures() {
   createProceduralTexture("wall_cream", 128, 128, (ctx, w, h) => {
     ctx.fillStyle = "#efe8da";
     ctx.fillRect(0, 0, w, h);
-    for (let i = 0; i < 500; i++) {
+    for (let i = 0; i < 400; i++) {
       ctx.fillStyle = Math.random() > 0.5 ? "rgba(180,165,140,0.14)" : "rgba(255,255,255,0.2)";
       ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
     }
-    const damp = ctx.createLinearGradient(0, h * 0.75, 0, h);
-    damp.addColorStop(0, "rgba(110, 75, 55, 0)");
-    damp.addColorStop(1, "rgba(110, 75, 55, 0.18)");
-    ctx.fillStyle = damp;
-    ctx.fillRect(0, h * 0.75, w, h * 0.25);
   }, 8, 2);
 
   createProceduralTexture("floor_tiles", 128, 128, (ctx, w, h) => {
@@ -1244,23 +1289,6 @@ function buildAllTextures() {
       ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(w, i); ctx.stroke();
     }
   }, 14, 4);
-
-  createProceduralTexture("window_grill", 128, 128, (ctx, w, h) => {
-    ctx.fillStyle = "#5c381c";
-    ctx.fillRect(0, 0, w, h);
-    const glass = ctx.createLinearGradient(0, 0, w, h);
-    glass.addColorStop(0, "#1c3347");
-    glass.addColorStop(0.5, "#365f80");
-    glass.addColorStop(1, "#162636");
-    ctx.fillStyle = glass;
-    ctx.fillRect(8, 8, w - 16, h - 16);
-    ctx.fillStyle = "#5c381c";
-    ctx.fillRect(w / 2 - 3, 8, 6, h - 16);
-    ctx.fillStyle = "#22252a";
-    for (let x = 16; x < w - 12; x += 14) {
-      ctx.fillRect(x, 8, 2, h - 16);
-    }
-  });
 
   createProceduralTexture("blackboard", 384, 192, (ctx, w, h) => {
     ctx.fillStyle = "#16281f";
@@ -1302,8 +1330,8 @@ function buildAllTextures() {
   });
 }
 
-// 6. Three.js Scene, High-FPS Renderer & Static Shadow Caching
-const canvas = document.getElementById("game-canvas");
+// 6. Three.js Scene & Renderer
+const canvas = $("game-canvas");
 const renderer = new THREE.WebGLRenderer({
   canvas,
   antialias: true,
@@ -1314,7 +1342,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.shadowMap.autoUpdate = false; // Static shadows baked once for 60 FPS!
+renderer.shadowMap.autoUpdate = false;
 renderer.outputEncoding = THREE.sRGBEncoding;
 
 const scene = new THREE.Scene();
@@ -1331,8 +1359,8 @@ sunLight.position.set(48, 72, 42);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.width = 2048;
 sunLight.shadow.mapSize.height = 2048;
-sunLight.shadow.camera.near = 10;
-sunLight.shadow.camera.far = 175;
+sunLight.shadow.camera.near = 8;
+sunLight.shadow.camera.far = 160;
 const d = 58;
 sunLight.shadow.camera.left = -d;
 sunLight.shadow.camera.right = d;
@@ -1362,8 +1390,154 @@ function createMesh(geo, mat, x, y, z, castShadow = true, receiveShadow = true, 
   return m;
 }
 
-// 8. Build High-Detail 3D GPTC Punalur Campus with Clear Stairway Access
+// Helper: Build a wall with clean doorway & window openings
+function buildWallWithOpenings(xStart, xEnd, yBottom, height, zPos, thickness, mat, openings = [], addCol = true) {
+  const yCenter = yBottom + height / 2;
+  const sorted = [...openings].sort((a, b) => a.x - b.x);
+  let cursor = xStart;
+
+  sorted.forEach((op) => {
+    const leftEdge = op.x - op.w / 2;
+    const rightEdge = op.x + op.w / 2;
+    if (leftEdge > cursor + 0.02) {
+      const segW = leftEdge - cursor;
+      createMesh(new THREE.BoxGeometry(segW, height, thickness), mat, cursor + segW / 2, yCenter, zPos, true, true, addCol);
+    }
+    if (op.sillH && op.sillH > 0.02) {
+      createMesh(new THREE.BoxGeometry(op.w, op.sillH, thickness), mat, op.x, yBottom + op.sillH / 2, zPos, true, true, addCol);
+    }
+    const topOfOpening = yBottom + (op.sillH || 0) + op.h;
+    const headerH = (yBottom + height) - topOfOpening;
+    if (headerH > 0.02) {
+      createMesh(new THREE.BoxGeometry(op.w, headerH, thickness), mat, op.x, topOfOpening + headerH / 2, zPos, true, true, addCol);
+    }
+    cursor = rightEdge;
+  });
+
+  if (xEnd > cursor + 0.02) {
+    const segW = xEnd - cursor;
+    createMesh(new THREE.BoxGeometry(segW, height, thickness), mat, cursor + segW / 2, yCenter, zPos, true, true, addCol);
+  }
+}
+
+// 8. Architectural Interactive Components (Doors, Windows, Lights)
+const archMat = {
+  wall: new THREE.MeshStandardMaterial({ color: 0xe8e0d1, roughness: 0.82 }),
+  trim: new THREE.MeshStandardMaterial({ color: 0x9b7654, roughness: 0.72 }),
+  wood: new THREE.MeshStandardMaterial({ color: 0x59351a, roughness: 0.65 }),
+  glass: new THREE.MeshPhysicalMaterial({ color: 0x8ebbd0, roughness: 0.16, metalness: 0.08, transparent: true, opacity: 0.38, side: THREE.DoubleSide }),
+  iron: new THREE.MeshStandardMaterial({ color: 0x303942, metalness: 0.72, roughness: 0.38 }),
+  desk: new THREE.MeshStandardMaterial({ color: 0x80552f, roughness: 0.72 }),
+  blackboard: new THREE.MeshStandardMaterial({ color: 0x183a2c, roughness: 0.95 }),
+  switch: new THREE.MeshStandardMaterial({ color: 0xd8d1bf, roughness: 0.55 }),
+  tubeOn: new THREE.MeshStandardMaterial({ color: 0xfff1c8, emissive: 0xffd47a, emissiveIntensity: 1.4 }),
+  tubeOff: new THREE.MeshStandardMaterial({ color: 0x8a887f, emissive: 0x171717, emissiveIntensity: 0.05 }),
+  metal: new THREE.MeshStandardMaterial({ color: 0x444d56, metalness: 0.68, roughness: 0.36 })
+};
+
+function addArchBox(parent, geo, mat, x, y, z, cast = true, receive = true) {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  m.castShadow = cast;
+  m.receiveShadow = receive;
+  parent.add(m);
+  return m;
+}
+
+function addRoomLight(parent, x, y, z) {
+  const light = new THREE.PointLight(0xffe5b2, 1.35, 13, 1.7);
+  light.position.set(x, y, z);
+  parent.add(light);
+  return light;
+}
+
+const roomLights = [], interactables = [], animatedDoors = [], windowObjects = [], studentNPCs = [];
+
+function addDoor({ x, y, z, width = 1.45, height = 2.55, label = "Door", openAngle = -1.35, doorMat = archMat.wood }) {
+  const hinge = new THREE.Group();
+  hinge.position.set(x - width / 2, y - height / 2, z);
+  scene.add(hinge);
+
+  const leaf = addArchBox(hinge, new THREE.BoxGeometry(width, height, 0.11), doorMat, width / 2, height / 2, 0);
+  addArchBox(leaf, new THREE.BoxGeometry(width * 0.72, height * 0.34, 0.025), archMat.trim, 0, -height * 0.25, 0.07);
+  addArchBox(leaf, new THREE.SphereGeometry(0.055, 10, 8), archMat.iron, width * 0.39, 0, 0.11);
+
+  const frame = new THREE.Group();
+  frame.position.set(x, y - height / 2, z);
+  scene.add(frame);
+  addArchBox(frame, new THREE.BoxGeometry(width + 0.16, 0.12, 0.22), archMat.trim, 0, height, 0);
+  addArchBox(frame, new THREE.BoxGeometry(0.12, height, 0.22), archMat.trim, -width / 2, height / 2, 0);
+  addArchBox(frame, new THREE.BoxGeometry(0.12, height, 0.22), archMat.trim, width / 2, height / 2, 0);
+
+  const col = { minX: x - width / 2 - 0.05, maxX: x + width / 2 + 0.05, minY: y - height / 2, maxY: y + height / 2, minZ: z - 0.16, maxZ: z + 0.16 };
+  colliders.push(col);
+
+  const d = { hinge, leaf, collider: col, x, y, z, width, open: false, target: 0, openAngle, label };
+  animatedDoors.push(d);
+  interactables.push({
+    x, y: y - height / 2 + 0.9, z, kind: "door", label,
+    action: () => {
+      d.open = !d.open;
+      d.target = d.open ? openAngle : 0;
+      sfx.tone(d.open ? 420 : 260, "triangle", 0.09, 0.07);
+    }
+  });
+  return d;
+}
+
+function addWindow({ x, y, z, width = 2.15, height = 1.35 }) {
+  const frame = new THREE.Group();
+  frame.position.set(x, y, z);
+  scene.add(frame);
+  addArchBox(frame, new THREE.BoxGeometry(width + 0.18, 0.12, 0.22), archMat.trim, 0, height / 2, 0);
+  addArchBox(frame, new THREE.BoxGeometry(width + 0.18, 0.12, 0.22), archMat.trim, 0, -height / 2, 0);
+  addArchBox(frame, new THREE.BoxGeometry(0.12, height, 0.22), archMat.trim, -width / 2, 0, 0);
+  addArchBox(frame, new THREE.BoxGeometry(0.12, height, 0.22), archMat.trim, width / 2, 0, 0);
+
+  const leaves = [];
+  for (const side of [-1, 1]) {
+    const g = new THREE.Group();
+    g.position.x = side * width / 2;
+    frame.add(g);
+    addArchBox(g, new THREE.BoxGeometry(width / 2 - 0.06, height - 0.08, 0.055), archMat.glass, -side * (width / 4 - 0.03), 0, 0, false, true);
+    addArchBox(g, new THREE.BoxGeometry(0.055, height - 0.08, 0.08), archMat.wood, -side * (width / 4 - 0.03), 0, 0.045);
+    leaves.push({ g, side });
+  }
+  for (let i = 1; i <= 3; i++) {
+    addArchBox(frame, new THREE.BoxGeometry(0.035, height - 0.12, 0.06), archMat.iron, -width / 2 + i * width / 4, 0, 0.09, false, false);
+  }
+  const w = { x, y, z, leaves, open: false };
+  interactables.push({
+    x, y, z, kind: "window", label: "Casement window",
+    action: () => {
+      w.open = !w.open;
+      sfx.tone(w.open ? 520 : 300, "triangle", 0.08, 0.06);
+    }
+  });
+  windowObjects.push(w);
+}
+
+function addLightSwitch(x, y, z, lightSet, label = "Room lights") {
+  const sw = addArchBox(scene, new THREE.BoxGeometry(0.22, 0.28, 0.07), archMat.switch, x, y, z, false, false);
+  const rocker = addArchBox(sw, new THREE.BoxGeometry(0.08, 0.14, 0.045), archMat.iron, 0, 0, 0.055, false, false);
+  lightSet.rockers.push(rocker);
+  interactables.push({
+    x, y, z, kind: "switch", label,
+    action: () => {
+      const on = !lightSet.on;
+      lightSet.on = on;
+      lightSet.lights.forEach((l) => l.visible = on);
+      lightSet.tubes.forEach((t) => t.material = on ? archMat.tubeOn : archMat.tubeOff);
+      lightSet.rockers.forEach((r) => r.rotation.x = on ? -0.22 : 0.22);
+      sfx.tone(on ? 780 : 330, "sine", 0.07, 0.055);
+    }
+  });
+  return sw;
+}
+
+// 9. Build High-Detail 3D GPTC Punalur Campus (Zero Z-Fighting & Clean Collisions)
 const ceilingFans = [];
+let labEntranceDoor = null;
 
 function buildCampusWorld() {
   buildAllTextures();
@@ -1382,7 +1556,14 @@ function buildCampusWorld() {
   const matGreenWall = new THREE.MeshStandardMaterial({ color: 0x2a593a, roughness: 0.85 });
   const matWood = new THREE.MeshStandardMaterial({ color: 0x6e4322, roughness: 0.55 });
   const matMetal = new THREE.MeshStandardMaterial({ color: 0x2f353d, metalness: 0.5, roughness: 0.35 });
-  const matWindow = new THREE.MeshStandardMaterial({ map: TextureCache["window_grill"], roughness: 0.3 });
+  const matPlinth = new THREE.MeshStandardMaterial({ color: 0x5c5852, roughness: 0.88 });
+  const matPath = new THREE.MeshStandardMaterial({
+    map: TextureCache["concrete_path"],
+    roughness: 0.78,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2
+  });
 
   // Ground
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), matLaterite);
@@ -1406,49 +1587,50 @@ function buildCampusWorld() {
   createMesh(new THREE.BoxGeometry(0.8, 3.2, 94), matGreenWall, 55, 1.6, -1, false, true, true);
 
   // === MAIN U-SHAPED ACADEMIC BUILDING (2 FLOORS) ===
-  [
-    [-23.34, 9.32], [-11.50, 11.66], [0, 8.65], [11.50, 11.66], [23.34, 9.32]
-  ].forEach(([wx, ww]) => createMesh(new THREE.BoxGeometry(ww, 4.2, 0.6), matWall, wx, 2.1, -24, true, true, true));
-  createMesh(new THREE.BoxGeometry(0.5, 4.2, 7.5), matWall, -14, 2.1, -20.2, true, true, true);
-  createMesh(new THREE.BoxGeometry(0.5, 4.2, 7.5), matWall, 14, 2.1, -20.2, true, true, true);
   createMesh(new THREE.BoxGeometry(58, 0.3, 10), matFloor, 0, 0.16, -19, false, true, false);
 
-  // First Floor Slab (Split Visual Meshes + Split Colliders leaving clean Stairwell Opening at x=17.4..21.4, z=-13.6..-20.8)
-  const leftUpperSlab = new THREE.Mesh(new THREE.BoxGeometry(46.4, 0.36, 10), matFloor);
-  leftUpperSlab.position.set(-5.8, 4.22, -19);
-  leftUpperSlab.castShadow = true;
-  leftUpperSlab.receiveShadow = true;
-  scene.add(leftUpperSlab);
+  const northOpeningsGF = [
+    { x: -20, w: 2.15, h: 1.35, sillH: 1.75 },
+    { x: -16, w: 1.45, h: 2.55, sillH: 0 },
+    { x: -8.5, w: 1.45, h: 2.55, sillH: 0 },
+    { x: 0, w: 2.15, h: 1.35, sillH: 1.75 },
+    { x: 8.5, w: 1.45, h: 2.55, sillH: 0 },
+    { x: 16, w: 1.45, h: 2.55, sillH: 0 },
+    { x: 22, w: 2.15, h: 1.35, sillH: 1.75 }
+  ];
+  buildWallWithOpenings(-29, 29, 0.3, 3.9, -24, 0.5, matWall, northOpeningsGF, true);
 
-  const rightUpperSlab = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.36, 10), matFloor);
-  rightUpperSlab.position.set(25.2, 4.22, -19);
-  rightUpperSlab.castShadow = true;
-  rightUpperSlab.receiveShadow = true;
-  scene.add(rightUpperSlab);
+  const northOpeningsFF = [
+    { x: -20, w: 2.15, h: 1.35, sillH: 1.55 },
+    { x: -16, w: 1.45, h: 2.55, sillH: 0 },
+    { x: -8.5, w: 1.45, h: 2.55, sillH: 0 },
+    { x: 0, w: 2.15, h: 1.35, sillH: 1.55 },
+    { x: 8.5, w: 1.45, h: 2.55, sillH: 0 },
+    { x: 16, w: 1.45, h: 2.55, sillH: 0 },
+    { x: 22, w: 2.15, h: 1.35, sillH: 1.55 }
+  ];
+  buildWallWithOpenings(-29, 29, 4.4, 3.9, -24, 0.5, matWall, northOpeningsFF, true);
 
-  // Rear header slab behind top of stairs (z = -20.8 to -24.0)
-  const rearStairSlab = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.36, 3.2), matFloor);
-  rearStairSlab.position.set(19.4, 4.22, -22.4);
-  rearStairSlab.receiveShadow = true;
-  scene.add(rearStairSlab);
+  [-13, -4.2, 4.2, 13].forEach((px) => {
+    createMesh(new THREE.BoxGeometry(0.24, 3.9, 7.6), matWall, px, 2.25, -19.9, true, true, true);
+    createMesh(new THREE.BoxGeometry(0.24, 3.9, 7.6), matWall, px, 6.35, -19.9, true, true, true);
+  });
 
-  // Left & Center Slab Collider (x = -29 to +17.4)
-  addBoxCollider(-5.8, 4.22, -19, 46.4, 0.36, 10);
-  // Right Slab Collider (x = +21.4 to +29)
-  addBoxCollider(25.2, 4.22, -19, 7.6, 0.36, 10);
-  // Rear Stair Header Collider
-  addBoxCollider(19.4, 4.22, -22.4, 4.0, 0.36, 3.2);
+  buildWallWithOpenings(-13, -4.2, 0.3, 3.9, -16.1, 0.24, matWall, [{ x: -8.5, w: 1.5, h: 2.6, sillH: 0 }], true);
+  buildWallWithOpenings(4.2, 13, 0.3, 3.9, -16.1, 0.24, matWall, [{ x: 8.5, w: 1.5, h: 2.6, sillH: 0 }], true);
+  buildWallWithOpenings(-13, -4.2, 4.4, 3.9, -16.1, 0.24, matWall, [{ x: -8.5, w: 1.5, h: 2.6, sillH: 0 }], true);
+  buildWallWithOpenings(4.2, 13, 4.4, 3.9, -16.1, 0.24, matWall, [{ x: 8.5, w: 1.5, h: 2.6, sillH: 0 }], true);
 
-  // First Floor Back Wall & Classroom Dividers
-  [
-    [-23.34, 9.32], [-11.50, 11.66], [0, 8.65], [11.50, 11.66], [23.34, 9.32]
-  ].forEach(([wx, ww]) => createMesh(new THREE.BoxGeometry(ww, 4.2, 0.6), matWall, wx, 6.4, -24, true, true, true));
-  createMesh(new THREE.BoxGeometry(0.5, 4.2, 7.5), matWall, -12, 6.4, -20.2, true, true, true);
-  createMesh(new THREE.BoxGeometry(0.5, 4.2, 7.5), matWall, 12, 6.4, -20.2, true, true, true);
+  // First Floor Slab (Stairwell Opening at x=17.4..21.4, z=-13.6..-20.8)
+  createMesh(new THREE.BoxGeometry(46.4, 0.36, 10), matFloor, -5.8, 4.22, -19, true, true, true);
+  createMesh(new THREE.BoxGeometry(7.6, 0.36, 10), matFloor, 25.2, 4.22, -19, true, true, true);
+  createMesh(new THREE.BoxGeometry(4.0, 0.36, 3.2), matFloor, 19.4, 4.22, -22.4, false, true, true);
 
-  // First Floor Balcony Railing (Open gap at x=17.4..21.4 for Staircase Entry)
+  // First Floor Balcony Railing & Stairwell Parapets
   createMesh(new THREE.BoxGeometry(46.4, 0.95, 0.25), matOrange, -5.8, 4.88, -14.2, true, true, true);
   createMesh(new THREE.BoxGeometry(7.6, 0.95, 0.25), matOrange, 25.2, 4.88, -14.2, true, true, true);
+  createMesh(new THREE.BoxGeometry(0.22, 1.05, 6.8), archMat.wall, 21.45, 4.95, -17.0, true, true, true);
+  createMesh(new THREE.BoxGeometry(0.22, 1.05, 6.8), archMat.wall, 17.35, 4.95, -17.0, true, true, true);
 
   // Sloped Terracotta Roof over North Wing
   const northRoof = new THREE.Mesh(new THREE.BoxGeometry(60, 0.4, 12.6), matRoof);
@@ -1456,8 +1638,6 @@ function buildCampusWorld() {
   northRoof.rotation.x = 0.12;
   northRoof.castShadow = true;
   scene.add(northRoof);
-
-  // Classroom 3D Openable Casement Windows are mounted via buildInteriorUpgrade()
 
   // Iconic Orange Portico
   createMesh(new THREE.BoxGeometry(10, 0.34, 7.5), matFloor, 0, 0.18, -10.5, false, true, false);
@@ -1468,7 +1648,6 @@ function buildCampusWorld() {
   porticoRoof.castShadow = true;
   scene.add(porticoRoof);
 
-  // College Name Board on Portico
   const signMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(8.6, 2.0),
     new THREE.MeshBasicMaterial({ map: TextureCache["college_sign"], polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
@@ -1476,18 +1655,12 @@ function buildCampusWorld() {
   signMesh.position.set(0, 5.2, -6.55);
   scene.add(signMesh);
 
-  // Rectangular front verandah projection (replaces the former circular balcony).
-  const balconyDeck = new THREE.Mesh(new THREE.BoxGeometry(10, 0.38, 3.0), matFloor);
-  balconyDeck.position.set(-15, 4.2, -12.7);
-  balconyDeck.castShadow = true; balconyDeck.receiveShadow = true; scene.add(balconyDeck);
-  addBoxCollider(-15, 4.2, -12.7, 10, 0.38, 3.0);
+  // Rectangular Front Verandah Balcony (x = -20 to -10, z = -14.2 to -11.2)
+  createMesh(new THREE.BoxGeometry(10, 0.38, 3.0), matFloor, -15, 4.2, -12.7, true, true, true);
   const balconyRailMat = new THREE.MeshStandardMaterial({ color: 0xd96b27, roughness: 0.62 });
-  createMesh(new THREE.BoxGeometry(10, 0.18, 0.16), balconyRailMat, -15, 4.75, -11.25, true, true, false);
-  createMesh(new THREE.BoxGeometry(0.16, 0.95, 3.0), balconyRailMat, -20, 4.72, -12.7, true, true, false);
-  createMesh(new THREE.BoxGeometry(0.16, 0.95, 3.0), balconyRailMat, -10, 4.72, -12.7, true, true, false);
-  for (let bx = -19.5; bx <= -10.5; bx += 1.5) {
-    createMesh(new THREE.BoxGeometry(0.12, 0.72, 0.12), balconyRailMat, bx, 4.68, -11.25, true, true, false);
-  }
+  createMesh(new THREE.BoxGeometry(10, 0.95, 0.22), balconyRailMat, -15, 4.85, -11.25, true, true, true);
+  createMesh(new THREE.BoxGeometry(0.22, 0.95, 3.0), balconyRailMat, -20, 4.85, -12.7, true, true, true);
+  createMesh(new THREE.BoxGeometry(0.22, 0.95, 3.0), balconyRailMat, -10, 4.85, -12.7, true, true, true);
   for (const bx of [-19.5, -15, -10.5]) {
     createMesh(new THREE.BoxGeometry(0.34, 4.0, 0.34), matPillar, bx, 2.0, -12.7, true, true, true);
   }
@@ -1496,10 +1669,8 @@ function buildCampusWorld() {
   createMesh(new THREE.BoxGeometry(0.6, 4.4, 38), matWall, -30, 2.2, 5, true, true, true);
   createMesh(new THREE.BoxGeometry(9, 0.3, 38), matFloor, -25.5, 0.16, 5, false, true, false);
   createMesh(new THREE.BoxGeometry(9.5, 0.45, 38.5), matRoof, -25.5, 4.5, 5, false, true, false);
-  // Split entrance wall leaves a clear, hinged doorway into the Electronics Lab.
-  createMesh(new THREE.BoxGeometry(3.35, 4.2, 0.5), matWall, -28.075, 2.1, 10, true, true, true);
-  createMesh(new THREE.BoxGeometry(3.35, 4.2, 0.5), matWall, -22.925, 2.1, 10, true, true, true);
-  createMesh(new THREE.BoxGeometry(0.5, 4.2, 12), matWall, -21.2, 2.1, 17, true, true, true);
+  buildWallWithOpenings(-30, -21, 0.3, 4.1, 10, 0.45, matWall, [{ x: -25.5, w: 1.6, h: 2.7, sillH: 0 }], true);
+  createMesh(new THREE.BoxGeometry(0.45, 4.2, 14), matWall, -21.2, 2.1, 17, true, true, true);
 
   // === EAST WING (CLASSROOMS & CANTEEN BLOCK) ===
   createMesh(new THREE.BoxGeometry(0.6, 4.4, 38), matWall, 30, 2.2, 5, true, true, true);
@@ -1507,7 +1678,7 @@ function buildCampusWorld() {
   createMesh(new THREE.BoxGeometry(9.5, 0.45, 38.5), matRoof, 25.5, 4.5, 5, false, true, false);
   createMesh(new THREE.BoxGeometry(8.5, 4.2, 0.5), matWall, 25.5, 2.1, 6, true, true, true);
 
-  // === INSTANCED COLONNADE PILLARS (Staircase Entrance at x=19.4, z=-14 kept completely clear!) ===
+  // === INSTANCED COLONNADE PILLARS ===
   const pillarPositions = [
     [-26, -14.3], [-18, -14.3], [-10, -14.3], [-4.6, -6.8], [4.6, -6.8],
     [10, -14.3], [16.5, -14.3], [26, -14.3],
@@ -1527,58 +1698,34 @@ function buildCampusWorld() {
   });
   scene.add(instPillars);
 
-  // === WIDE, EASY-TO-CLIMB STAIRCASE TO FIRST FLOOR (x = 17.6..21.2, z = -13.6..-20.8) ===
-  // Trim upper slab slightly at the stairwell front edge so stairs meet cleanly without slab overlap
+  // === STAIRCASE TO FIRST FLOOR ===
   const stepCount = 16;
   for (let s = 0; s < stepCount; s++) {
     const progress = (s + 1) / stepCount;
     const stepY = progress * 4.4;
     const stepZ = -13.6 - progress * 7.2;
-    // Keep step top flush at stepY and bottom grounded cleanly without poking through slab
     const stepThick = Math.min(0.28, Math.max(0.12, stepY));
     createMesh(new THREE.BoxGeometry(3.4, stepThick, 0.52), matFloor, 19.4, stepY - stepThick / 2, stepZ, false, true, false);
   }
-  // Top Stair Landing so exiting onto 1st floor is seamless
   createMesh(new THREE.BoxGeometry(3.6, 0.24, 2.6), matFloor, 19.4, 4.28, -22.1, false, true, false);
-  // Staircase Handrails (Left & Right) aligned cleanly along the 4.4m rise over 7.2m run (atan2(4.4, 7.2) = 0.545 rad, length = 8.43m)
+
   const stairSlopeAngle = Math.atan2(4.4, 7.2);
   const stairSlopeLen = Math.hypot(4.4, 7.2);
   const railLeft = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, stairSlopeLen), matOrange);
-  railLeft.position.set(17.7, 2.2 + 0.92, -17.2);
+  railLeft.position.set(17.65, 3.12, -17.2);
   railLeft.rotation.x = stairSlopeAngle;
   scene.add(railLeft);
   const railRight = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, stairSlopeLen), matOrange);
-  railRight.position.set(21.1, 2.2 + 0.92, -17.2);
+  railRight.position.set(21.15, 3.12, -17.2);
   railRight.rotation.x = stairSlopeAngle;
   scene.add(railRight);
-  // Railing vertical support posts (bottom, middle, top)
-  [0, 0.5, 1].forEach((t) => {
-    const py = t * 4.4 + 0.46;
-    const pz = -13.6 - t * 7.2;
-    const pL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.92, 0.12), matOrange);
-    pL.position.set(17.7, py, pz);
-    const pR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.92, 0.12), matOrange);
-    pR.position.set(21.1, py, pz);
-    scene.add(pL, pR);
-  });
 
-  // === CLASSROOM CHAIRS, BLACKBOARDS & CEILING FANS ===
-  const chairPositions = [
-    [-25, -18], [-23, -18], [-25, -20], [-23, -20],
-    [24, -18], [26, -18], [24, -20], [26, -20],
-    [-6, -18], [-4, -18], [4, -18], [6, -18]
-  ];
-  const chairGeo = new THREE.BoxGeometry(0.75, 0.85, 0.75);
-  const instChairs = new THREE.InstancedMesh(chairGeo, matWood, chairPositions.length);
-  chairPositions.forEach((p, idx) => {
-    dummy.position.set(p[0], 0.42, p[1]);
-    dummy.updateMatrix();
-    instChairs.setMatrixAt(idx, dummy.matrix);
-    addBoxCollider(p[0], 0.42, p[1], 0.75, 0.85, 0.75);
-  });
-  scene.add(instChairs);
+  // Full-height stair side guard colliders & front entry funnel
+  addBoxCollider(17.55, 2.8, -17.2, 0.25, 5.6, 7.4);
+  addBoxCollider(21.25, 2.8, -17.2, 0.25, 5.6, 7.4);
 
-  [[-6, 3.9, -19], [6, 3.9, -19], [-25.5, 4.1, 17]].forEach((fc) => {
+  // === BLACKBOARDS, CEILING FANS & LAB FURNITURE ===
+  [[-6, 3.9, -15.5], [6, 3.9, -15.5], [-25.5, 4.1, 17]].forEach((fc) => {
     const fanGroup = new THREE.Group();
     fanGroup.position.set(fc[0], fc[1], fc[2]);
     const blade1 = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.04, 0.18), matMetal);
@@ -1589,63 +1736,42 @@ function buildCampusWorld() {
   });
 
   const bbMat = new THREE.MeshBasicMaterial({ map: TextureCache["blackboard"], polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-  const bb1 = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.8), bbMat);
-  bb1.position.set(0, 2.2, -23.65);
+  const bb1 = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 1.7), bbMat);
+  bb1.position.set(0, 2.2, -23.72);
   scene.add(bb1);
-
-  const bb2 = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.8), bbMat);
-  bb2.position.set(0, 6.5, -23.65);
+  const bb2 = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 1.7), bbMat);
+  bb2.position.set(0, 6.4, -23.72);
   scene.add(bb2);
 
-  // Electronics Lab Workbenches & Oscilloscopes
-  createMesh(new THREE.BoxGeometry(5.5, 0.95, 1.4), matMetal, -26, 0.48, 18, false, true, true);
-  const oscScreen = new THREE.Mesh(
-    new THREE.BoxGeometry(0.95, 0.68, 0.62),
-    new THREE.MeshStandardMaterial({ color: 0x102a22, emissive: 0x2ec4b6, emissiveIntensity: 0.85 })
-  );
-  oscScreen.position.set(-27.2, 1.3, 18);
-  scene.add(oscScreen);
-
-  // Canteen Counter
+  // Canteen Counter & Water Tank Tower
   createMesh(new THREE.BoxGeometry(4.2, 1.1, 1.6), matOrange, 25.5, 0.55, 14, false, true, true);
-
-  // Water Tank Tower
   createMesh(new THREE.BoxGeometry(3.2, 7.5, 3.2), matPillar, -36, 3.75, -28, false, true, true);
   const tank = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 2.6, 16), matOrange);
   tank.position.set(-36, 8.8, -28);
   scene.add(tank);
 
-  // === BGMI-STYLE ARCHITECTURAL TRIM: PLINTHS, SUNSHADES, DOORS, WALKWAYS & PILLAR CAPS ===
-  const matPlinth = new THREE.MeshStandardMaterial({ color: 0x5c5852, roughness: 0.88 });
-  const matPath = new THREE.MeshStandardMaterial({ map: TextureCache["concrete_path"], roughness: 0.78, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-  const matDoor = new THREE.MeshStandardMaterial({ map: TextureCache["wood_door"], roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-
-  // Concrete Plinth Base around Main U-Block (Top at y=0.22, safely below floor top y=0.31)
+  // Plinths & Walkways (Increased Y-separation to prevent any mobile GPU Z-fighting!)
   createMesh(new THREE.BoxGeometry(58.4, 0.24, 10.4), matPlinth, 0, 0.10, -19, false, true, false);
   createMesh(new THREE.BoxGeometry(9.4, 0.24, 38.4), matPlinth, -25.5, 0.10, 5, false, true, false);
   createMesh(new THREE.BoxGeometry(9.4, 0.24, 38.4), matPlinth, 25.5, 0.10, 5, false, true, false);
 
-  // Courtyard Concrete Walkways (Distinct Y offsets so crossWalkway & mainWalkway never Z-fight)
   const mainWalkway = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 46), matPath);
   mainWalkway.rotation.x = -Math.PI / 2;
-  mainWalkway.position.set(0, 0.022, 16);
+  mainWalkway.position.set(0, 0.04, 16);
   mainWalkway.receiveShadow = true;
   scene.add(mainWalkway);
 
   const crossWalkway = new THREE.Mesh(new THREE.PlaneGeometry(44, 3.4), matPath);
   crossWalkway.rotation.x = -Math.PI / 2;
-  crossWalkway.position.set(0, 0.032, 8);
+  crossWalkway.position.set(0, 0.065, 8);
   crossWalkway.receiveShadow = true;
   scene.add(crossWalkway);
 
-  // 3D Window Sunshades (Chajjas) & Wooden Classroom Doors
-  [-20, -8, 8, 20].forEach((wx) => {
-    createMesh(new THREE.BoxGeometry(2.8, 0.14, 0.55), matOrange, wx, 3.28, -23.45, true, true, false);
-    createMesh(new THREE.BoxGeometry(2.8, 0.14, 0.55), matOrange, wx, 7.48, -23.45, true, true, false);
+  [-20, 0, 22].forEach((wx) => {
+    createMesh(new THREE.BoxGeometry(2.6, 0.14, 0.55), matOrange, wx, 3.35, -24.45, true, true, false);
+    createMesh(new THREE.BoxGeometry(2.6, 0.14, 0.55), matOrange, wx, 7.45, -24.45, true, true, false);
   });
-  // Hinged 3D door leaves are installed by the interactive architecture layer below.
 
-  // Pillar Pedestal Bases & Top Capitals (Instanced for 60 FPS)
   const capGeo = new THREE.BoxGeometry(0.84, 0.24, 0.84);
   const instBaseCaps = new THREE.InstancedMesh(capGeo, matPlinth, pillarPositions.length);
   const instTopCaps = new THREE.InstancedMesh(capGeo, matOrange, pillarPositions.length);
@@ -1661,10 +1787,108 @@ function buildCampusWorld() {
   });
   scene.add(instBaseCaps, instTopCaps);
 
+  buildInteriorDetails();
   buildFoliage(matWood);
 }
 
-// 9. Smooth Anatomical 3D Human Character Builder (Optimized Polygon Count for 60 FPS)
+// 10. Interior Furniture, Operable Doors, Windows & Seated Students
+function createElectronicsLab() {
+  addArchBox(scene, new THREE.BoxGeometry(8.8, 4.2, 0.25), archMat.wall, -25.6, 2.1, 24.0, true, true);
+  addBoxCollider(-25.6, 2.1, 24.0, 8.8, 4.2, 0.25);
+
+  labEntranceDoor = addDoor({ x: -25.5, y: 1.65, z: 10.0, width: 1.55, height: 2.65, label: "Electronics Lab entrance", openAngle: -1.35 });
+
+  // Workbenches with Oscilloscopes
+  for (let row = 0; row < 2; row++) {
+    const bz = 13.6 + row * 4.8;
+    addArchBox(scene, new THREE.BoxGeometry(7.2, 0.16, 1.15), archMat.desk, -25.6, 0.92, bz);
+    addBoxCollider(-25.6, 0.48, bz, 7.2, 0.96, 1.15);
+    for (let i = 0; i < 4; i++) {
+      const bx = -28.2 + i * 1.72;
+      addArchBox(scene, new THREE.BoxGeometry(0.95, 0.5, 0.52), archMat.metal, bx, 1.25, bz - 0.12);
+      addArchBox(scene, new THREE.BoxGeometry(0.66, 0.42, 0.045), archMat.blackboard, bx, 1.62, bz - 0.28, false, false);
+      addArchBox(scene, new THREE.BoxGeometry(0.48, 0.025, 0.025), archMat.tubeOn, bx, 1.62, bz - 0.245, false, false);
+    }
+  }
+
+  // Whiteboard on Lab Back Wall
+  addArchBox(scene, new THREE.BoxGeometry(2.6, 1.25, 0.08), archMat.switch, -25.5, 2.55, 23.82, false, false);
+  addArchBox(scene, new THREE.BoxGeometry(2.45, 1.1, 0.035), new THREE.MeshStandardMaterial({ color: 0xf4f1e8 }), -25.5, 2.55, 23.76, false, false);
+
+  const labSet = { on: true, lights: [], tubes: [], rockers: [] };
+  for (let i = 0; i < 2; i++) {
+    const x = -27.2 + i * 3.4;
+    labSet.tubes.push(addArchBox(scene, new THREE.BoxGeometry(1.8, 0.07, 0.12), archMat.tubeOn, x, 3.92, 16 + i * 4, false, false));
+    labSet.lights.push(addRoomLight(scene, x, 3.65, 16 + i * 4));
+  }
+  roomLights.push(labSet);
+  addLightSwitch(-26.55, 1.45, 10.28, labSet, "Electronics Lab light switch");
+}
+
+function createClassroomFurniture(x, z, y = 0, firstFloor = false) {
+  addDoor({ x, y: y + 1.6, z: -16.1, width: 1.45, height: 2.55, label: firstFloor ? "1st Floor Classroom Front" : "Classroom Front Door" });
+  addDoor({ x, y: y + 1.6, z: -24.0, width: 1.45, height: 2.55, label: firstFloor ? "1st Floor Classroom Rear" : "Classroom Rear Door" });
+
+  const boardX = x < 0 ? -4.36 : 4.36;
+  addArchBox(scene, new THREE.BoxGeometry(0.08, 1.4, 3.2), archMat.blackboard, boardX, y + 2.45, z, false, false);
+
+  for (let r = 0; r < 2; r++) {
+    for (let c = 0; c < 3; c++) {
+      const dx = x - 2.3 + c * 2.3;
+      const dz = z - 1.6 + r * 2.4;
+      addArchBox(scene, new THREE.BoxGeometry(1.45, 0.12, 0.62), archMat.desk, dx, y + 0.92, dz);
+      for (const legX of [-0.58, 0.58]) {
+        addArchBox(scene, new THREE.BoxGeometry(0.07, 0.82, 0.07), archMat.iron, dx + legX, y + 0.43, dz);
+      }
+      addArchBox(scene, new THREE.BoxGeometry(1.5, 0.16, 0.34), archMat.desk, dx, y + 0.52, dz + 0.56);
+      addBoxCollider(dx, y + 0.48, dz + 0.25, 1.5, 0.95, 1.15);
+    }
+  }
+
+  // Single optimized central PointLight per classroom (reduces GPU shader load on 4GB RAM)
+  const set = { on: true, lights: [], tubes: [], rockers: [] };
+  for (let i = 0; i < 2; i++) {
+    const tx = x - 1.6 + i * 3.2;
+    set.tubes.push(addArchBox(scene, new THREE.BoxGeometry(2.0, 0.06, 0.12), archMat.tubeOn, tx, y + 3.85, z, false, false));
+  }
+  set.lights.push(addRoomLight(scene, x, y + 3.55, z));
+  roomLights.push(set);
+  addLightSwitch(x - 1.05, y + 1.4, -15.92, set, "Classroom light switch");
+
+  for (let i = 0; i < 6; i++) {
+    const sx = x - 2.3 + (i % 3) * 2.3;
+    const sz = z - 1.6 + Math.floor(i / 3) * 2.4 + 0.54;
+    const npc = createHumanCharacter({ shirtColor: [0xddd6c5, 0xc9d8e2, 0xe5d1b7][i % 3], pantColor: 0x26303a, label: "" });
+    npc.root.position.set(sx, y - 0.28, sz);
+    npc.root.scale.setScalar(0.84);
+    npc.root.rotation.y = Math.PI;
+    npc.leftLeg.rotation.x = -1.35;
+    npc.rightLeg.rotation.x = -1.35;
+    if (npc.leftLeg.knee) npc.leftLeg.knee.rotation.x = 1.42;
+    if (npc.rightLeg.knee) npc.rightLeg.knee.rotation.x = 1.42;
+    studentNPCs.push({ npc, baseY: y - 0.28, phase: i * 1.7 });
+  }
+}
+
+function buildInteriorDetails() {
+  createElectronicsLab();
+  createClassroomFurniture(-8.5, -19.9, 0.3, false);
+  createClassroomFurniture(8.5, -19.9, 0.3, false);
+  createClassroomFurniture(-8.5, -19.9, 4.4, true);
+  createClassroomFurniture(8.5, -19.9, 4.4, true);
+
+  for (const wx of [-20, 0, 22]) {
+    addWindow({ x: wx, y: 2.72, z: -24.0, width: 2.15, height: 1.35 });
+    addWindow({ x: wx, y: 6.62, z: -24.0, width: 2.15, height: 1.35 });
+  }
+
+  for (const dx of [-16, 16]) {
+    addDoor({ x: dx, y: 1.6, z: -24.0, width: 1.45, height: 2.55, label: "Corridor Rear Door" });
+    addDoor({ x: dx, y: 5.7, z: -24.0, width: 1.45, height: 2.55, label: "Upper Rear Door" });
+  }
+}
+
+// 11. Anatomical 3D Human Character Builder
 function createNameSprite(text, bgColor = "rgba(23,18,12,0.9)", textColor = "#ffd27a") {
   const c = document.createElement("canvas");
   c.width = 320;
@@ -1693,61 +1917,42 @@ function createHumanCharacter(options) {
   const { shirtColor, pantColor, skinColor = 0xd49b72, label = "", isFaculty = false, hasBackpack = false } = options;
   const root = new THREE.Group();
 
-  // Realistic BGMI-Style Fabric Weave & Skin Shading
   const fabricBump = TextureCache["fabric_bump"] || null;
-  const matShirt = new THREE.MeshStandardMaterial({
-    color: shirtColor,
-    bumpMap: fabricBump,
-    bumpScale: 0.015,
-    roughness: 0.82,
-    metalness: 0.02
-  });
-  const matPant = new THREE.MeshStandardMaterial({
-    color: pantColor,
-    bumpMap: fabricBump,
-    bumpScale: 0.018,
-    roughness: 0.88,
-    metalness: 0.02
-  });
+  const matShirt = new THREE.MeshStandardMaterial({ color: shirtColor, bumpMap: fabricBump, bumpScale: 0.015, roughness: 0.82, metalness: 0.02 });
+  const matPant = new THREE.MeshStandardMaterial({ color: pantColor, bumpMap: fabricBump, bumpScale: 0.018, roughness: 0.88, metalness: 0.02 });
   const matSkin = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.58, metalness: 0.01 });
   const matHair = new THREE.MeshStandardMaterial({ color: 0x161310, roughness: 0.92 });
   const matShoe = new THREE.MeshStandardMaterial({ color: 0x181a1f, roughness: 0.52 });
   const matGear = new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.72 });
   const matPack = new THREE.MeshStandardMaterial({ color: 0x3b4238, bumpMap: fabricBump, bumpScale: 0.02, roughness: 0.84 });
 
-  // Ground Contact Shadow Disc under Character Feet (Elevated + polygonOffset to eliminate Z-fighting)
   const contactShadow = new THREE.Mesh(
     new THREE.CircleGeometry(0.42, 16),
-    new THREE.MeshBasicMaterial({ color: 0x0a0705, transparent: true, opacity: 0.36, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })
+    new THREE.MeshBasicMaterial({ color: 0x0a0705, transparent: true, opacity: 0.36, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })
   );
   contactShadow.rotation.x = -Math.PI / 2;
-  contactShadow.position.y = 0.045;
+  contactShadow.position.y = 0.08;
   root.add(contactShadow);
 
-  // Pelvis / Waist Base
   const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.195, 0.16, 14), matPant);
   pelvis.scale.set(1.16, 1.0, 0.76);
   pelvis.position.y = 0.86;
   root.add(pelvis);
 
-  // Tactical Utility Belt
   const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.196, 0.196, 0.055, 14), matGear);
   belt.scale.set(1.17, 1.0, 0.78);
   belt.position.y = 0.92;
   root.add(belt);
 
-  // Upper Body Group pivoted at the Waist/Hip (y = 0.90)
   const upperBody = new THREE.Group();
   upperBody.position.y = 0.90;
   root.add(upperBody);
 
-  // Athletic Tapered Chest & Torso
   const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.188, 0.58, 16), matShirt);
   torso.scale.set(1.22, 1.0, 0.74);
   torso.position.y = 0.29;
   upperBody.add(torso);
 
-  // Sculpted Deltoid Shoulders & Collar
   const shoulders = new THREE.Mesh(new THREE.SphereGeometry(0.255, 16, 12), matShirt);
   shoulders.scale.set(1.25, 0.52, 0.76);
   shoulders.position.y = 0.56;
@@ -1761,27 +1966,20 @@ function createHumanCharacter(options) {
   neck.position.y = 0.66;
   upperBody.add(neck);
 
-  // BGMI-Style Tactical Backpack (Level-2 Bag for Main Player)
   if (hasBackpack) {
     const packMain = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 0.16), matPack);
     packMain.position.set(0, 0.34, -0.20);
     const packTop = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.12, 0.14), matGear);
     packTop.position.set(0, 0.56, -0.19);
-    const packPouch = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.06), matGear);
-    packPouch.position.set(0, 0.25, -0.29);
-    upperBody.add(packMain, packTop, packPouch);
+    upperBody.add(packMain, packTop);
   }
 
   if (!isFaculty) {
-    const idCard = new THREE.Mesh(
-      new THREE.BoxGeometry(0.09, 0.13, 0.015),
-      new THREE.MeshBasicMaterial({ color: 0xffd27a })
-    );
+    const idCard = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.13, 0.015), new THREE.MeshBasicMaterial({ color: 0xffd27a }));
     idCard.position.set(0.08, 0.32, 0.165);
     upperBody.add(idCard);
   }
 
-  // Sculpted Head + Jaw + Styled Hair + Eyes & Eyebrows
   const headGroup = new THREE.Group();
   headGroup.position.y = 0.83;
 
@@ -1789,10 +1987,7 @@ function createHumanCharacter(options) {
   head.scale.set(0.90, 1.10, 0.96);
   headGroup.add(head);
 
-  const hair = new THREE.Mesh(
-    new THREE.SphereGeometry(0.178, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.56),
-    matHair
-  );
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.178, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), matHair);
   hair.scale.set(0.93, 1.06, 0.99);
   hair.position.set(0, 0.025, -0.012);
   headGroup.add(hair);
@@ -1803,35 +1998,12 @@ function createHumanCharacter(options) {
   leftEye.position.set(-0.055, 0.018, 0.152);
   const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
   rightEye.position.set(0.055, 0.018, 0.152);
-
-  const browGeo = new THREE.BoxGeometry(0.045, 0.012, 0.015);
-  const leftBrow = new THREE.Mesh(browGeo, matHair);
-  leftBrow.position.set(-0.055, 0.044, 0.152);
-  const rightBrow = new THREE.Mesh(browGeo, matHair);
-  rightBrow.position.set(0.055, 0.044, 0.152);
-
-  // Subtle Nose & Ears for Realistic Side/Back Profile
-  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.045, 6), matSkin);
-  nose.rotation.x = Math.PI / 2;
-  nose.position.set(0, -0.005, 0.168);
-
-  const earGeo = new THREE.SphereGeometry(0.028, 8, 8);
-  const leftEar = new THREE.Mesh(earGeo, matSkin);
-  leftEar.scale.set(0.5, 1.2, 0.8);
-  leftEar.position.set(-0.152, 0.0, 0.0);
-  const rightEar = new THREE.Mesh(earGeo, matSkin);
-  rightEar.scale.set(0.5, 1.2, 0.8);
-  rightEar.position.set(0.152, 0.0, 0.0);
-
-  headGroup.add(leftEye, rightEye, leftBrow, rightBrow, nose, leftEar, rightEar);
-
+  headGroup.add(leftEye, rightEye);
   upperBody.add(headGroup);
 
-  // Articulated Upper Arm + Elbow + Forearm + Hand
   function buildArm(sideX) {
     const armGroup = new THREE.Group();
     armGroup.position.set(sideX, 0.53, 0);
-
     const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.058, 0.26, 12), matShirt);
     upperArm.position.y = -0.13;
     armGroup.add(upperArm);
@@ -1854,11 +2026,9 @@ function createHumanCharacter(options) {
   const leftArm = buildArm(-0.33);
   const rightArm = buildArm(0.33);
 
-  // Articulated Thigh + Knee + Shin + Tactical Boot
   function buildLeg(sideX) {
     const legGroup = new THREE.Group();
     legGroup.position.set(sideX, 0.86, 0);
-
     const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.096, 0.082, 0.40, 12), matPant);
     thigh.position.y = -0.20;
     legGroup.add(thigh);
@@ -1869,13 +2039,10 @@ function createHumanCharacter(options) {
 
     const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.080, 0.066, 0.38, 12), matPant);
     shin.position.y = -0.19;
-
     const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.085, 0.26), matShoe);
     shoe.position.set(0, -0.40, 0.045);
-    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.025, 0.27), new THREE.MeshBasicMaterial({ color: 0x3a3d42 }));
-    sole.position.set(0, -0.44, 0.045);
 
-    kneeGroup.add(shin, shoe, sole);
+    kneeGroup.add(shin, shoe);
     root.add(legGroup);
     legGroup.knee = kneeGroup;
     return legGroup;
@@ -1897,7 +2064,7 @@ function createHumanCharacter(options) {
   return { root, pelvis, belt, upperBody, torso, head: headGroup, leftArm, rightArm, leftLeg, rightLeg, tagSprite };
 }
 
-// 10. Characters, Squad, Faculty & Mission Targets
+// 12. Characters, Squad, Faculty & Seasonal Cast
 let playerChar = null;
 let ghostChar = null;
 let topGhostFrames = [];
@@ -1905,6 +2072,15 @@ const squadNPCs = [];
 const facultyNPCs = [];
 let rafeekSirNPC = null;
 let missionBeacon = null;
+const cast = {};
+const CAST = [
+  ["Shreyas", 2, 0x1f6f8b],
+  ["Aliyar", 3, 0x6b4c9a],
+  ["Ajayan", 3, 0x3c6e47],
+  ["Haris (K Mon)", 4, 0xb5452f],
+  ["Sabu", 5, 0x8a6d1d],
+  ["Keshu", 5, 0x2d4f8f]
+];
 
 function initCharactersAndNPCs() {
   playerChar = createHumanCharacter({
@@ -1953,10 +2129,12 @@ function initCharactersAndNPCs() {
     label: "Rafeek Sirajudeen",
     isFaculty: true
   });
-  rafeekSirNPC.root.position.set(-2, 0, -21.5);
+  rafeekSirNPC.root.position.set(-2.0, 0.3, -20.5);
+  rafeekSirNPC.root.rotation.y = 0;
+  rafeekSirNPC.teaching = true;
 
   const patrolList = [
-    { name: "Bini B Tr", x1: -12, z1: -16.5, x2: 12, z2: -16.5, y: 4.4, speed: 2.6, range: 9.5 },
+    { name: "Bini B Tr", x1: -12, z1: -15.2, x2: 12, z2: -15.2, y: 4.4, speed: 2.6, range: 9.5 },
     { name: "Jayan P Vijayam", x1: -16, z1: -3, x2: 16, z2: -3, y: 0, speed: 2.3, range: 8.5 },
     { name: "Lijo", x1: 23, z1: -8, x2: 23, z2: 10, y: 0, speed: 2.2, range: 8.0 },
     { name: "Namya", x1: -19, z1: -10, x2: -19, z2: 8, y: 0, speed: 2.1, range: 8.0 },
@@ -1977,20 +2155,30 @@ function initCharactersAndNPCs() {
       color: 0xe63946,
       transparent: true,
       opacity: 0.24,
-      side: THREE.DoubleSide
+      side: THREE.DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: -3,
+      polygonOffsetUnits: -3
     });
     const cone = new THREE.Mesh(coneGeo, coneMat);
     cone.rotation.x = -Math.PI / 2;
     cone.rotation.z = -Math.PI / 2;
-    cone.position.y = 0.06;
+    cone.position.y = 0.095;
     npc.root.add(cone);
 
     facultyNPCs.push({
       ...npc,
       ...p,
+      baseSpeed: p.speed,
       targetEnd: true,
       distractedTimer: 0
     });
+  });
+
+  CAST.forEach(([name, , color], i) => {
+    cast[name] = createHumanCharacter({ shirtColor: color, pantColor: 0x1a1e24, label: name, hasBackpack: true });
+    cast[name].root.position.set(-7 + i * 2.8, 0, -3);
+    cast[name].root.visible = false;
   });
 
   const beaconGeo = new THREE.CylinderGeometry(0.75, 0.75, 3.6, 20, 1, true);
@@ -2004,8 +2192,8 @@ function initCharactersAndNPCs() {
   scene.add(missionBeacon);
 }
 
-// 11. Extended 15-Minute Multi-Act Story & Objective System (16 Chapters)
-let CHAPTERS = [
+// 13. Extended 16-Chapter Story & Seasonal Routes
+const S1 = [
   {
     num: 1,
     title: "ആക്ട് 1 &bull; ഘട്ടം 1 / 16 &bull; പോർട്ടിക്കോ അലാം",
@@ -2033,23 +2221,23 @@ let CHAPTERS = [
   {
     num: 4,
     title: "ആക്ട് 1 &bull; ഘട്ടം 4 / 16 &bull; തെക്കേ മുറ്റത്തെ സെൻസർ വീണ്ടെടുക്കൽ",
-    objective: "തെക്കേ മുറ്റത്തേക്ക് (x: 10, z: 25) നടന്ന് സെൻസർ മൊഡ്യൂൾ കിറ്റ് സുരക്ഷിതമായി എടുക്കുക.",
-    target: { x: 10, y: 0, z: 25 },
+    objective: "തെക്കേ മുറ്റത്തേക്ക് (x: 10, z: 24) നടന്ന് സെൻസർ മൊഡ്യൂൾ കിറ്റ് സുരക്ഷിതമായി എടുക്കുക.",
+    target: { x: 10, y: 0, z: 24 },
     speaker: "അറിയിപ്പ്",
-    dialogue: "സെൻസർ മൊഡ്യൂൾ കിറ്റ് കൈക്കലാക്കി! ഇനി പടിഞ്ഞാറേ മുറ്റത്തേക്ക് (x: -12, z: 24) നീങ്ങി പവർ റിലേ എവിടെയാണെന്ന് ഉറപ്പാക്കുക."
+    dialogue: "സെൻസർ മൊഡ്യൂൾ കിറ്റ് കൈക്കലാക്കി! ഇനി പടിഞ്ഞാറേ മുറ്റത്തേക്ക് (x: -11, z: 23) നീങ്ങി പവർ റിലേ എവിടെയാണെന്ന് ഉറപ്പാക്കുക."
   },
   {
     num: 5,
     title: "ആക്ട് 1 &bull; ഘട്ടം 5 / 16 &bull; പടിഞ്ഞാറേ മുറ്റത്തെ തിരച്ചിൽ",
-    objective: "പടിഞ്ഞാറേ മുറ്റത്തെ മരച്ചുവട്ടിൽ (x: -12, z: 24) എത്തി അടുത്ത സിഗ്നൽ ട്രാക്ക് ചെയ്യുക.",
-    target: { x: -12, y: 0, z: 24 },
+    objective: "പടിഞ്ഞാറേ മുറ്റത്തെ മരച്ചുവട്ടിൽ (x: -11, z: 23) എത്തി അടുത്ത സിഗ്നൽ ട്രാക്ക് ചെയ്യുക.",
+    target: { x: -11, y: 0, z: 23 },
     speaker: "അബിൻ (റേഡിയോ)",
     dialogue: "പവർ റിലേ ഒന്നാം നിലയിലെ റൗണ്ട് ബാൽക്കണിക്ക് സമീപമാണ്! കിഴക്കേ സ്റ്റെയർകേസ് വഴി മുകളിലേക്ക് കയറാൻ തയ്യാറാകൂ—Viswajith S സാർ മുറ്റത്ത് ശ്രദ്ധിക്കുന്നുണ്ട്."
   },
   {
     num: 6,
     title: "ആക്ട് 2 &bull; ഘട്ടം 6 / 16 &bull; കിഴക്കേ സ്റ്റെയർകേസ് കയറ്റം",
-    objective: "കിഴക്കുഭാഗത്തെ സ്റ്റെയർകേസ് (x: 19.4, z: -14.5) കയറി ഒന്നാം നിലയിലേക്ക് പ്രവേശിക്കുക.",
+    objective: "കിഴക്കുഭാഗത്തെ സ്റ്റെയർകേസ് (x: 19.4, z: -17.2) കയറി ഒന്നാം നിലയിലേക്ക് പ്രവേശിക്കുക.",
     target: { x: 19.4, y: 2.2, z: -17.2 },
     speaker: "അറിയിപ്പ്",
     dialogue: "സ്റ്റെയർകേസിലൂടെ ഒന്നാം നിലയിലേക്ക് കയറുന്നു! മുകളിൽ Bini B Tr നടക്കുന്നുണ്ട്—ശബ്ദമുണ്ടാക്കാതെ നീങ്ങുക."
@@ -2057,16 +2245,16 @@ let CHAPTERS = [
   {
     num: 7,
     title: "ആക്ട് 2 &bull; ഘട്ടം 7 / 16 &bull; ഒന്നാം നിലയിലെ കോറിഡോർ",
-    objective: "ഒന്നാം നിലയിലെ കിഴക്കേ കോറിഡോറിലൂടെ (x: 14, y: 4.4, z: -18.5) മുന്നോട്ട് നീങ്ങുക.",
-    target: { x: 14, y: 4.4, z: -18.5 },
+    objective: "ഒന്നാം നിലയിലെ കിഴക്കേ കോറിഡോറിലൂടെ (x: 14, y: 4.4, z: -15.2) മുന്നോട്ട് നീങ്ങുക.",
+    target: { x: 14, y: 4.4, z: -15.2 },
     speaker: "അറിയിപ്പ്",
-    dialogue: "കോറിഡോർ കടന്നു! ഇനി മധ്യഭാഗത്തെ ക്ലാസ്സ് മുറിക്ക് മുന്നിലൂടെ റൗണ്ട് ബാൽക്കണിയിലേക്ക് കടക്കണം."
+    dialogue: "കോറിഡോർ കടന്നു! ഇനി ഇടനാഴിയിലൂടെ ഒന്നാം നിലയിലെ ബാൽക്കണിയിലേക്ക് കടക്കണം."
   },
   {
     num: 8,
-    title: "ആക്ട് 2 &bull; ഘട്ടം 8 / 16 &bull; റൗണ്ട് ബാൽക്കണിയിൽ നിന്ന് പവർ റിലേ",
-    objective: "ഒന്നാം നിലയിലെ റൗണ്ട് ബാൽക്കണിയിൽ (x: -16, y: 4.4, z: -13) എത്തി പവർ റിലേ എടുക്കുക.",
-    target: { x: -16, y: 4.4, z: -13 },
+    title: "ആക്ട് 2 &bull; ഘട്ടം 8 / 16 &bull; ബാൽക്കണിയിൽ നിന്ന് പവർ റിലേ",
+    objective: "ഒന്നാം നിലയിലെ ബാൽക്കണിയിൽ (x: -15, y: 4.4, z: -12.7) എത്തി പവർ റിലേ എടുക്കുക.",
+    target: { x: -15, y: 4.4, z: -12.7 },
     speaker: "അറിയിപ്പ്",
     dialogue: "പവർ റിലേയും ESP32 ചിപ്പും പൂർണ്ണമായി തിരിച്ചുകിട്ടി! എന്നാൽ എക്സ്റ്റേണൽ വൈവയ്ക്ക് മുൻപ് കോഡ് ഫ്ലാഷ് ചെയ്യാൻ Rafeek Sirajudeen സാറിന്റെ സഹായം വേണം."
   },
@@ -2084,13 +2272,13 @@ let CHAPTERS = [
     objective: "വടക്കുപടിഞ്ഞാറുള്ള വാട്ടർ ടാങ്ക് ഭാഗത്ത് (x: -32, y: 0, z: -22) പോയി ബാറ്ററി പായ്ക്ക് സുരക്ഷിതമാണോ എന്ന് പരിശോധിക്കുക.",
     target: { x: -32, y: 0, z: -22 },
     speaker: "അറിയിപ്പ്",
-    dialogue: "ലിഥിയം ബാറ്ററി പായ്ക്ക് കേടുപാടുകളില്ലാതെ ഇരിക്കുന്നു! ഇനി താഴത്തെ നിലയിലെ ക്ലാസ്സ്‌റൂമിലേക്ക് മടങ്ങാം."
+    dialogue: "ലിഥിയം ബാറ്ററി പായ്ക്ക് കേടുപാടുകളില്ലാതെ ഇരിക്കുന്നു! ഇനി താഴത്തെ നിലയിലെ സ്റ്റാഫ് ബേയിലേക്ക് മടങ്ങാം."
   },
   {
     num: 11,
     title: "ആക്ട് 3 &bull; ഘട്ടം 11 / 16 &bull; Rafeek Sirajudeen സാറിനെ കാണുക",
-    objective: "താഴത്തെ നിലയിലെ ക്ലാസ്സ്‌റൂമിൽ (x: -2, y: 0, z: -20.5) ഉള്ള Rafeek Sirajudeen സാറിനെ കാണുക.",
-    target: { x: -2, y: 0, z: -20.5 },
+    objective: "താഴത്തെ നിലയിലെ മധ്യഭാഗത്തുള്ള (x: -2, y: 0.3, z: -20.5) Rafeek Sirajudeen സാറിനെ കാണുക.",
+    target: { x: -2, y: 0.3, z: -20.5 },
     speaker: "Rafeek Sirajudeen",
     dialogue: "നീ എല്ലാ ഭാഗങ്ങളും വീണ്ടെടുത്തല്ലോ! എക്സ്റ്റേണൽ എക്സാമിനർ അടുത്തുവരുന്നുണ്ട്—നമുക്ക് വേഗം ഇലക്ട്രോണിക്സ് ലാബിലേക്ക് നീങ്ങാം."
   },
@@ -2105,36 +2293,97 @@ let CHAPTERS = [
   {
     num: 13,
     title: "ആക്ട് 3 &bull; ഘട്ടം 13 / 16 &bull; ഇലക്ട്രോണിക്സ് ലാബ് പ്രവേശനം",
-    objective: "ഇലക്ട്രോണിക്സ് ലാബ് വാതിലിനടുത്ത് (x: -24.5, y: 0, z: 8.5) എത്തി ലാബ് ലോക്ക് തുറക്കുക.",
-    target: { x: -24.5, y: 0, z: 8.5 },
+    objective: "ഇലക്ട്രോണിക്സ് ലാബ് വാതിലിനടുത്ത് (x: -25.5, y: 0.3, z: 9.0) എത്തി വാതിൽ തുറന്ന് അകത്തേക്ക് കടക്കുക.",
+    target: { x: -25.5, y: 0.3, z: 9.0 },
     speaker: "Rafeek Sirajudeen",
     dialogue: "ലാബ് വാതിൽ തുറന്നു! ഇനി അകത്തേക്ക് കയറി വർക്ക്ബെഞ്ചിലേക്ക് ചെല്ലൂ, ഞാൻ സർക്യൂട്ട് ടെസ്റ്റ് മോഡ് സജ്ജമാക്കാം."
   },
   {
     num: 14,
     title: "ആക്ട് 3 &bull; ഘട്ടം 14 / 16 &bull; സർക്യൂട്ട് കാലിബ്രേഷൻ & വൈവ ക്വിസ്",
-    objective: "ലാബ് ബെഞ്ചിൽ (x: -25.5, y: 0, z: 17.5) എത്തി Rafeek Sirajudeen സാറിനൊപ്പം ESP32 സർക്യൂട്ട് കാലിബ്രേറ്റ് ചെയ്യുക!",
-    target: { x: -25.5, y: 0, z: 17.5 },
+    objective: "ലാബ് ബെഞ്ചിൽ (x: -25.5, y: 0.3, z: 16.0) എത്തി Rafeek Sirajudeen സാറിനൊപ്പം ESP32 സർക്യൂട്ട് കാലിബ്രേറ്റ് ചെയ്യുക!",
+    target: { x: -25.5, y: 0.3, z: 16.0 },
     speaker: "Rafeek Sirajudeen",
     dialogue: "നമ്മൾ ലാബിൽ എത്തിക്കഴിഞ്ഞു! ഇനി നമുക്ക് ഒരുമിച്ച് 3.3 വോൾട്ട് സർക്യൂട്ട് കാലിബ്രേറ്റ് ചെയ്യാം."
   },
   {
     num: 15,
     title: "ആക്ട് 3 &bull; ഘട്ടം 15 / 16 &bull; സിഗ്നൽ വേരിഫിക്കേഷൻ",
-    objective: "ഓസിലോസ്കോപ്പിൽ PWM വേവ്‌ഫോം സ്ഥിരീകരിക്കാൻ ബെഞ്ചിന്റെ ഇടതുഭാഗത്തേക്ക് (x: -27.2, y: 0, z: 17.5) നീങ്ങുക.",
-    target: { x: -27.2, y: 0, z: 17.5 },
+    objective: "ഓസിലോസ്കോപ്പിൽ PWM വേവ്‌ഫോം സ്ഥിരീകരിക്കാൻ ബെഞ്ചിന്റെ വശത്തേക്ക് (x: -25.5, y: 0.3, z: 21.0) നീങ്ങുക.",
+    target: { x: -25.5, y: 0.3, z: 21.0 },
     speaker: "Rafeek Sirajudeen",
     dialogue: "PWM ഫ്രീക്വൻസി കൃത്യമാണ്! അവസാന പടിയായി മെയിൻ പവർ സ്വിച്ച് ഓൺ ചെയ്ത് എക്സ്റ്റേണൽ വൈവ പൂർത്തിയാക്കാം."
   },
   {
     num: 16,
     title: "ആക്ട് 3 &bull; ഘട്ടം 16 / 16 &bull; ഫൈനൽ വൈവ പവർ ഓൺ",
-    objective: "മെയിൻ പവർ ബെഞ്ചിൽ (x: -26.2, y: 0, z: 18.2) എത്തി പ്രോജക്റ്റ് പവർ ഓൺ ആക്കി വൈവ പൂർത്തിയാക്കുക!",
-    target: { x: -26.2, y: 0, z: 18.2 },
+    objective: "മെയിൻ പവർ ബെഞ്ചിൽ (x: -23.5, y: 0.3, z: 21.5) എത്തി പ്രോജക്റ്റ് പവർ ഓൺ ആക്കി വൈവ പൂർത്തിയാക്കുക!",
+    target: { x: -23.5, y: 0.3, z: 21.5 },
     speaker: "Rafeek Sirajudeen",
     dialogue: "അടിപൊളി! ഓസിലോസ്കോപ്പിൽ കൃത്യമായ സിഗ്നൽ തെളിഞ്ഞു. എക്സ്റ്റേണൽ എക്സാമിനർക്ക് പ്രോജക്റ്റ് നന്നായി ഇഷ്ടപ്പെട്ടു—S+ ഗ്രേഡ് ഉറപ്പ്!"
   }
 ];
+
+let CHAPTERS = S1;
+let season = 1, remoteBoard = [], sky = null;
+let times = [];
+const getSeasonStorageKey = () => "KLM_GPTC_SEASONS_" + (playerIdentity.userId || "local");
+const loadTimes = () => {
+  try { times = JSON.parse(localStorage.getItem(getSeasonStorageKey())) || []; } catch (e) { times = []; }
+};
+const total = (t) => t.reduce((a, b) => a + b, 0);
+
+const SEASONS = {
+  2: ["സീസൺ 2: കാണാതായ കോഡ്", [1, 0, 3, 2, 4, 5, 6, 7, 8, 9, 3, 10, 11, 12, 13, 15], [
+    ["Shreyas", "അളിയാ, ഫേംവെയർ ഫയൽ ആരോ ഡിലീറ്റ് ചെയ്തു! മുറ്റത്തെ സൂചനകൾ നോക്കാം."],
+    ["Shreyas", "ബാക്കപ്പ് ഒന്നാം നിലയിലാണെന്ന് അബിൻ പറഞ്ഞു."],
+    ["Akshay", "പെൻഡ്രൈവിന്റെ ഒരു ഭാഗം ടാങ്കിനടുത്ത് കണ്ടവരുണ്ട്."],
+    ["Shreyas", "കോഡ് കിട്ടി! ഇനി ലാബിൽ ഫ്ലാഷ് ചെയ്യാം."]]],
+  3: ["സീസൺ 3: മഴക്കാല ടെക് ഫെസ്റ്റ്", [3, 4, 9, 8, 5, 6, 7, 2, 0, 1, 12, 11, 10, 13, 14, 15], [
+    ["Aliyar", "ടെക് ഫെസ്റ്റ് ഇന്നാണ്, മഴയിൽ നമ്മുടെ സ്റ്റാളിലെ പാർട്സ് ചിതറി!"],
+    ["Ajayan", "ബാക്കി പാർട്സ് മുകളിലെ ബാൽക്കണി വഴിയിലാണ്."],
+    ["Aliyar", "പോർട്ടിക്കോ വഴി ലാബ് ഭാഗത്തേക്ക് നീങ്ങാം."],
+    ["Ajayan", "എല്ലാം കിട്ടി! റോബോട്ട് ഓൺ ചെയ്യാം."]]],
+  4: ["സീസൺ 4: K Mon ഓപ്പറേഷൻ", [2, 1, 12, 11, 9, 8, 5, 6, 7, 3, 4, 0, 10, 12, 13, 15], [
+    ["Haris (K Mon)", "K Mon എത്തി മക്കളേ! നമ്മുടെ ഡ്രോൺ സ്റ്റാഫ് റൂമിൽ പോകും മുൻപ് ഭാഗങ്ങൾ എടുക്കണം."],
+    ["Haris (K Mon)", "ശബ്ദമില്ലാതെ ടാങ്ക് വഴി മുകളിലേക്ക്."],
+    ["Muhammed Ishaque", "ചായ കുടിച്ചിട്ട് മുറ്റത്തെ ബാറ്ററി നോക്ക്."],
+    ["Haris (K Mon)", "ഡ്രോൺ റെഡി! ലാബിൽ ടെസ്റ്റ് ഫ്ലൈറ്റ്."]]],
+  5: ["സീസൺ 5: അവസാന പ്രദർശനം", [0, 2, 4, 9, 5, 7, 8, 3, 1, 6, 10, 12, 11, 13, 14, 15], [
+    ["Sabu", "അവസാന വർഷ എക്സിബിഷൻ! പവർ ബോർഡിന്റെ ഭാഗങ്ങൾ ക്യാമ്പസിൽ പലയിടത്താണ്."],
+    ["Keshu", "ഞാൻ മുകളിൽ സിഗ്നൽ കണ്ടു, വാ!"],
+    ["Sabu", "മഴ വരുന്നു, വേഗം ലാബ് ഭാഗത്തേക്ക്."],
+    ["Keshu", "നമ്മൾ ഒരുമിച്ച് ജയിച്ചു! അവസാന സ്വിച്ച് ഓൺ ചെയ്യൂ."]]]
+};
+
+const QUIZ = {
+  2: ["ESP32-ലേക്ക് കോഡ് ഫ്ലാഷ് ചെയ്യാൻ അമർത്തുന്ന ബട്ടൺ?", ["BOOT", "VOL+", "CAPS"]],
+  3: ["നനഞ്ഞ സർക്യൂട്ട് കണ്ടാൽ ആദ്യം?", ["പവർ ഓഫ് ചെയ്യുക", "വെള്ളം ഒഴിക്കുക", "വോൾട്ടേജ് കൂട്ടുക"]],
+  4: ["ഡ്രോൺ മോട്ടോർ വേഗം നിയന്ത്രിക്കുന്നത്?", ["PWM", "HDMI", "ഫ്യൂസ്"]],
+  5: ["LED-ക്കൊപ്പം സീരീസിൽ വേണ്ടത്?", ["റെസിസ്റ്റർ", "സ്പീക്കർ", "ആന്റിന"]]
+};
+
+function buildSeason(n) {
+  if (n === 1) return S1;
+  const [title, route, beats] = SEASONS[n];
+  return route.map((w, i) => {
+    const [speaker, line] = beats[i >> 2], t = S1[w].target, meet = i % 4 === 0;
+    return {
+      target: t,
+      speaker,
+      dialogue: meet ? line : `സൂചന ${i + 1}/16 കിട്ടി. അടുത്ത മഞ്ഞ ബീക്കണിലേക്ക് പോകൂ.`,
+      title: `${title} &bull; ഘട്ടം ${i + 1} / 16`,
+      objective: `${meet ? speaker + "-നെ കാണുക" : "അടുത്ത സൂചന എടുക്കുക"} (x: ${t.x}, z: ${t.z}${t.y >= 3 ? ", ഒന്നാം നില" : ""})`
+    };
+  });
+}
+
+function placeCast(idx) {
+  if (season === 1) return;
+  const ch = CHAPTERS[idx - (idx % 4)];
+  const npc = cast[ch.speaker];
+  if (npc) npc.root.position.set(ch.target.x + 1.2, ch.target.y, ch.target.z);
+}
 
 let currentChapterIdx = 0;
 let gameRunning = false;
@@ -2149,7 +2398,6 @@ let rainParticles = null;
 let recordedGhostPath = [];
 let ghostSampleAccum = 0;
 
-// Player Physics State
 const playerState = {
   x: 0, y: 0, z: 14,
   vx: 0, vy: 0, vz: 0,
@@ -2166,37 +2414,54 @@ const gadgets = { squad: 2, phone: 1, buzzer: 2 };
 function setChapter(idx) {
   currentChapterIdx = idx;
   const ch = CHAPTERS[idx];
-  document.getElementById("hud-chapter").innerHTML = ch.title;
-  document.getElementById("hud-objective").textContent = ch.objective;
+  $("hud-chapter").innerHTML = ch.title;
+  $("hud-objective").textContent = ch.objective;
   missionBeacon.position.set(ch.target.x, ch.target.y + 1.8, ch.target.z);
 
-  isRaining = season === 1 ? (idx >= 6 && idx <= 10) : (season === 3 || (season === 5 && idx >= 8));
+  isRaining = season === 1 ? (idx >= 8 && idx <= 10) : (season === 3 || (season === 5 && idx >= 8));
   placeCast(idx);
-  document.getElementById("hud-weather").textContent = isRaining ? "കാലാവസ്ഥ: മഴ (തെന്നുന്ന പ്രതലം)" : "കാലാവസ്ഥ: തെളിഞ്ഞത്";
-  document.getElementById("hud-weather").style.color = isRaining ? "#ffd27a" : "#2ec4b6";
+  $("hud-weather").textContent = isRaining ? "കാലാവസ്ഥ: മഴ (തെന്നുന്ന പ്രതലം)" : "കാലാവസ്ഥ: തെളിഞ്ഞത്";
+  $("hud-weather").style.color = isRaining ? "#ffd27a" : "#2ec4b6";
   if (rainParticles) rainParticles.visible = isRaining;
 }
 
 let dialogueTimeout = null;
+let subtitlesDismissed = false;
 function showDialogue(speaker, msg, duration = 5600) {
-  const box = document.getElementById("dialogue-box");
-  document.getElementById("dialogue-speaker").textContent = speaker;
-  document.getElementById("dialogue-text").textContent = msg;
-  box.classList.remove("hidden");
-  speakMalayalam(msg);
   clearTimeout(dialogueTimeout);
+  $("dialogue-speaker").textContent = speaker;
+  $("dialogue-text").textContent = msg;
+  speakMalayalam(msg);
+  if (subtitlesDismissed) return;
+  $("subtitle-reopen").classList.remove("visible");
+  const box = $("dialogue-box");
+  box.classList.remove("hidden");
   dialogueTimeout = setTimeout(() => box.classList.add("hidden"), duration);
 }
 
-// 12. Rafeek Sirajudeen Interactive Co-op Quiz Modal
+$("btn-close-subtitle").addEventListener("click", () => {
+  subtitlesDismissed = true;
+  clearTimeout(dialogueTimeout);
+  $("dialogue-box").classList.add("hidden");
+  $("subtitle-reopen").classList.add("visible");
+});
+$("subtitle-reopen").addEventListener("click", () => {
+  subtitlesDismissed = false;
+  $("subtitle-reopen").classList.remove("visible");
+  $("dialogue-box").classList.remove("hidden");
+  clearTimeout(dialogueTimeout);
+  dialogueTimeout = setTimeout(() => $("dialogue-box").classList.add("hidden"), 5600);
+});
+
+// 14. Interactive Co-op & Season Quiz Modals
 function openRafeekCoopModal() {
   gameRunning = false;
-  const modal = document.getElementById("mentor-modal");
-  const container = document.getElementById("quiz-options-container");
+  const modal = $("mentor-modal");
+  const container = $("quiz-options-container");
   container.innerHTML = "";
 
   const descText = "ശ്രദ്ധിക്കൂ! എക്സ്റ്റേണൽ എക്സാമിനർ പോർട്ടിക്കോയിൽ എത്തിക്കഴിഞ്ഞു. ഞാൻ പവർ സപ്ലൈ ക്രമീകരിക്കാം, നീ ESP32-ന്റെ ശരിയായ കണക്ഷൻ ഏതാണെന്ന് വേഗം പറയൂ!";
-  document.getElementById("mentor-modal-desc").textContent = descText;
+  $("mentor-modal-desc").textContent = descText;
   speakMalayalam(descText);
 
   const options = [
@@ -2229,7 +2494,32 @@ function openRafeekCoopModal() {
   modal.classList.remove("hidden");
 }
 
-// 13. Rain Particle System
+function openSeasonQuizModal() {
+  gameRunning = false;
+  const [q, opts] = QUIZ[season];
+  const box = $("quiz-options-container");
+  $("mentor-modal-desc").textContent = q;
+  box.innerHTML = "";
+  speakMalayalam(q);
+
+  opts.map((text, i) => ({ text, ok: i === 0 })).sort(() => Math.random() - 0.5).forEach((o) => {
+    const b = document.createElement("button");
+    b.className = "quiz-option";
+    b.textContent = o.text;
+    b.onclick = () => {
+      $("mentor-modal").classList.add("hidden");
+      gameRunning = true;
+      elapsedSec = o.ok ? Math.max(0, elapsedSec - 10) : elapsedSec + 5;
+      o.ok ? sfx.playWin() : sfx.playAlert();
+      showDialogue("Rafeek Sirajudeen", o.ok ? "ശരിയാണ്! -10 സെക്കൻഡ് ബോണസ്." : "തെറ്റി! +5 സെക്കൻഡ് പെനാൽറ്റി.");
+      setChapter(currentChapterIdx + 1);
+    };
+    box.appendChild(b);
+  });
+  $("mentor-modal").classList.remove("hidden");
+}
+
+// 15. Rain Particle System
 function initRainSystem() {
   const count = 650;
   const geo = new THREE.BufferGeometry();
@@ -2246,7 +2536,7 @@ function initRainSystem() {
   scene.add(rainParticles);
 }
 
-// 14. Input Handling
+// 16. Input Handling
 const keys = {};
 window.addEventListener("keydown", (e) => {
   keys[e.code] = true;
@@ -2276,8 +2566,8 @@ window.addEventListener("mousemove", (e) => {
   playerState.camPitch = Math.max(0.05, Math.min(0.85, playerState.camPitch + dy * 0.0045));
 });
 
-const joyZone = document.getElementById("joystick-zone");
-const joyKnob = document.getElementById("joystick-knob");
+const joyZone = $("joystick-zone");
+const joyKnob = $("joystick-knob");
 let joyVector = { x: 0, y: 0 };
 let joyTouchId = null;
 
@@ -2322,9 +2612,10 @@ function updateJoystick(cx, cy) {
   joyVector.y = dy / maxR;
 }
 
-const camZone = document.getElementById("camera-touch-zone");
+const camZone = $("camera-touch-zone");
 let camTouchId = null, lastCamX = 0, lastCamY = 0;
 camZone.addEventListener("touchstart", (e) => {
+  if (e.target !== camZone) return;
   const t = e.changedTouches[0];
   camTouchId = t.identifier;
   lastCamX = t.clientX;
@@ -2343,30 +2634,43 @@ camZone.addEventListener("touchmove", (e) => {
     }
   }
 }, { passive: true });
+camZone.addEventListener("touchend", (e) => {
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    if (e.changedTouches[i].identifier === camTouchId) camTouchId = null;
+  }
+}, { passive: true });
+camZone.addEventListener("touchcancel", () => { camTouchId = null; }, { passive: true });
 
-document.getElementById("tbtn-crouch").addEventListener("touchstart", (e) => {
+// Prevent accidental camera drag when tapping gaps inside the action button cluster
+document.querySelector(".action-cluster").addEventListener("touchstart", (e) => {
+  e.stopPropagation();
+}, { passive: true });
+
+$("tbtn-crouch").addEventListener("touchstart", (e) => {
   e.preventDefault();
+  e.stopPropagation();
   playerState.isCrouching = !playerState.isCrouching;
   e.currentTarget.classList.toggle("pressed", playerState.isCrouching);
 });
-document.getElementById("tbtn-jump").addEventListener("touchstart", (e) => {
+$("tbtn-jump").addEventListener("touchstart", (e) => {
   e.preventDefault();
+  e.stopPropagation();
   if (playerState.isGrounded && gameRunning) {
     playerState.vy = 6.8;
     playerState.isGrounded = false;
   }
 });
-document.getElementById("tbtn-interact").addEventListener("touchstart", (e) => {
+$("tbtn-interact").addEventListener("touchstart", (e) => {
   e.preventDefault();
+  e.stopPropagation();
   if (gameRunning) triggerInteraction();
 });
-document.getElementById("tbtn-door").addEventListener("touchstart", (e) => {
+$("tbtn-door").addEventListener("touchstart", (e) => {
   e.preventDefault();
+  e.stopPropagation();
   if (gameRunning) triggerInteraction();
 });
-document.getElementById("tbtn-door").addEventListener("click", () => {
-  if (gameRunning) triggerInteraction();
-});
+$("tbtn-door").addEventListener("click", () => { if (gameRunning) triggerInteraction(); });
 
 document.querySelectorAll("#cam-mode-row .seg-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -2378,11 +2682,11 @@ document.querySelectorAll("#cam-mode-row .seg-btn").forEach((btn) => {
   });
 });
 
-// 15. Gadgets & Squad Actions
+// 17. Gadgets & Squad Actions
 function useSquadAssist() {
   if (gadgets.squad <= 0) return;
   gadgets.squad--;
-  document.getElementById("count-squad").textContent = gadgets.squad;
+  $("count-squad").textContent = gadgets.squad;
   sfx.playBoost();
   facultyNPCs.forEach((f) => { f.distractedTimer = 8.0; });
   showDialogue("കൂട്ടുകാരുടെ സഹായം", "അബിൻ, ഇസ്ഹാക്ക്, ബിബിൻ, അക്ഷയ് എന്നിവർ അടുത്തുള്ള അധ്യാപകരുടെ ശ്രദ്ധ 8 സെക്കൻഡ് നേരത്തേക്ക് തിരിച്ചുവിട്ടു!");
@@ -2391,10 +2695,10 @@ function useSquadAssist() {
 function useSmartphoneJam() {
   if (gadgets.phone <= 0) return;
   gadgets.phone--;
-  document.getElementById("count-phone").textContent = gadgets.phone;
+  $("count-phone").textContent = gadgets.phone;
   cctvDisabledTimer = 15.0;
   sfx.playBoost();
-  const chip = document.getElementById("chip-cctv");
+  const chip = $("chip-cctv");
   chip.textContent = "CCTV ജാം ചെയ്തു (15s)";
   chip.classList.add("active");
   showDialogue(getDisplayName(), "സ്മാർട്ട്ഫോൺ വഴി ക്യാമ്പസിലെ CCTV സിഗ്നലുകൾ 15 സെക്കൻഡ് നേരത്തേക്ക് ബ്ലോക്ക് ചെയ്തു!");
@@ -2403,7 +2707,7 @@ function useSmartphoneJam() {
 function useBuzzerDecoy() {
   if (gadgets.buzzer <= 0) return;
   gadgets.buzzer--;
-  document.getElementById("count-buzzer").textContent = gadgets.buzzer;
+  $("count-buzzer").textContent = gadgets.buzzer;
   sfx.playCollect();
   facultyNPCs.forEach((f) => {
     const dist = Math.hypot(f.root.position.x - playerState.x, f.root.position.z - playerState.z);
@@ -2412,12 +2716,39 @@ function useBuzzerDecoy() {
   showDialogue("പീസോ ബസർ", "ഉച്ചത്തിലുള്ള ബസർ ശബ്ദം കേട്ട് അടുത്തുള്ള സ്റ്റാഫുകൾ മറ്റൊരു ഭാഗത്തേക്ക് തിരിഞ്ഞു!");
 }
 
-document.getElementById("btn-squad").addEventListener("click", useSquadAssist);
-document.getElementById("btn-phone").addEventListener("click", useSmartphoneJam);
-document.getElementById("btn-buzzer").addEventListener("click", useBuzzerDecoy);
+$("btn-squad").addEventListener("click", useSquadAssist);
+$("btn-phone").addEventListener("click", useSmartphoneJam);
+$("btn-buzzer").addEventListener("click", useBuzzerDecoy);
 
-// 16. Chapter Objective Interaction Check
+// 18. Proximity Hint & Objective Interaction
+const interactHint = document.createElement("button");
+interactHint.type = "button";
+interactHint.style.cssText = "position:fixed;left:50%;bottom:154px;transform:translateX(-50%);z-index:220;color:#0c0906;background:linear-gradient(135deg,#ffd27a,#e0a030);border:2px solid #fff3d1;border-radius:24px;padding:10px 18px;font:800 13px 'Noto Sans Malayalam','Rajdhani',sans-serif;display:none;pointer-events:auto;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.75);";
+interactHint.addEventListener("touchstart", (e) => { e.preventDefault(); if (gameRunning) triggerInteraction(); }, { passive: false });
+interactHint.addEventListener("click", () => { if (gameRunning) triggerInteraction(); });
+document.body.appendChild(interactHint);
+
+function nearestInteractable() {
+  let best = null, dist = 2.85;
+  for (let i = 0; i < interactables.length; i++) {
+    const item = interactables[i];
+    const d = Math.hypot(playerState.x - item.x, playerState.z - item.z);
+    if (d < dist && Math.abs(playerState.y - (item.y || 0)) < 2.2) {
+      best = item;
+      dist = d;
+    }
+  }
+  return best;
+}
+
 function triggerInteraction() {
+  const item = nearestInteractable();
+  if (item) {
+    item.action();
+    showDialogue("INTERACT", item.label + " — " + (item.kind === "switch" ? "ലൈറ്റ് ടോഗിൾ ചെയ്തു" : item.kind === "window" ? "ജനൽ തുറക്കുക / അടയ്ക്കുക" : "വാതിൽ തുറക്കുക / അടയ്ക്കുക"), 1800);
+    return;
+  }
+
   const ch = CHAPTERS[currentChapterIdx];
   const dist = Math.hypot(playerState.x - ch.target.x, playerState.z - ch.target.z);
   const dy = Math.abs(playerState.y - ch.target.y);
@@ -2426,14 +2757,23 @@ function triggerInteraction() {
     sfx.playCollect();
     showDialogue(ch.speaker, ch.dialogue);
 
+    // Auto-open Electronics Lab door on Chapter 13 so player & Rafeek Sir enter smoothly
+    if (currentChapterIdx === 12 && labEntranceDoor && !labEntranceDoor.open) {
+      labEntranceDoor.open = true;
+      labEntranceDoor.target = labEntranceDoor.openAngle;
+    }
+
     if (currentChapterIdx === 2) {
       speedBoostTimer = 18.0;
-      const chip = document.getElementById("chip-chaya");
+      const chip = $("chip-chaya");
       chip.textContent = "കട്ടൻ ചായ ബൂസ്റ്റ് സജീവം!";
       chip.classList.add("active");
     }
 
-    if (season > 1 && currentChapterIdx === 7) { seasonQuiz(); return; }
+    if (season > 1 && currentChapterIdx === 13) {
+      openSeasonQuizModal();
+      return;
+    }
     if (season === 1 && currentChapterIdx === 13) {
       openRafeekCoopModal();
       return;
@@ -2447,12 +2787,65 @@ function triggerInteraction() {
   }
 }
 
-// 17. Score Calculation & KLM Esports Backend Submission
+// 19. Score Calculation, Seasons & Leaderboard
 function formatTime(sec) {
   const mins = Math.floor(sec / 60);
   const rem = (sec % 60).toFixed(1);
   return `${String(mins).padStart(2, "0")}:${rem.padStart(4, "0")}`;
 }
+
+function recordSeason(t) {
+  loadTimes();
+  times[season - 1] = times[season - 1] ? Math.min(times[season - 1], t) : t;
+  try { localStorage.setItem(getSeasonStorageKey(), JSON.stringify(times)); } catch (e) {}
+  $("end-title").textContent = `സീസൺ ${season} പൂർത്തിയായി! ${"★".repeat(times.length)}`;
+  $("sync-status").style.color = "";
+  $("btn-next-season").classList.toggle("hidden", season >= 5);
+  $("end-total").textContent = `സീസൺ സമയം ${formatTime(t)} | ആകെ ${formatTime(total(times))}`;
+  return { stars: times.length, seasonTimes: times, totalTimeSec: Number(total(times).toFixed(2)) };
+}
+
+function showBoard() {
+  loadTimes();
+  const rows = remoteBoard
+    .filter((r) => Array.isArray(r.seasonTimes) && r.userId !== playerIdentity.userId)
+    .map((r) => ({ n: r.ign || r.name, t: r.seasonTimes }));
+  rows.push({ n: getDisplayName(), t: times });
+  rows.sort((a, b) => b.t.length - a.t.length || total(a.t) - total(b.t));
+
+  const list = $("board-list");
+  list.innerHTML = "";
+  rows.forEach((r, i) => {
+    const d = document.createElement("div");
+    d.textContent = `${i + 1}. ${r.n} ${"★".repeat(r.t.length)} — ആകെ ${r.t.length ? formatTime(total(r.t)) : "--"}`;
+    d.style.cssText = "font-size:15px;margin:6px 0;color:var(--gold-bright);font-weight:700;";
+    list.appendChild(d);
+  });
+  times.forEach((t, i) => {
+    const d = document.createElement("div");
+    d.style.cssText = "font-size:13px;color:var(--text-muted);margin:3px 0;";
+    d.textContent = `സീസൺ ${i + 1}: ${formatTime(t)}`;
+    list.appendChild(d);
+  });
+  $("board-screen").classList.remove("hidden");
+}
+
+function chooseSeason(n) {
+  loadTimes();
+  if (n > times.length + 1) return;
+  season = n;
+  CHAPTERS = buildSeason(n);
+  $("season-row").querySelectorAll("button").forEach((b, i) => {
+    b.classList.toggle("active", i + 1 === n);
+    b.disabled = i > times.length;
+    b.style.opacity = b.disabled ? 0.35 : 1;
+  });
+}
+
+$("season-row").querySelectorAll("button").forEach((b, i) => b.onclick = () => chooseSeason(i + 1));
+document.querySelectorAll(".board-open").forEach((b) => b.onclick = showBoard);
+$("board-close").onclick = () => $("board-screen").classList.add("hidden");
+$("btn-next-season").onclick = () => { chooseSeason(season + 1); startMission(); };
 
 function finishSpeedrun() {
   gameRunning = false;
@@ -2467,12 +2860,13 @@ function finishSpeedrun() {
   else if (rawScore >= 6500) rank = "S";
   else if (rawScore >= 5000) rank = "A";
 
-  document.getElementById("end-player-name").textContent = getDisplayName();
-  document.getElementById("end-score").textContent = rawScore;
-  document.getElementById("end-time").textContent = formatted;
-  document.getElementById("end-penalties").textContent = penaltyCount;
-  document.getElementById("end-rank").textContent = rank;
-  document.getElementById("gameover-screen").classList.remove("hidden");
+  const seasonData = recordSeason(finalTimeSec);
+  $("end-player-name").textContent = getDisplayName();
+  $("end-score").textContent = rawScore;
+  $("end-time").textContent = formatted;
+  $("end-penalties").textContent = penaltyCount;
+  $("end-rank").textContent = rank;
+  $("gameover-screen").classList.remove("hidden");
 
   speakMalayalam(`അഭിനന്ദനങ്ങൾ ${getDisplayName()}! നിങ്ങൾ ${formatted} സമയം കൊണ്ട് വൈവ വിജയിച്ച് ${rawScore} സ്കോർ നേടിയിരിക്കുന്നു!`);
 
@@ -2488,14 +2882,15 @@ function finishSpeedrun() {
     penalties: penaltyCount,
     rank: rank,
     ghostPath: season === 1 ? recordedGhostPath.slice(0, 180) : [],
-    season, ...recordSeason(finalTimeSec)
+    season,
+    ...seasonData
   };
 
   submitGameScore(payload);
 }
 
 async function submitGameScore(payload) {
-  const syncEl = document.getElementById("sync-status");
+  const syncEl = $("sync-status");
   syncEl.textContent = "നിങ്ങളുടെ മികച്ച സ്കോർ KLM Esports ലീഡർബോർഡിൽ സേവ് ചെയ്യുന്നു...";
   try {
     const res = await fetch(SCRIPT_URL, {
@@ -2522,9 +2917,9 @@ async function fetchLeaderboardInit() {
     if (data && Array.isArray(data.leaderboard)) remoteBoard = data.leaderboard;
     if (data && data.status === "success" && data.topGhost) {
       topGhostFrames = JSON.parse(data.topGhost);
-      if (Array.isArray(topGhostFrames) && topGhostFrames.length > 0) {
+      if (Array.isArray(topGhostFrames) && topGhostFrames.length > 0 && season === 1) {
         ghostChar.root.visible = true;
-        const chip = document.getElementById("chip-ghost");
+        const chip = $("chip-ghost");
         chip.textContent = "ടോപ്പ് 1 നിഴൽ സജീവം";
         chip.classList.add("active");
       }
@@ -2532,15 +2927,14 @@ async function fetchLeaderboardInit() {
   } catch (e) {}
 }
 
-// 18. Fixed Stair-Climbing Physics & Smooth Collision Detection
+// 20. Collision, Floor & Ceiling Physics (Fixed Jump-Through & Stair Clipping)
 function resolveHorizontalCollisions(nx, nz, py) {
-  const radius = 0.4;
+  const radius = 0.38;
   let finalX = nx;
   let finalZ = nz;
 
   for (let i = 0; i < colliders.length; i++) {
     const c = colliders[i];
-    // Allow stepping smoothly onto low edges (py + 0.45) and ignore slabs below feet
     if (py + 1.65 <= c.minY || py + 0.45 >= c.maxY) continue;
     if (finalX + radius > c.minX && finalX - radius < c.maxX &&
         finalZ + radius > c.minZ && finalZ - radius < c.maxZ) {
@@ -2560,200 +2954,42 @@ function resolveHorizontalCollisions(nx, nz, py) {
 }
 
 function getFloorHeightAt(x, z, currentY) {
-  // 1. Staircase Zone: x in [17.4, 21.4], z in [-21.4, -13.2]
-  if (x >= 17.4 && x <= 21.4 && z <= -13.2 && z >= -21.4) {
+  // 1. Staircase Zone: x in [17.65, 21.15], z in [-21.4, -13.2] (Matches visual steps cleanly)
+  if (x >= 17.65 && x <= 21.15 && z <= -13.2 && z >= -21.4) {
     const progress = Math.max(0, Math.min(1, (-13.6 - z) / 7.2));
-    return progress * 4.4;
+    const stairH = progress * 4.4;
+    if (currentY >= stairH - 0.75) {
+      return stairH;
+    }
   }
-  // 2. First Floor Slab & Round Balcony Zone (y = 4.4)
+  // 2. First Floor Slab & Rectangular Balcony Zone (y = 4.4)
+  // Requires currentY >= 3.85 so jumping on ground floor cannot teleport onto 1st floor!
   const inMainUpper = (x >= -29.2 && x <= 29.2 && z >= -24.2 && z <= -13.8);
-  const inRectBalcony = x >= -20.2 && x <= -9.8 && z >= -14.3 && z <= -11.1;
-  if ((inMainUpper || inRectBalcony) && currentY >= 3.0) {
+  const inRectBalcony = (x >= -20.2 && x <= -9.8 && z >= -14.3 && z <= -11.1);
+  if ((inMainUpper || inRectBalcony) && currentY >= 3.85) {
     return 4.4;
+  }
+  // 3. Raised Ground Wing Plinths (y = 0.3)
+  if ((x >= -29.0 && x <= 29.0 && z >= -24.0 && z <= -14.0) ||
+      (x >= -30.0 && x <= -21.0 && z >= -14.0 && z <= 24.0) ||
+      (x >= 21.0 && x <= 30.0 && z >= -14.0 && z <= 24.0)) {
+    return 0.3;
   }
   return 0;
 }
 
-const radarCanvas = document.getElementById("radar-canvas");
-const radarCtx = radarCanvas.getContext("2d");
-
-function drawRadar() {
-  radarCtx.clearRect(0, 0, 58, 58);
-  const cx = 29, cy = 29, scale = 0.56;
-
-  radarCtx.fillStyle = "#ffd27a";
-  radarCtx.beginPath();
-  radarCtx.arc(cx, cy, 3.5, 0, Math.PI * 2);
-  radarCtx.fill();
-
-  const ch = CHAPTERS[currentChapterIdx];
-  const ox = cx + (ch.target.x - playerState.x) * scale;
-  const oz = cy + (ch.target.z - playerState.z) * scale;
-  radarCtx.fillStyle = "#2ec4b6";
-  radarCtx.beginPath();
-  radarCtx.arc(Math.max(6, Math.min(68, ox)), Math.max(6, Math.min(68, oz)), 3.5, 0, Math.PI * 2);
-  radarCtx.fill();
-
-  radarCtx.fillStyle = "#e63946";
-  for (let i = 0; i < facultyNPCs.length; i++) {
-    const f = facultyNPCs[i];
-    const fx = cx + (f.root.position.x - playerState.x) * scale;
-    const fz = cy + (f.root.position.z - playerState.z) * scale;
-    if (Math.hypot(fx - cx, fz - cy) < 33) {
-      radarCtx.beginPath();
-      radarCtx.arc(fx, fz, 2.5, 0, Math.PI * 2);
-      radarCtx.fill();
-    }
+function getCeilingHeightAt(x, z, playerY) {
+  if (playerY < 3.5) {
+    if (x >= -29.5 && x <= 29.5 && z >= -24.5 && z <= -13.5) return 3.95;
+    if (x >= -5.5 && x <= 5.5 && z >= -14.5 && z <= -6.2) return 4.05;
+    if (x >= -30.5 && x <= -20.8 && z >= -14.5 && z <= 24.5) return 4.15;
+    if (x >= 20.8 && x <= 30.5 && z >= -14.5 && z <= 24.5) return 4.15;
+  } else {
+    if (x >= -29.5 && x <= 29.5 && z >= -24.5 && z <= -13.5) return 8.2;
   }
+  return 99;
 }
 
-
-// ============================================================================
-// BGMI-STYLE GRAPHICS, SHADOWS & FPS CONTROLLER
-// ============================================================================
-let gfxSettings = {
-  quality: "balanced", // smooth, balanced, hd, hdr
-  fps: 60,             // 30, 40, 60, 120
-  shadows: "on"        // on, off
-};
-
-try {
-  const savedGfx = localStorage.getItem("KLM_GPTC_GFX");
-  if (savedGfx) gfxSettings = { ...gfxSettings, ...JSON.parse(savedGfx) };
-} catch (e) {}
-
-function applyGraphicsSettings() {
-  const dpr = window.devicePixelRatio || 1;
-  let pixelScale = 1.0;
-  let fogDensity = 0.0068;
-  let shadowMapSize = 1024;
-  let descText = "Balanced (1.0x)";
-
-  if (gfxSettings.quality === "supersmooth") {
-    pixelScale = Math.min(dpr, 0.72);
-    fogDensity = 0.011;
-    shadowMapSize = 512;
-    renderer.toneMapping = THREE.NoToneMapping;
-    descText = "Super Smooth • 4GB RAM 60 FPS";
-  } else if (gfxSettings.quality === "smooth") {
-    pixelScale = Math.min(dpr, 0.85);
-    fogDensity = 0.009;
-    shadowMapSize = 512;
-    renderer.toneMapping = THREE.NoToneMapping;
-    descText = "Smooth • പരമാവധി വേഗത";
-  } else if (gfxSettings.quality === "balanced") {
-    pixelScale = Math.min(dpr, 1.15);
-    fogDensity = 0.0068;
-    shadowMapSize = 1024;
-    renderer.toneMapping = THREE.NoToneMapping;
-    descText = "Balanced • സ്റ്റാൻഡേർഡ്";
-  } else if (gfxSettings.quality === "hd") {
-    pixelScale = Math.min(dpr, 1.45);
-    fogDensity = 0.0055;
-    shadowMapSize = 1024;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
-    descText = "HD • ഉയർന്ന വ്യക്തത";
-  } else if (gfxSettings.quality === "hdr") {
-    pixelScale = Math.min(dpr, 2.0);
-    fogDensity = 0.0045;
-    shadowMapSize = 2048;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
-    descText = "HDR • അൾട്രാ ക്വാളിറ്റി";
-  }
-
-  renderer.setPixelRatio(pixelScale);
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  if (scene.fog) scene.fog.density = fogDensity;
-
-  // Toggle Shadows On / Off
-  const shadowsEnabled = (gfxSettings.shadows === "on");
-  renderer.shadowMap.enabled = shadowsEnabled;
-  sunLight.castShadow = shadowsEnabled;
-  if (shadowsEnabled && sunLight.shadow.mapSize.width !== shadowMapSize) {
-    sunLight.shadow.mapSize.width = shadowMapSize;
-    sunLight.shadow.mapSize.height = shadowMapSize;
-    if (sunLight.shadow.map) {
-      sunLight.shadow.map.dispose();
-      sunLight.shadow.map = null;
-    }
-  }
-  // Keep cached materials compiled without forcing full-scene shader recompilation flicker
-  renderer.shadowMap.needsUpdate = true;
-
-  // Sync UI Pills
-  document.getElementById("gfx-desc-tag").textContent = descText;
-  document.getElementById("fps-desc-tag").textContent = gfxSettings.fps >= 120 ? "Extreme (Max FPS)" : gfxSettings.fps + " FPS Target";
-
-  document.querySelectorAll("#gfx-quality-row .seg-btn").forEach((b) => {
-    b.classList.toggle("selected", b.dataset.val === gfxSettings.quality);
-  });
-  document.querySelectorAll("#fps-limit-row .seg-btn").forEach((b) => {
-    b.classList.toggle("selected", Number(b.dataset.val) === Number(gfxSettings.fps));
-  });
-  document.querySelectorAll("#shadows-row .seg-btn").forEach((b) => {
-    b.classList.toggle("selected", b.dataset.val === gfxSettings.shadows);
-  });
-
-  try {
-    localStorage.setItem("KLM_GPTC_GFX", JSON.stringify(gfxSettings));
-  } catch (e) {}
-}
-
-let wasRunningBeforeSettings = false;
-function switchModalTab(tabName) {
-  const isSettings = (tabName === "settings");
-  document.getElementById("tab-btn-settings").classList.toggle("active", isSettings);
-  document.getElementById("tab-btn-graphics").classList.toggle("active", !isSettings);
-  document.getElementById("tab-pane-settings").classList.toggle("hidden", !isSettings);
-  document.getElementById("tab-pane-graphics").classList.toggle("hidden", isSettings);
-}
-
-function openGraphicsModal(defaultTab = "graphics") {
-  wasRunningBeforeSettings = gameRunning;
-  gameRunning = false;
-  switchModalTab(defaultTab);
-  applyGraphicsSettings();
-  document.getElementById("graphics-modal").classList.remove("hidden");
-}
-
-function closeGraphicsModal() {
-  document.getElementById("graphics-modal").classList.add("hidden");
-  applyGraphicsSettings();
-  if (wasRunningBeforeSettings) gameRunning = true;
-}
-
-document.getElementById("tab-btn-settings").addEventListener("click", () => switchModalTab("settings"));
-document.getElementById("tab-btn-graphics").addEventListener("click", () => switchModalTab("graphics"));
-document.getElementById("btn-open-settings").addEventListener("click", () => openGraphicsModal("settings"));
-document.getElementById("btn-open-graphics").addEventListener("click", () => openGraphicsModal("graphics"));
-document.getElementById("btn-open-gfx-start").addEventListener("click", () => openGraphicsModal("settings"));
-document.getElementById("btn-close-graphics").addEventListener("click", closeGraphicsModal);
-
-document.querySelectorAll("#gfx-quality-row .seg-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    gfxSettings.quality = btn.dataset.val;
-    applyGraphicsSettings();
-  });
-});
-document.querySelectorAll("#fps-limit-row .seg-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    gfxSettings.fps = Number(btn.dataset.val);
-    applyGraphicsSettings();
-  });
-});
-document.querySelectorAll("#shadows-row .seg-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    gfxSettings.shadows = btn.dataset.val;
-    applyGraphicsSettings();
-  });
-});
-
-
-// ============================================================================
-// DYNAMIC ANTI-CLIP CAMERA COLLISION SYSTEM (Wall & Ceiling Avoidance)
-// ============================================================================
 function isPointInsideCollider(px, py, pz, margin = 0.36) {
   for (let i = 0; i < colliders.length; i++) {
     const c = colliders[i];
@@ -2764,20 +3000,6 @@ function isPointInsideCollider(px, py, pz, margin = 0.36) {
     }
   }
   return false;
-}
-
-function getCeilingHeightAt(x, z, playerY) {
-  // Ground floor verandah & rooms under 1st floor slab (y = 4.2)
-  if (playerY < 3.5) {
-    if (x >= -29.5 && x <= 29.5 && z >= -24.5 && z <= -13.5) return 3.85;
-    if (x >= -5.5 && x <= 5.5 && z >= -14.5 && z <= -6.2) return 3.95; // Portico roof
-    if (x >= -30.5 && x <= -20.8 && z >= -14.5 && z <= 24.5) return 4.05; // West wing lab
-    if (x >= 20.8 && x <= 30.5 && z >= -14.5 && z <= 24.5) return 4.05; // East wing
-  } else {
-    // First floor under terracotta roof
-    if (x >= -29.5 && x <= 29.5 && z >= -24.5 && z <= -13.5) return 8.15;
-  }
-  return 99;
 }
 
 function resolveCameraCollision(pivotX, pivotY, pivotZ, desiredX, desiredY, desiredZ) {
@@ -2807,7 +3029,6 @@ function resolveCameraCollision(pivotX, pivotY, pivotZ, desiredX, desiredY, desi
   let finalY = pivotY + dy * safeT;
   let finalZ = pivotZ + dz * safeT;
 
-  // Clamp under indoor ceilings so camera never clips through roofs/slabs
   const finalCeil = getCeilingHeightAt(finalX, finalZ, playerState.y);
   if (finalY > finalCeil - 0.35) {
     finalY = Math.max(playerState.y + 0.85, finalCeil - 0.35);
@@ -2819,12 +3040,307 @@ function resolveCameraCollision(pivotX, pivotY, pivotZ, desiredX, desiredY, desi
   return { x: finalX, y: finalY, z: finalZ };
 }
 
-// Pre-allocated vectors for Zero-GC 60 FPS Loop
+// 21. Radar & Sky Moods & Graphics Controller
+const radarCanvas = $("radar-canvas");
+const radarCtx = radarCanvas.getContext("2d");
+
+function drawRadar() {
+  radarCtx.clearRect(0, 0, 58, 58);
+  const cx = 29, cy = 29, scale = 0.56;
+
+  radarCtx.fillStyle = "#ffd27a";
+  radarCtx.beginPath();
+  radarCtx.arc(cx, cy, 3.2, 0, Math.PI * 2);
+  radarCtx.fill();
+
+  const ch = CHAPTERS[currentChapterIdx];
+  const rawOx = (ch.target.x - playerState.x) * scale;
+  const rawOz = (ch.target.z - playerState.z) * scale;
+  const distObj = Math.hypot(rawOx, rawOz);
+  const maxR = 24;
+  const clampFactor = distObj > maxR ? maxR / distObj : 1;
+  radarCtx.fillStyle = "#2ec4b6";
+  radarCtx.beginPath();
+  radarCtx.arc(cx + rawOx * clampFactor, cy + rawOz * clampFactor, 3.2, 0, Math.PI * 2);
+  radarCtx.fill();
+
+  radarCtx.fillStyle = "#e63946";
+  for (let i = 0; i < facultyNPCs.length; i++) {
+    const f = facultyNPCs[i];
+    const fx = (f.root.position.x - playerState.x) * scale;
+    const fz = (f.root.position.z - playerState.z) * scale;
+    if (Math.hypot(fx, fz) < 26) {
+      radarCtx.beginPath();
+      radarCtx.arc(cx + fx, cy + fz, 2.3, 0, Math.PI * 2);
+      radarCtx.fill();
+    }
+  }
+}
+
+const MOODS = [
+  [0x3f78b8, 0xf2d7ae, 0xffe2b0, 1.35],
+  [0x35558f, 0xffb27a, 0xffb066, 1.45],
+  [0x4a5866, 0xaab4bc, 0xcfd8e6, 0.85],
+  [0x2b2a55, 0xe0786a, 0xff9466, 1.2],
+  [0x0b1630, 0x49618c, 0x9db8ff, 0.9]
+];
+
+function applyMood() {
+  const [top, low, sun, power] = MOODS[season - 1];
+  if (!sky) {
+    sky = new THREE.Mesh(
+      new THREE.SphereGeometry(350, 24, 16),
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        uniforms: { top: { value: new THREE.Color() }, low: { value: new THREE.Color() } },
+        vertexShader: "varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+        fragmentShader: `uniform vec3 top,low; varying vec3 p;
+          float h(vec2 v){return fract(sin(dot(v,vec2(127.1,311.7)))*43758.5453);}
+          float n(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+          void main(){vec3 d=normalize(p);float y=max(d.y,0.);vec3 c=mix(low,top,pow(y,.6));
+          vec2 v=d.xz/(y+.18)*2.2;float f=.55*n(v)+.28*n(v*2.3)+.17*n(v*5.1);
+          c=mix(c,mix(low,vec3(1.),.65),smoothstep(.5,.8,f)*smoothstep(0.,.2,y));
+          float s=max(dot(d,normalize(vec3(48.,72.,42.))),0.);c+=vec3(1.,.85,.55)*(pow(s,600.)*1.5+pow(s,12.)*.22);
+          gl_FragColor=vec4(c,1.);}`
+      })
+    );
+    scene.add(sky);
+  }
+  sky.material.uniforms.top.value.set(top);
+  sky.material.uniforms.low.value.set(low);
+  scene.fog.color.set(low);
+  sunLight.color.set(sun);
+  sunLight.intensity = power;
+  hemiLight.intensity = 0.8;
+  renderer.shadowMap.needsUpdate = true;
+}
+
+let gfxSettings = { quality: "balanced", fps: 60, shadows: "on" };
+try {
+  const savedGfx = localStorage.getItem("KLM_GPTC_GFX");
+  if (savedGfx) gfxSettings = { ...gfxSettings, ...JSON.parse(savedGfx) };
+} catch (e) {}
+
+const wind = { value: 0 }, detail = [];
+
+function applyGraphicsSettings() {
+  const dpr = window.devicePixelRatio || 1;
+  const q = gfxSettings.quality;
+  let pixelScale = 1.0;
+  let fogDensity = 0.0068;
+  let shadowMapSize = 1024;
+  let descText = "Balanced (1.0x)";
+
+  if (q === "supersmooth") {
+    pixelScale = Math.min(dpr, 0.72);
+    fogDensity = 0.011;
+    shadowMapSize = 512;
+    descText = "Super Smooth • 4GB RAM 60 FPS";
+  } else if (q === "smooth") {
+    pixelScale = Math.min(dpr, 0.85);
+    fogDensity = 0.009;
+    shadowMapSize = 512;
+    descText = "Smooth • പരമാവധി വേഗത";
+  } else if (q === "balanced") {
+    pixelScale = Math.min(dpr, 1.15);
+    fogDensity = 0.0068;
+    shadowMapSize = 1024;
+    descText = "Balanced • സ്റ്റാൻഡേർഡ്";
+  } else if (q === "hd") {
+    pixelScale = Math.min(dpr, 1.45);
+    fogDensity = 0.0055;
+    shadowMapSize = 2048;
+    descText = "HD • ഉയർന്ന വ്യക്തത";
+  } else if (q === "hdr") {
+    pixelScale = Math.min(dpr, 2.0);
+    fogDensity = 0.0045;
+    shadowMapSize = Math.min(4096, renderer.capabilities.maxTextureSize);
+    descText = "HDR • അൾട്രാ ക്വാളിറ്റി";
+  }
+
+  const high = !/smooth/.test(q);
+  renderer.setPixelRatio(pixelScale);
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.toneMapping = high ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
+  renderer.toneMappingExposure = q === "hdr" ? 1.18 : 1.05;
+  if (scene.fog) scene.fog.density = fogDensity;
+
+  const shadowsEnabled = (gfxSettings.shadows === "on");
+  renderer.shadowMap.enabled = shadowsEnabled;
+  renderer.shadowMap.type = high ? THREE.PCFSoftShadowMap : THREE.BasicShadowMap;
+  sunLight.castShadow = shadowsEnabled;
+  sunLight.shadow.bias = -0.00025;
+  sunLight.shadow.normalBias = 0.025;
+
+  if (shadowsEnabled && sunLight.shadow.mapSize.width !== shadowMapSize) {
+    sunLight.shadow.mapSize.set(shadowMapSize, shadowMapSize);
+    if (sunLight.shadow.map) {
+      sunLight.shadow.map.dispose();
+      sunLight.shadow.map = null;
+    }
+  }
+  renderer.shadowMap.needsUpdate = true;
+
+  detail.forEach((m) => { m.visible = high; });
+  canvas.style.filter = q === "hdr" ? "saturate(1.12) contrast(1.05)" : "none";
+
+  $("gfx-desc-tag").textContent = descText;
+  $("fps-desc-tag").textContent = gfxSettings.fps >= 120 ? "Extreme (Max FPS)" : gfxSettings.fps + " FPS Target";
+
+  document.querySelectorAll("#gfx-quality-row .seg-btn").forEach((b) => {
+    b.classList.toggle("selected", b.dataset.val === gfxSettings.quality);
+  });
+  document.querySelectorAll("#fps-limit-row .seg-btn").forEach((b) => {
+    b.classList.toggle("selected", Number(b.dataset.val) === Number(gfxSettings.fps));
+  });
+  document.querySelectorAll("#shadows-row .seg-btn").forEach((b) => {
+    b.classList.toggle("selected", b.dataset.val === gfxSettings.shadows);
+  });
+
+  applyMood();
+  try { localStorage.setItem("KLM_GPTC_GFX", JSON.stringify(gfxSettings)); } catch (e) {}
+}
+
+let wasRunningBeforeSettings = false;
+function switchModalTab(tabName) {
+  const isSettings = (tabName === "settings");
+  $("tab-btn-settings").classList.toggle("active", isSettings);
+  $("tab-btn-graphics").classList.toggle("active", !isSettings);
+  $("tab-pane-settings").classList.toggle("hidden", !isSettings);
+  $("tab-pane-graphics").classList.toggle("hidden", isSettings);
+}
+
+function openGraphicsModal(defaultTab = "graphics") {
+  wasRunningBeforeSettings = gameRunning;
+  gameRunning = false;
+  switchModalTab(defaultTab);
+  applyGraphicsSettings();
+  $("graphics-modal").classList.remove("hidden");
+}
+
+function closeGraphicsModal() {
+  $("graphics-modal").classList.add("hidden");
+  applyGraphicsSettings();
+  if (wasRunningBeforeSettings) gameRunning = true;
+}
+
+$("tab-btn-settings").addEventListener("click", () => switchModalTab("settings"));
+$("tab-btn-graphics").addEventListener("click", () => switchModalTab("graphics"));
+$("btn-open-settings").addEventListener("click", () => openGraphicsModal("settings"));
+$("btn-open-graphics").addEventListener("click", () => openGraphicsModal("graphics"));
+$("btn-open-gfx-start").addEventListener("click", () => openGraphicsModal("settings"));
+$("btn-close-graphics").addEventListener("click", closeGraphicsModal);
+
+document.querySelectorAll("#gfx-quality-row .seg-btn").forEach((btn) => {
+  btn.addEventListener("click", () => { gfxSettings.quality = btn.dataset.val; applyGraphicsSettings(); });
+});
+document.querySelectorAll("#fps-limit-row .seg-btn").forEach((btn) => {
+  btn.addEventListener("click", () => { gfxSettings.fps = Number(btn.dataset.val); applyGraphicsSettings(); });
+});
+document.querySelectorAll("#shadows-row .seg-btn").forEach((btn) => {
+  btn.addEventListener("click", () => { gfxSettings.shadows = btn.dataset.val; applyGraphicsSettings(); });
+});
+
+// 22. Foliage & Environment Pass
+function leafShape(g, x, y, len, ang, color) {
+  g.save(); g.translate(x, y); g.rotate(ang); g.fillStyle = color;
+  g.beginPath(); g.moveTo(-len, 0); g.quadraticCurveTo(0, -len * 0.65, len, 0); g.quadraticCurveTo(0, len * 0.65, -len, 0); g.fill();
+  g.restore();
+}
+
+function foliageMesh(tex, w, h, count, place, shadows) {
+  const geo = new THREE.PlaneGeometry(w, h);
+  geo.translate(0, h / 2, 0);
+  const n = geo.attributes.normal;
+  for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0);
+  const mat = new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.75 });
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uT = wind;
+    sh.vertexShader = "uniform float uT;\n" + sh.vertexShader.replace("#include <begin_vertex>",
+      "#include <begin_vertex>\ntransformed.x += sin(uT + instanceMatrix[3].x + instanceMatrix[3].z) * .07 * uv.y;");
+  };
+  const m = new THREE.InstancedMesh(geo, mat, count), o = new THREE.Object3D(), c = new THREE.Color();
+  for (let i = 0; i < count; i++) {
+    place(o, i);
+    o.updateMatrix();
+    m.setMatrixAt(i, o.matrix);
+    m.setColorAt(i, c.setHSL(rnd(0.18, 0.32), rnd(0.1, 0.4), rnd(0.6, 0.95)));
+  }
+  m.frustumCulled = false;
+  m.receiveShadow = true;
+  m.castShadow = shadows;
+  if (shadows) m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.45 });
+  scene.add(m);
+  return m;
+}
+
+function openGround(x, z) {
+  const ax = Math.abs(x);
+  return !((z < -13 && ax < 30) || (ax > 20 && ax < 31 && z > -15 && z < 25) ||
+    (ax < 3 && z > -8 && z < 40) || (ax < 22.5 && z > 6 && z < 10));
+}
+
+function buildFoliage(bark) {
+  const cluster = canvasTex(256, (g) => {
+    for (let i = 0; i < 90; i++) {
+      const a = rnd(0, 6.28), r = Math.sqrt(Math.random()) * 100;
+      leafShape(g, 128 + Math.cos(a) * r, 128 + Math.sin(a) * r, rnd(14, 26), rnd(0, 6.28), `hsl(${rnd(85,125)},${rnd(45,65)}%,${rnd(20,42)}%)`);
+    }
+  });
+  const blades = canvasTex(128, (g) => {
+    for (let i = 0; i < 28; i++) {
+      const x = rnd(30, 98);
+      g.fillStyle = `hsl(${rnd(75,110)},50%,${rnd(24,46)}%)`;
+      g.beginPath(); g.moveTo(x - 3, 128); g.quadraticCurveTo(x, 70, x + rnd(-28, 28), rnd(10, 70)); g.lineTo(x + 3, 128); g.fill();
+    }
+  });
+
+  const trees = [[-12, 6], [12, 8], [-15, 25], [14, 26], [-38, 12], [38, -8], [38, 18]];
+  const all = trees.slice();
+  for (let x = -62; x <= 62; x += 11) all.push([x + rnd(-3, 3), 52 + rnd(0, 6)], [x + rnd(-3, 3), -55 - rnd(0, 6)]);
+
+  const limb = new THREE.CylinderGeometry(0.5, 1, 1, 9);
+  limb.translate(0, 0.5, 0);
+  const wood = new THREE.InstancedMesh(limb, bark, all.length * 6), o = new THREE.Object3D(), up = new THREE.Vector3(0, 1, 0);
+  let k = 0;
+  all.forEach(([x, z]) => {
+    o.position.set(x, 0, z); o.quaternion.identity(); o.scale.set(0.42, 4.2, 0.42); o.updateMatrix(); wood.setMatrixAt(k++, o.matrix);
+    for (let b = 0; b < 5; b++) {
+      const a = b * 1.26 + rnd(-0.3, 0.3);
+      o.position.set(x, rnd(2.6, 3.8), z);
+      o.quaternion.setFromUnitVectors(up, new THREE.Vector3(Math.cos(a), rnd(0.6, 1.1), Math.sin(a)).normalize());
+      o.scale.set(0.17, rnd(1.9, 2.8), 0.17); o.updateMatrix(); wood.setMatrixAt(k++, o.matrix);
+    }
+  });
+  wood.castShadow = wood.receiveShadow = true;
+  wood.frustumCulled = false;
+  scene.add(wood);
+  trees.forEach(([x, z]) => addBoxCollider(x, 1.9, z, 0.9, 3.8, 0.9));
+
+  const crown = (list, n, size) => foliageMesh(cluster, size, size, list.length * n, (p, i) => {
+    const [x, z] = list[(i / n) | 0], a = rnd(0, 6.28), v = rnd(-1, 1), r = Math.cbrt(Math.random()), h = Math.sqrt(1 - v * v) * r;
+    p.position.set(x + Math.cos(a) * h * 3.1, 4.6 + v * r * 1.9, z + Math.sin(a) * h * 3.1);
+    p.rotation.set(rnd(-0.7, 0.7), rnd(0, 6.28), rnd(-0.5, 0.5));
+  }, true);
+  crown(trees, 260, 1.15);
+  crown(all.slice(7), 80, 2);
+
+  const spot = () => { let x, z; do { x = rnd(-53, 53); z = rnd(-46, 44); } while (!openGround(x, z)); return [x, z]; };
+  detail.push(foliageMesh(blades, 0.6, 0.42, 5500, (p) => {
+    const [x, z] = spot(), s = rnd(0.5, 1.25);
+    p.position.set(x, 0, z); p.rotation.set(0, rnd(0, 6.28), 0); p.scale.setScalar(s);
+  }, false));
+  detail[0].onBeforeRender = () => { wind.value = performance.now() * 0.0015; };
+}
+
+// 23. Main Single-Pass 60 FPS Animation Loop
 const camTargetVec = new THREE.Vector3();
-let radarFrameSkip = 0;
+let frameCounter = 0;
 let lastFrameTime = performance.now();
 let fpsFrames = 0;
 let fpsLastCheck = performance.now();
+let lastHintText = "";
 
 function animate(now) {
   requestAnimationFrame(animate);
@@ -2834,11 +3350,12 @@ function animate(now) {
 
   const dt = Math.min(rawElapsedMs / 1000, 0.05);
   lastFrameTime = now;
+  frameCounter++;
 
   fpsFrames++;
   if (now - fpsLastCheck >= 600) {
     const currentFps = Math.round((fpsFrames * 1000) / (now - fpsLastCheck));
-    const fpsEl = document.getElementById("hud-fps-counter");
+    const fpsEl = $("hud-fps-counter");
     if (fpsEl) {
       fpsEl.textContent = currentFps + " FPS";
       fpsEl.style.color = currentFps >= 45 ? "#2ec4b6" : (currentFps >= 28 ? "#ffd27a" : "#e63946");
@@ -2851,14 +3368,55 @@ function animate(now) {
     ceilingFans[i].rotation.y += 6.5 * dt;
   }
 
+  // Smooth Door & Window Animations
+  for (let i = 0; i < animatedDoors.length; i++) {
+    const d = animatedDoors[i];
+    const delta = d.target - d.hinge.rotation.y;
+    d.hinge.rotation.y += delta * Math.min(1, dt * 5.5);
+
+    const a = d.hinge.rotation.y, w = d.width, cx = d.x - d.width / 2, cz = d.z;
+    const ex = cx + Math.cos(a) * w, ez = cz - Math.sin(a) * w;
+    const minX = Math.min(cx, ex), maxX = Math.max(cx, ex), minZ = Math.min(cz, ez), maxZ = Math.max(cz, ez);
+    const pad = d.open ? 0.12 : 0.10;
+    d.collider.minX = minX - pad; d.collider.maxX = maxX + pad;
+    d.collider.minZ = minZ - pad; d.collider.maxZ = maxZ + pad;
+    if (d.open && Math.abs(d.hinge.rotation.y) > 0.65) {
+      d.collider.minX = d.x - d.width / 2 - 0.04;
+      d.collider.maxX = d.x - d.width / 2 + 0.08;
+      d.collider.minZ = d.z - 0.10;
+      d.collider.maxZ = d.z + 0.10;
+    }
+  }
+
+  for (let i = 0; i < windowObjects.length; i++) {
+    const w = windowObjects[i];
+    w.leaves.forEach(({ g, side }) => {
+      const target = w.open ? side * 0.78 : 0;
+      g.rotation.y += (target - g.rotation.y) * Math.min(1, dt * 4);
+    });
+  }
+
+  // Seated Students & Teacher Idle Motion
+  for (let i = 0; i < studentNPCs.length; i++) {
+    const st = studentNPCs[i];
+    const n = st.npc, t = now * 0.001 + st.phase;
+    n.upperBody.position.y = 0.88 + Math.sin(t * 1.35) * 0.018;
+    n.head.rotation.x = Math.sin(t * 0.75) * 0.045;
+  }
+  if (rafeekSirNPC && rafeekSirNPC.teaching) {
+    const t = now * 0.001;
+    rafeekSirNPC.rightArm.rotation.x = -0.45 + Math.sin(t * 1.8) * 0.28;
+    rafeekSirNPC.head.rotation.x = Math.sin(t * 0.8) * 0.035;
+  }
+
   if (gameRunning) {
     elapsedSec += dt;
-    document.getElementById("hud-timer").textContent = formatTime(elapsedSec);
+    $("hud-timer").textContent = formatTime(elapsedSec);
 
     if (speedBoostTimer > 0) {
       speedBoostTimer -= dt;
       if (speedBoostTimer <= 0) {
-        const chip = document.getElementById("chip-chaya");
+        const chip = $("chip-chaya");
         chip.textContent = "കട്ടൻ ചായ ബൂസ്റ്റ്";
         chip.classList.remove("active");
       }
@@ -2866,7 +3424,7 @@ function animate(now) {
     if (cctvDisabledTimer > 0) {
       cctvDisabledTimer -= dt;
       if (cctvDisabledTimer <= 0) {
-        const chip = document.getElementById("chip-cctv");
+        const chip = $("chip-cctv");
         chip.textContent = "CCTV സജീവം";
         chip.classList.remove("active");
       }
@@ -2903,14 +3461,21 @@ function animate(now) {
     playerState.x = nextPos.x;
     playerState.z = nextPos.z;
 
-    // Smooth Stair & Floor Grounding
+    // Floor, Stair & Ceiling Jump Physics
     const floorY = getFloorHeightAt(playerState.x, playerState.z, playerState.y);
+    const ceilY = getCeilingHeightAt(playerState.x, playerState.z, playerState.y);
+    const playerHeadH = playerState.isCrouching ? 1.15 : 1.75;
+
     if (playerState.isGrounded && playerState.vy <= 0 && Math.abs(floorY - playerState.y) < 0.85) {
       playerState.y = floorY;
       playerState.vy = 0;
     } else {
       playerState.vy -= 18.5 * dt;
       playerState.y += playerState.vy * dt;
+      if (playerState.y + playerHeadH > ceilY) {
+        playerState.y = ceilY - playerHeadH;
+        if (playerState.vy > 0) playerState.vy = 0;
+      }
       if (playerState.y <= floorY) {
         playerState.y = floorY;
         playerState.vy = 0;
@@ -2924,19 +3489,48 @@ function animate(now) {
       triggerInteraction();
     }
 
+    // Throttled Proximity Prompt Update
+    if (frameCounter % 6 === 0) {
+      const item = nearestInteractable();
+      const doorBtn = $("tbtn-door");
+      if (item) {
+        const icon = item.kind === "door" ? "🚪 " : (item.kind === "window" ? "🪟 " : "💡 ");
+        const actionMl = item.kind === "door" ? "തുറക്കുക / അടയ്ക്കുക" : (item.kind === "window" ? "ജനൽ തുറക്കുക / അടയ്ക്കുക" : "ലൈറ്റ് ഓൺ / ഓഫ്");
+        const nextText = icon + actionMl + " (" + item.label + ")";
+        if (lastHintText !== nextText) {
+          lastHintText = nextText;
+          interactHint.textContent = nextText;
+          interactHint.style.display = "block";
+          if (doorBtn) {
+            doorBtn.style.background = "linear-gradient(135deg,#2ec4b6,#1b9aaa)";
+            doorBtn.style.color = "#0c0906";
+            doorBtn.textContent = item.kind === "door" ? "🚪 തുറക്കുക" : (item.kind === "window" ? "🪟 ജനൽ" : "💡 സ്വിച്ച്");
+          }
+        }
+      } else if (lastHintText !== "") {
+        lastHintText = "";
+        interactHint.style.display = "none";
+        if (doorBtn) {
+          doorBtn.style.background = "rgba(23, 18, 12, 0.38)";
+          doorBtn.style.color = "#2ec4b6";
+          doorBtn.textContent = "🚪 വാതിൽ";
+        }
+      }
+    }
+
     playerChar.root.position.set(playerState.x, playerState.y, playerState.z);
     if (inputMag > 0.08) {
       playerState.yaw = Math.atan2(playerState.vx, playerState.vz);
     }
     playerChar.root.rotation.y = playerState.yaw;
 
-    // BGMI-Style Human Locomotion Physics (Sprint Lean, Strafe Tilt, Crouch Stance, Airborne Pose)
+    // Human Locomotion Animation
     const speedRatio = Math.min(1.2, Math.hypot(playerState.vx, playerState.vz) / 6.5);
     const inAir = !playerState.isGrounded;
     const targetHipY = playerState.isCrouching ? 0.62 : (inAir ? 0.94 : 0.88 - Math.abs(Math.sin(now * 0.026)) * 0.035 * speedRatio);
     const targetTorsoLean = playerState.isCrouching ? 1.26 : (inAir ? 0.22 : 0.18 * speedRatio);
     const targetHeadPitch = playerState.isCrouching ? -0.94 : -0.10 * speedRatio;
-    const targetRoll = -moveRight * 0.09 * speedRatio; // Subtle BGMI strafe banking
+    const targetRoll = -moveRight * 0.09 * speedRatio;
 
     playerChar.upperBody.position.y += (targetHipY + 0.04 - playerChar.upperBody.position.y) * 0.25;
     playerChar.upperBody.rotation.x += (targetTorsoLean - playerChar.upperBody.rotation.x) * 0.25;
@@ -2962,7 +3556,6 @@ function animate(now) {
     if (playerChar.leftLeg.knee) playerChar.leftLeg.knee.rotation.x = crouchKneeAngle + Math.max(0, -swing * 0.75);
     if (playerChar.rightLeg.knee) playerChar.rightLeg.knee.rotation.x = crouchKneeAngle + Math.max(0, swing * 0.75);
 
-    // BGMI Tactical Bent-Elbow Sprint & Crouch Arm Pose
     const armBasePitch = playerState.isCrouching ? -0.82 : (inAir ? -0.65 : -0.25 * speedRatio);
     const elbowBend = playerState.isCrouching ? -0.75 : (speedRatio > 0.1 ? -0.68 : -0.18);
     playerChar.leftArm.rotation.x = armBasePitch - swing * 0.82;
@@ -2970,19 +3563,34 @@ function animate(now) {
     if (playerChar.leftArm.elbow) playerChar.leftArm.elbow.rotation.x = elbowBend;
     if (playerChar.rightArm.elbow) playerChar.rightArm.elbow.rotation.x = elbowBend;
 
-    // Rafeek Sirajudeen Escort Companion Behavior in Chapter 6
+    // Rafeek Sirajudeen Escort Companion Behavior (Routes around West Wing corridor cleanly)
     if (currentChapterIdx >= 11 && currentChapterIdx <= 13 && rafeekSirNPC) {
-      const destX = -24.5, destZ = 16.5;
-      const rdx = destX - rafeekSirNPC.root.position.x;
-      const rdz = destZ - rafeekSirNPC.root.position.z;
+      const rx = rafeekSirNPC.root.position.x;
+      const rz = rafeekSirNPC.root.position.z;
+      let destX = -25.5, destZ = 15.5;
+      if (rz < -15.2 && rx > -18.0) {
+        destX = -18.5; destZ = -15.0;
+      } else if (rx > -23.5 && rz < 7.5) {
+        destX = -25.5; destZ = 8.2;
+      }
+      const rdx = destX - rx;
+      const rdz = destZ - rz;
       const rdist = Math.hypot(rdx, rdz);
       if (rdist > 0.6) {
+        rafeekSirNPC.teaching = false;
         rafeekSirNPC.root.position.x += (rdx / rdist) * 4.6 * dt;
         rafeekSirNPC.root.position.z += (rdz / rdist) * 4.6 * dt;
+        rafeekSirNPC.root.position.y = getFloorHeightAt(rafeekSirNPC.root.position.x, rafeekSirNPC.root.position.z, rafeekSirNPC.root.position.y);
         rafeekSirNPC.root.rotation.y = Math.atan2(rdx, rdz);
         const rSwing = Math.sin(now * 0.012) * 0.5;
         rafeekSirNPC.leftLeg.rotation.x = rSwing;
         rafeekSirNPC.rightLeg.rotation.x = -rSwing;
+        if (Math.hypot(rafeekSirNPC.root.position.x + 25.5, rafeekSirNPC.root.position.z - 10.0) < 2.2 && labEntranceDoor && !labEntranceDoor.open) {
+          labEntranceDoor.open = true;
+          labEntranceDoor.target = labEntranceDoor.openAngle;
+        }
+      } else {
+        rafeekSirNPC.teaching = true;
       }
     }
 
@@ -3018,7 +3626,7 @@ function animate(now) {
         const pDist = Math.hypot(toPlayerX, toPlayerZ);
         const effectiveRange = playerState.isCrouching ? f.range * 0.52 : f.range;
 
-        if (pDist < effectiveRange) {
+        if (pDist < effectiveRange && pDist > 0.01) {
           const forwardX = Math.sin(f.root.rotation.y);
           const forwardZ = Math.cos(f.root.rotation.y);
           const dot = (toPlayerX / pDist) * forwardX + (toPlayerZ / pDist) * forwardZ;
@@ -3036,20 +3644,22 @@ function animate(now) {
         penaltyCount++;
         elapsedSec += 8.0;
         sfx.playAlert();
-        const timerEl = document.getElementById("hud-timer");
+        const timerEl = $("hud-timer");
         timerEl.classList.add("timer-penalty");
         setTimeout(() => timerEl.classList.remove("timer-penalty"), 450);
         showDialogue("പിടിക്കപ്പെട്ടു!", "+8 സെക്കൻഡ് പെനാൽറ്റി! അധ്യാപകർ കാണാതിരിക്കാൻ കുനിഞ്ഞു നടക്കുകയോ കൂട്ടുകാരുടെ സഹായം തേടുകയോ ചെയ്യുക.");
-        playerState.z += 3.5;
+        const safePush = resolveHorizontalCollisions(playerState.x, playerState.z + 3.5, playerState.y);
+        playerState.x = safePush.x;
+        playerState.z = safePush.z;
       }
     } else {
       stealthAlert = Math.max(0, stealthAlert - 42 * dt);
     }
 
-    const stealthFill = document.getElementById("stealth-fill");
+    const stealthFill = $("stealth-fill");
     stealthFill.style.width = `${Math.round(stealthAlert)}%`;
     stealthFill.style.background = stealthAlert > 65 ? "#e63946" : (stealthAlert > 30 ? "#e0a030" : "#2ec4b6");
-    document.getElementById("stealth-pct").textContent = `${Math.round(stealthAlert)}%`;
+    $("stealth-pct").textContent = `${Math.round(stealthAlert)}%`;
 
     ghostSampleAccum += dt;
     if (ghostSampleAccum >= 0.25) {
@@ -3077,22 +3687,23 @@ function animate(now) {
     }
 
     if (missionBeacon) missionBeacon.rotation.y += 1.8 * dt;
-
-    if (++radarFrameSkip % 4 === 0) drawRadar();
+    if (frameCounter % 4 === 0) drawRadar();
+  } else {
+    interactHint.style.display = "none";
   }
 
+  // Camera Update
   if (playerState.firstPerson) {
     camera.position.set(playerState.x, playerState.y + (playerState.isCrouching ? 1.15 : 1.62), playerState.z);
     const lookX = playerState.x - Math.sin(playerState.camYaw) * 10;
     const lookZ = playerState.z - Math.cos(playerState.camYaw) * 10;
     camera.lookAt(lookX, camera.position.y - Math.tan(playerState.camPitch) * 6, lookZ);
   } else {
-    // BGMI Over-the-Shoulder TPS Camera with Smooth Sprint Bob
     const isMoving = gameRunning && (Math.hypot(playerState.vx, playerState.vz) > 0.6);
     const camBobY = isMoving ? Math.sin(now * 0.026) * 0.045 : 0;
     const camDist = playerState.isCrouching ? 4.8 : 5.4;
     const camHeight = (playerState.isCrouching ? 1.85 : 2.35) + playerState.camPitch * 3.8 + camBobY;
-    const shoulderOffset = 0.55; // Slight right-shoulder BGMI tactical framing
+    const shoulderOffset = 0.55;
     const rightX = Math.cos(playerState.camYaw) * shoulderOffset;
     const rightZ = -Math.sin(playerState.camYaw) * shoulderOffset;
 
@@ -3107,7 +3718,6 @@ function animate(now) {
     const safeCam = resolveCameraCollision(pivotX, pivotY, pivotZ, rawCamX, rawCamY, rawCamZ);
     camTargetVec.set(safeCam.x, safeCam.y, safeCam.z);
 
-    // Smooth anti-jitter camera damping so walls never cause sudden position/FOV flicker
     const curToDesired = camera.position.distanceTo(camTargetVec);
     const lerpSpeed = curToDesired > 2.2 ? 0.36 : 0.20;
     camera.position.lerp(camTargetVec, Math.min(1, lerpSpeed * (dt * 60)));
@@ -3117,12 +3727,17 @@ function animate(now) {
   renderer.render(scene, camera);
 }
 
-// 19. Start & Reset Mission Handlers
+// 24. Start & Reset Mission Handlers
 function startMission() {
   sfx.init();
-  document.getElementById("start-screen").classList.add("hidden");
-  document.getElementById("gameover-screen").classList.add("hidden");
-  document.getElementById("hud-layer").classList.remove("hidden");
+  chooseSeason(season);
+
+  $("start-screen").classList.add("hidden");
+  $("gameover-screen").classList.add("hidden");
+  $("hud-layer").classList.remove("hidden");
+
+  subtitlesDismissed = false;
+  $("subtitle-reopen").classList.remove("visible");
 
   currentChapterIdx = 0;
   elapsedSec = 0;
@@ -3134,28 +3749,49 @@ function startMission() {
   gadgets.squad = 2;
   gadgets.phone = 1;
   gadgets.buzzer = 2;
-  document.getElementById("count-squad").textContent = "2";
-  document.getElementById("count-phone").textContent = "1";
-  document.getElementById("count-buzzer").textContent = "2";
+  $("count-squad").textContent = "2";
+  $("count-phone").textContent = "1";
+  $("count-buzzer").textContent = "2";
 
   playerState.x = 0;
   playerState.y = 0;
   playerState.z = 14;
   playerState.vx = 0;
+  playerState.vy = 0;
   playerState.vz = 0;
   playerState.camYaw = Math.PI;
   playerState.isCrouching = false;
+  playerState.isGrounded = true;
 
-  if (rafeekSirNPC) rafeekSirNPC.root.position.set(-2, 0, -21.5);
+  // Reset all Doors, Windows & Room Lights
+  animatedDoors.forEach((d) => { d.open = false; d.target = 0; d.hinge.rotation.y = 0; });
+  windowObjects.forEach((w) => { w.open = false; w.leaves.forEach(({ g }) => g.rotation.y = 0); });
+  roomLights.forEach((set) => {
+    set.on = true;
+    set.lights.forEach((l) => l.visible = true);
+    set.tubes.forEach((t) => t.material = archMat.tubeOn);
+    set.rockers.forEach((r) => r.rotation.x = -0.22);
+  });
 
+  if (rafeekSirNPC) {
+    rafeekSirNPC.root.position.set(-2.0, 0.3, -20.5);
+    rafeekSirNPC.root.rotation.y = 0;
+    rafeekSirNPC.teaching = true;
+  }
+
+  CAST.forEach(([name, from]) => { if (cast[name]) cast[name].root.visible = season >= from; });
+  facultyNPCs.forEach((f) => { f.speed = f.baseSpeed * (1 + (season - 1) * 0.08); f.distractedTimer = 0; });
+  if (ghostChar) ghostChar.root.visible = (season === 1 && topGhostFrames.length > 0);
+
+  applyMood();
   setChapter(0);
   gameRunning = true;
   updateTouchVisibility();
   showDialogue(getDisplayName(), "സമയം കളയാനില്ല! ഓറഞ്ച് പോർട്ടിക്കോയ്ക്ക് അടുത്ത് അബിനും ബിബിൻ രാജും കാത്തുനിൽക്കുന്നുണ്ട്, വേഗം അങ്ങോട്ട് ചെല്ലാം.");
 }
 
-document.getElementById("btn-start-mission").addEventListener("click", startMission);
-document.getElementById("btn-play-again").addEventListener("click", startMission);
+$("btn-start-mission").addEventListener("click", startMission);
+$("btn-play-again").addEventListener("click", startMission);
 
 window.addEventListener("resize", () => {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -3163,17 +3799,18 @@ window.addEventListener("resize", () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-// 20. RAM Pre-Caching Boot Sequence
+// 25. RAM Pre-Caching Boot Sequence
 function bootEngine() {
-  const fill = document.getElementById("loader-fill");
-  const pct = document.getElementById("loader-pct");
-  const status = document.getElementById("loader-status");
+  const fill = $("loader-fill");
+  const pct = $("loader-pct");
+  const status = $("loader-status");
 
   const steps = [
     { p: 25, text: "കോളേജ് കെട്ടിടങ്ങളും PBR ടെക്സ്ചറുകളും നിർമ്മിക്കുന്നു...", fn: buildCampusWorld },
     { p: 55, text: "3D കഥാപാത്രങ്ങളെ തയ്യാറാക്കുന്നു...", fn: initCharactersAndNPCs },
     { p: 80, text: "മഴയും ഫിസിക്സ് എഞ്ചിനും ലോഡ് ചെയ്യുന്നു...", fn: initRainSystem },
     { p: 100, text: "60 FPS ഗ്രാഫിക്സ് റാമിൽ സജ്ജമാക്കുന്നു...", fn: () => {
+      chooseSeason(1);
       applyGraphicsSettings();
       renderer.compile(scene, camera);
       renderer.shadowMap.needsUpdate = true;
@@ -3189,771 +3826,26 @@ function bootEngine() {
       status.textContent = s.text;
       s.fn();
       stepIdx++;
-      setTimeout(runNextStep, 320);
+      setTimeout(runNextStep, 280);
     } else {
       assetsReady = true;
       fetchLeaderboardInit();
       setTimeout(() => {
-        document.getElementById("preloader-screen").classList.add("hidden");
+        $("preloader-screen").classList.add("hidden");
         if (evaluateAuthLock()) {
-          document.getElementById("start-screen").classList.remove("hidden");
+          $("start-screen").classList.remove("hidden");
           speakMalayalam("ഗവൺമെന്റ് പോളിടെക്നിക് കോളേജ് പുനലൂരിലേക്ക് സ്വാഗതം. കളി തുടങ്ങാം ബട്ടൺ അമർത്തുക.");
         }
         requestAnimationFrame(animate);
-      }, 220);
+      }, 200);
     }
   }
   runNextStep();
 }
 
-// ===== SEASONS, NEW CAST, LEADERBOARD, VISUALS =====
-const S1 = CHAPTERS, $ = (id) => document.getElementById(id);
-let season = 1, remoteBoard = [], sky = null;
-const cast = {}, KEY = "KLM_GPTC_SEASONS_" + (playerIdentity.userId || "local");
-let times = [];
-const loadTimes = () => { try { times = JSON.parse(localStorage.getItem("KLM_GPTC_SEASONS_" + (playerIdentity.userId || "local"))) || []; } catch (e) {} };
-const total = (t) => t.reduce((a, b) => a + b, 0);
-const CAST = [["Shreyas",2,0x1f6f8b],["Aliyar",3,0x6b4c9a],["Ajayan",3,0x3c6e47],["Haris (K Mon)",4,0xb5452f],["Sabu",5,0x8a6d1d],["Keshu",5,0x2d4f8f]];
-
-// [title, waypoint order (Season 1 spots, 0-15), [speaker, line] x4]
-const SEASONS = {
- 2: ["സീസൺ 2: കാണാതായ കോഡ്", [1,0,3,2, 4,5,6,7, 8,9,3,10, 11,12,13,15], [
-  ["Shreyas","അളിയാ, ഫേംവെയർ ഫയൽ ആരോ ഡിലീറ്റ് ചെയ്തു! മുറ്റത്തെ സൂചനകൾ നോക്കാം."],
-  ["Shreyas","ബാക്കപ്പ് ഒന്നാം നിലയിലാണെന്ന് അബിൻ പറഞ്ഞു."],
-  ["Akshay","പെൻഡ്രൈവിന്റെ ഒരു ഭാഗം ടാങ്കിനടുത്ത് കണ്ടവരുണ്ട്."],
-  ["Shreyas","കോഡ് കിട്ടി! ഇനി ലാബിൽ ഫ്ലാഷ് ചെയ്യാം."]]],
- 3: ["സീസൺ 3: മഴക്കാല ടെക് ഫെസ്റ്റ്", [3,4,9,8, 5,6,7,2, 0,1,12,11, 10,13,14,15], [
-  ["Aliyar","ടെക് ഫെസ്റ്റ് ഇന്നാണ്, മഴയിൽ നമ്മുടെ സ്റ്റാളിലെ പാർട്സ് ചിതറി!"],
-  ["Ajayan","ബാക്കി പാർട്സ് മുകളിലെ ബാൽക്കണി വഴിയിലാണ്."],
-  ["Aliyar","പോർട്ടിക്കോ വഴി ലാബ് ഭാഗത്തേക്ക് നീങ്ങാം."],
-  ["Ajayan","എല്ലാം കിട്ടി! റോബോട്ട് ഓൺ ചെയ്യാം."]]],
- 4: ["സീസൺ 4: K Mon ഓപ്പറേഷൻ", [2,1,12,11, 9,8,5,6, 7,3,4,0, 10,12,13,15], [
-  ["Haris (K Mon)","K Mon എത്തി മക്കളേ! നമ്മുടെ ഡ്രോൺ സ്റ്റാഫ് റൂമിൽ പോകും മുൻപ് ഭാഗങ്ങൾ എടുക്കണം."],
-  ["Haris (K Mon)","ശബ്ദമില്ലാതെ ടാങ്ക് വഴി മുകളിലേക്ക്."],
-  ["Muhammed Ishaque","ചായ കുടിച്ചിട്ട് മുറ്റത്തെ ബാറ്ററി നോക്ക്."],
-  ["Haris (K Mon)","ഡ്രോൺ റെഡി! ലാബിൽ ടെസ്റ്റ് ഫ്ലൈറ്റ്."]]],
- 5: ["സീസൺ 5: അവസാന പ്രദർശനം", [0,2,4,9, 5,7,8,3, 1,6,10,12, 11,13,14,15], [
-  ["Sabu","അവസാന വർഷ എക്സിബിഷൻ! പവർ ബോർഡിന്റെ ഭാഗങ്ങൾ ക്യാമ്പസിൽ പലയിടത്താണ്."],
-  ["Keshu","ഞാൻ മുകളിൽ സിഗ്നൽ കണ്ടു, വാ!"],
-  ["Sabu","മഴ വരുന്നു, വേഗം ലാബ് ഭാഗത്തേക്ക്."],
-  ["Keshu","നമ്മൾ ഒരുമിച്ച് ജയിച്ചു! അവസാന സ്വിച്ച് ഓൺ ചെയ്യൂ."]]]
-};
-const QUIZ = { 2:["ESP32-ലേക്ക് കോഡ് ഫ്ലാഷ് ചെയ്യാൻ അമർത്തുന്ന ബട്ടൺ?",["BOOT","VOL+","CAPS"]],
- 3:["നനഞ്ഞ സർക്യൂട്ട് കണ്ടാൽ ആദ്യം?",["പവർ ഓഫ് ചെയ്യുക","വെള്ളം ഒഴിക്കുക","വോൾട്ടേജ് കൂട്ടുക"]],
- 4:["ഡ്രോൺ മോട്ടോർ വേഗം നിയന്ത്രിക്കുന്നത്?",["PWM","HDMI","ഫ്യൂസ്"]],
- 5:["LED-ക്കൊപ്പം സീരീസിൽ വേണ്ടത്?",["റെസിസ്റ്റർ","സ്പീക്കർ","ആന്റിന"]] };
-
-function buildSeason(n) {
-  if (n === 1) return S1;
-  const [title, route, beats] = SEASONS[n];
-  return route.map((w, i) => {
-    const [speaker, line] = beats[i >> 2], t = S1[w].target, meet = i % 4 === 0;
-    return { target: t, speaker, dialogue: meet ? line : `സൂചന ${i + 1}/16 കിട്ടി. അടുത്ത മഞ്ഞ ബീക്കണിലേക്ക് പോകൂ.`,
-      title: `${title} &bull; ഘട്ടം ${i + 1} / 16`,
-      objective: `${meet ? speaker + "-നെ കാണുക" : "അടുത്ത സൂചന എടുക്കുക"} (x: ${t.x}, z: ${t.z}${t.y ? ", ഒന്നാം നില" : ""})` };
-  });
-}
-function placeCast(idx) {
-  if (season === 1) return;
-  const ch = CHAPTERS[idx - (idx % 4)], npc = cast[ch.speaker];
-  if (npc) npc.root.position.set(ch.target.x + 1.2, ch.target.y, ch.target.z);
-}
-function seasonQuiz() {
-  gameRunning = false;
-  const [q, opts] = QUIZ[season], box = $("quiz-options-container");
-  $("mentor-modal-desc").textContent = q; box.innerHTML = ""; speakMalayalam(q);
-  opts.map((text, i) => ({ text, ok: i === 0 })).sort(() => Math.random() - 0.5).forEach((o) => {
-    const b = document.createElement("button");
-    b.className = "quiz-option"; b.textContent = o.text;
-    b.onclick = () => {
-      $("mentor-modal").classList.add("hidden"); gameRunning = true;
-      elapsedSec = o.ok ? Math.max(0, elapsedSec - 10) : elapsedSec + 5;
-      o.ok ? sfx.playWin() : sfx.playAlert();
-      showDialogue("Rafeek Sirajudeen", o.ok ? "ശരിയാണ്! -10 സെക്കൻഡ്." : "തെറ്റി! +5 സെക്കൻഡ്.");
-      setChapter(currentChapterIdx + 1);
-    };
-    box.appendChild(b);
-  });
-  $("mentor-modal").classList.remove("hidden");
-}
-function recordSeason(t) {
-  loadTimes();
-  times[season - 1] = times[season - 1] ? Math.min(times[season - 1], t) : t;
-  try { localStorage.setItem("KLM_GPTC_SEASONS_" + (playerIdentity.userId || "local"), JSON.stringify(times)); } catch (e) {}
-  $("end-title").textContent = `സീസൺ ${season} പൂർത്തിയായി! ${"★".repeat(times.length)}`;
-  $("sync-status").style.color = "";
-  $("btn-next-season").classList.toggle("hidden", season === 5);
-  $("end-total").textContent = `സീസൺ സമയം ${formatTime(t)} | ആകെ ${formatTime(total(times))}`;
-  return { stars: times.length, seasonTimes: times, totalTimeSec: Number(total(times).toFixed(2)) };
-}
-function showBoard() {
-  loadTimes();
-  const rows = remoteBoard.filter((r) => Array.isArray(r.seasonTimes) && r.userId !== playerIdentity.userId)
-    .map((r) => ({ n: r.ign || r.name, t: r.seasonTimes }));
-  rows.push({ n: getDisplayName(), t: times });
-  rows.sort((a, b) => b.t.length - a.t.length || total(a.t) - total(b.t));
-  const list = $("board-list"); list.innerHTML = "";
-  rows.forEach((r, i) => {
-    const d = document.createElement("div");
-    d.textContent = `${i + 1}. ${r.n} ${"★".repeat(r.t.length)} — ആകെ ${r.t.length ? formatTime(total(r.t)) : "--"}`;
-    d.style.cssText = "font-size:16px;margin:6px 0;color:var(--gold-bright)";
-    list.appendChild(d);
-  });
-  times.forEach((t, i) => { const d = document.createElement("div"); d.textContent = `സീസൺ ${i + 1}: ${formatTime(t)}`; list.appendChild(d); });
-  $("board-screen").classList.remove("hidden");
-}
-function chooseSeason(n) {
-  loadTimes();
-  if (n > times.length + 1) return;
-  season = n; CHAPTERS = buildSeason(n);
-  $("season-row").querySelectorAll("button").forEach((b, i) => {
-    b.classList.toggle("active", i + 1 === n); b.disabled = i > times.length; b.style.opacity = b.disabled ? 0.35 : 1;
-  });
-}
-
-document.body.insertAdjacentHTML("beforeend", `<div id="board-screen" class="overlay-screen hidden" style="z-index:600;overflow:auto"><div class="game-title">ലീഡർബോർഡ്</div><div id="board-list"></div><button id="board-close" class="btn-gold">അടയ്ക്കുക</button></div>`);
-$("btn-start-mission").parentElement.insertAdjacentHTML("beforebegin", `<div id="season-row" style="display:flex;gap:6px;justify-content:center;margin:6px">${[1,2,3,4,5].map((n) => `<button class="btn-outline">S${n}</button>`).join("")}</div>`);
-$("btn-start-mission").parentElement.insertAdjacentHTML("beforeend", `<button class="btn-outline board-open">🏆 ലീഡർബോർഡ്</button>`);
-$("btn-play-again").insertAdjacentHTML("beforebegin", `<div id="end-total" style="margin-bottom:8px"></div><button id="btn-next-season" class="btn-gold">അടുത്ത സീസൺ</button> <button class="btn-outline board-open">🏆</button> `);
-$("season-row").querySelectorAll("button").forEach((b, i) => b.onclick = () => chooseSeason(i + 1));
-document.querySelectorAll(".board-open").forEach((b) => b.onclick = showBoard);
-$("board-close").onclick = () => $("board-screen").classList.add("hidden");
-$("btn-next-season").onclick = () => { chooseSeason(season + 1); startMission(); };
-
-const baseStart = startMission;
-$("btn-start-mission").removeEventListener("click", startMission);
-$("btn-play-again").removeEventListener("click", startMission);
-startMission = function () {
-  chooseSeason(season);
-  baseStart();
-  CAST.forEach(([name, from]) => cast[name].root.visible = season >= from);
-  facultyNPCs.forEach((f) => { f.baseSpeed = f.baseSpeed || f.speed; f.speed = f.baseSpeed * (1 + (season - 1) * 0.08); });
-  ghostChar.root.visible = season === 1 && topGhostFrames.length > 0;
-  applyMood();
-};
-$("btn-start-mission").addEventListener("click", startMission);
-$("btn-play-again").addEventListener("click", startMission);
-
-const baseInit = initCharactersAndNPCs;
-initCharactersAndNPCs = function () {
-  baseInit();
-  CAST.forEach(([name, , color], i) => {
-    cast[name] = createHumanCharacter({ shirtColor: color, pantColor: 0x1a1e24, label: name, hasBackpack: true });
-    cast[name].root.position.set(-7 + i * 2.8, 0, -3);
-    cast[name].root.visible = false;
-  });
-};
-
-// Sky, filmic light and sharper textures; building geometry is untouched
-const MOODS = [[0x3f78b8,0xf2d7ae,0xffe2b0,1.35],[0x35558f,0xffb27a,0xffb066,1.45],[0x4a5866,0xaab4bc,0xcfd8e6,0.8],[0x2b2a55,0xe0786a,0xff9466,1.2],[0x0b1630,0x49618c,0x9db8ff,0.85]];
-function applyMood() {
-  const [top, low, sun, power] = MOODS[season - 1];
-  if (!sky) {
-    camera.near = 0.55; camera.far = 420; camera.updateProjectionMatrix();
-    sky = new THREE.Mesh(new THREE.SphereGeometry(350, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false,
-      uniforms: { top: { value: new THREE.Color() }, low: { value: new THREE.Color() } },
-      vertexShader: "varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-      fragmentShader: "uniform vec3 top,low;varying vec3 p;void main(){gl_FragColor=vec4(mix(low,top,pow(max(normalize(p).y,0.),.6)),1.);}" }));
-    scene.add(sky);
-  }
-  sky.material.uniforms.top.value.set(top); sky.material.uniforms.low.value.set(low);
-  scene.fog.color.set(low); sunLight.color.set(sun); sunLight.intensity = power; hemiLight.intensity = 0.7;
-  renderer.shadowMap.needsUpdate = true;
-}
-const baseGfx = applyGraphicsSettings;
-applyGraphicsSettings = function () {
-  baseGfx();
-  const high = !/smooth/.test(gfxSettings.quality);
-  renderer.toneMapping = high ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
-  renderer.shadowMap.type = high ? THREE.PCFSoftShadowMap : THREE.BasicShadowMap;
-  sunLight.shadow.bias = -0.0005;
-  scene.traverse((o) => {
-    if (!o.material) return;
-    if (o.material.map) o.material.map.anisotropy = high ? renderer.capabilities.getMaxAnisotropy() : 1;
-  });
-  applyMood();
-};
-chooseSeason(1);
-window.addEventListener("message", () => { if (!gameRunning) chooseSeason(season); });
-$("start-screen").style.cssText += "overflow-y:auto;justify-content:safe center";
-
-
-/* ===== HD graphics layer (visual only) ===== */
-const wind = { value: 0 }, detail = [];
-const rnd = (a, b) => a + Math.random() * (b - a);
-function canvasTex(size, draw, repeat = 1) {
-  const c = document.createElement("canvas"); c.width = c.height = size;
-  draw(c.getContext("2d"), size);
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat, repeat);
-  t.encoding = THREE.sRGBEncoding; return t;
-}
-function leafShape(g, x, y, len, ang, color) {
-  g.save(); g.translate(x, y); g.rotate(ang); g.fillStyle = color;
-  g.beginPath(); g.moveTo(-len, 0); g.quadraticCurveTo(0, -len * .65, len, 0); g.quadraticCurveTo(0, len * .65, -len, 0); g.fill();
-  g.strokeStyle = "rgba(220,240,160,.35)"; g.beginPath(); g.moveTo(-len, 0); g.lineTo(len, 0); g.stroke(); g.restore();
-}
-function foliageMesh(tex, w, h, count, place, shadows) {
-  const geo = new THREE.PlaneGeometry(w, h); geo.translate(0, h / 2, 0);
-  const n = geo.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0);
-  const mat = new THREE.MeshStandardMaterial({ map: tex, alphaTest: .45, side: THREE.DoubleSide, roughness: .75 });
-  mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uT = wind;
-    sh.vertexShader = "uniform float uT;\n" + sh.vertexShader.replace("#include <begin_vertex>",
-      "#include <begin_vertex>\ntransformed.x += sin(uT + instanceMatrix[3].x + instanceMatrix[3].z) * .07 * uv.y;");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <normal_fragment_begin>",
-      "#include <normal_fragment_begin>\nnormal = normalize(vNormal);");
-  };
-  const m = new THREE.InstancedMesh(geo, mat, count), o = new THREE.Object3D(), c = new THREE.Color();
-  for (let i = 0; i < count; i++) {
-    place(o, i); o.updateMatrix(); m.setMatrixAt(i, o.matrix);
-    m.setColorAt(i, c.setHSL(rnd(.18, .32), rnd(.1, .4), rnd(.6, .95)));
-  }
-  m.frustumCulled = false; m.receiveShadow = true; m.castShadow = shadows;
-  if (shadows) m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: .45 });
-  scene.add(m); return m;
-}
-function openGround(x, z) {
-  const ax = Math.abs(x);
-  return !((z < -13 && ax < 30) || (ax > 20 && ax < 31 && z > -15 && z < 25) ||
-    (ax < 3 && z > -8 && z < 40) || (ax < 22.5 && z > 6 && z < 10));
-}
-function buildFoliage(bark) {
-  const cluster = canvasTex(256, (g) => {
-    for (let i = 0; i < 90; i++) {
-      const a = rnd(0, 6.28), r = Math.sqrt(Math.random()) * 100;
-      leafShape(g, 128 + Math.cos(a) * r, 128 + Math.sin(a) * r, rnd(14, 26), rnd(0, 6.28), `hsl(${rnd(85,125)},${rnd(45,65)}%,${rnd(20,42)}%)`);
-    }
-  });
-  const blades = canvasTex(128, (g) => {
-    for (let i = 0; i < 28; i++) {
-      const x = rnd(30, 98);
-      g.fillStyle = `hsl(${rnd(75,110)},50%,${rnd(24,46)}%)`;
-      g.beginPath(); g.moveTo(x - 3, 128); g.quadraticCurveTo(x, 70, x + rnd(-28, 28), rnd(10, 70)); g.lineTo(x + 3, 128); g.fill();
-    }
-  });
-  const frond = canvasTex(256, (g) => {
-    for (let y = 8; y < 250; y += 9) for (const s of [-1, 1])
-      leafShape(g, 128 + s * 50 * Math.sin(y / 256 * 3), y, 58 * Math.sin(y / 270 * 3) + 6, s * .55, `hsl(${rnd(80,115)},55%,${rnd(22,38)}%)`);
-    g.fillStyle = "#7a7a32"; g.fillRect(125, 0, 6, 256);
-  });
-  const trees = [[-12, 6], [12, 8], [-14, 24], [13, 25], [-38, 12], [38, -8], [38, 18]];
-  const all = trees.slice();
-  for (let x = -62; x <= 62; x += 11) all.push([x + rnd(-3, 3), 52 + rnd(0, 6)], [x + rnd(-3, 3), -55 - rnd(0, 6)]);
-  const limb = new THREE.CylinderGeometry(.5, 1, 1, 9); limb.translate(0, .5, 0);
-  const wood = new THREE.InstancedMesh(limb, bark, all.length * 6), o = new THREE.Object3D(), up = new THREE.Vector3(0, 1, 0);
-  let k = 0;
-  all.forEach(([x, z]) => {
-    o.position.set(x, 0, z); o.quaternion.identity(); o.scale.set(.42, 4.2, .42); o.updateMatrix(); wood.setMatrixAt(k++, o.matrix);
-    for (let b = 0; b < 5; b++) {
-      const a = b * 1.26 + rnd(-.3, .3);
-      o.position.set(x, rnd(2.6, 3.8), z);
-      o.quaternion.setFromUnitVectors(up, new THREE.Vector3(Math.cos(a), rnd(.6, 1.1), Math.sin(a)).normalize());
-      o.scale.set(.17, rnd(1.9, 2.8), .17); o.updateMatrix(); wood.setMatrixAt(k++, o.matrix);
-    }
-  });
-  wood.castShadow = wood.receiveShadow = true; wood.frustumCulled = false; scene.add(wood);
-  trees.forEach(([x, z]) => addBoxCollider(x, 1.9, z, 0.9, 3.8, 0.9));
-  const crown = (list, n, size) => foliageMesh(cluster, size, size, list.length * n, (p, i) => {
-    const [x, z] = list[(i / n) | 0], a = rnd(0, 6.28), v = rnd(-1, 1), r = Math.cbrt(Math.random()), h = Math.sqrt(1 - v * v) * r;
-    p.position.set(x + Math.cos(a) * h * 3.1, 4.6 + v * r * 1.9, z + Math.sin(a) * h * 3.1);
-    p.rotation.set(rnd(-.7, .7), rnd(0, 6.28), rnd(-.5, .5));
-  }, true);
-  crown(trees, 300, 1.15);
-  crown(all.slice(7), 90, 2);
-  // Coconut palms outside the walls
-  const palms = []; for (let z = -44; z <= 44; z += 8) palms.push([-59 - rnd(0, 5), z], [59 + rnd(0, 5), z + rnd(-3, 3)]);
-  const stems = new THREE.InstancedMesh(limb, bark, palms.length);
-  palms.forEach(([x, z], i) => { o.position.set(x, 0, z); o.quaternion.identity(); o.scale.set(.36, 9, .36); o.updateMatrix(); stems.setMatrixAt(i, o.matrix); });
-  stems.frustumCulled = false; scene.add(stems);
-  foliageMesh(frond, 1.7, 4.6, palms.length * 9, (p, i) => {
-    const [x, z] = palms[(i / 9) | 0];
-    p.position.set(x, 8.9, z); p.rotation.order = "YXZ"; p.rotation.set(rnd(.85, 1.9), (i % 9) * .7, 0);
-  }, true);
-  const bushes = [[-3.4, 2], [3.4, 2], [-3.4, 14], [3.4, 14], [-3.4, 26], [3.4, 26], [-19.5, -13], [15.5, -13], [-19.5, 11], [19.5, 11]];
-  foliageMesh(cluster, .8, .8, bushes.length * 60, (p, i) => {
-    const [x, z] = bushes[(i / 60) | 0];
-    p.position.set(x + rnd(-.65, .65), rnd(-.1, .6), z + rnd(-.65, .65)); p.rotation.set(rnd(-.6, .6), rnd(0, 6.28), 0);
-  }, true);
-  // Grass tufts and fallen leaves
-  const spot = () => { let x, z; do { x = rnd(-53, 53); z = rnd(-46, 44); } while (!openGround(x, z)); return [x, z]; };
-  detail.push(foliageMesh(blades, .6, .42, 7000, (p) => {
-    const [x, z] = spot(), s = rnd(.5, 1.25); p.position.set(x, 0, z); p.rotation.set(0, rnd(0, 6.28), 0); p.scale.setScalar(s);
-  }, false));
-  const dry = canvasTex(64, (g) => leafShape(g, 32, 32, 28, .4, "#b9822f"));
-  detail.push(foliageMesh(dry, .22, .22, 1400, (p, i) => {
-    let x, z;
-    if (i % 2) [x, z] = spot(); else { const t = trees[i % 7]; x = t[0] + rnd(-3.5, 3.5); z = t[1] + rnd(-3.5, 3.5); }
-    p.position.set(x, .045, z); p.rotation.set(-Math.PI / 2, 0, rnd(0, 6.28));
-  }, false));
-  detail[0].onBeforeRender = () => { wind.value = performance.now() * .0015; };
-}
-// High-resolution ground, picked up by the existing texture cache
-const speckle = (g, s, n, col, a, b) => { for (let i = 0; i < n; i++) { g.fillStyle = col(); g.beginPath(); g.ellipse(rnd(0, s), rnd(0, s), rnd(a, b), rnd(a, b) * .7, rnd(0, 3), 0, 6.3); g.fill(); } };
-TextureCache["laterite"] = canvasTex(1024, (g, s) => {
-  g.fillStyle = "#80533a"; g.fillRect(0, 0, s, s);
-  speckle(g, s, 90, () => `rgba(${rnd(60,110)|0},${rnd(80,115)|0},45,.28)`, 30, 90);
-  speckle(g, s, 14000, () => `hsl(${rnd(14,32)},${rnd(30,50)}%,${rnd(20,50)}%)`, 1, 4);
-  speckle(g, s, 700, () => `hsl(30,12%,${rnd(40,70)}%)`, 2, 7);
-  for (let i = 0; i < 6000; i++) { const x = rnd(0, s), y = rnd(0, s); g.strokeStyle = `hsla(${rnd(70,110)},45%,${rnd(22,42)}%,.8)`; g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd(-6, 6), y - rnd(4, 14)); g.stroke(); }
-}, 28);
-const hdGfx = applyGraphicsSettings;
-applyGraphicsSettings = function () {
-  hdGfx();
-  const q = gfxSettings.quality, high = q === "hd" || q === "hdr";
-  if (q === "hdr") { renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(window.innerWidth, window.innerHeight); }
-  const size = Math.min(q === "hdr" ? 4096 : q === "hd" ? 2048 : 1024, renderer.capabilities.maxTextureSize);
-  if (sunLight.shadow.mapSize.width !== size) {
-    sunLight.shadow.mapSize.set(size, size);
-    if (sunLight.shadow.map) { sunLight.shadow.map.dispose(); sunLight.shadow.map = null; }
-  }
-  sunLight.shadow.normalBias = .03; sunLight.shadow.radius = 2;
-  renderer.shadowMap.autoUpdate = false;
-  renderer.shadowMap.needsUpdate = true;
-  detail.forEach((m) => { m.visible = !/smooth/.test(q); });
-  canvas.style.filter = q === "hdr" ? "saturate(1.14) contrast(1.06)" : "none";
-  if (sky && !sky.userData.hd) {
-    sky.userData.hd = true;
-    sky.material.fragmentShader = `uniform vec3 top,low; varying vec3 p;
-float h(vec2 v){return fract(sin(dot(v,vec2(127.1,311.7)))*43758.5453);}
-float n(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-void main(){vec3 d=normalize(p);float y=max(d.y,0.);vec3 c=mix(low,top,pow(y,.6));
-vec2 v=d.xz/(y+.18)*2.2;float f=.55*n(v)+.28*n(v*2.3)+.17*n(v*5.1);
-c=mix(c,mix(low,vec3(1.),.65),smoothstep(.5,.8,f)*smoothstep(0.,.2,y));
-float s=max(dot(d,normalize(vec3(48.,72.,42.))),0.);c+=vec3(1.,.85,.55)*(pow(s,600.)*1.5+pow(s,12.)*.22);
-gl_FragColor=vec4(c,1.);}`;
-    sky.material.needsUpdate = true;
-  }
-};
-try {
-  if (!localStorage.getItem("KLM_GPTC_GFX")) {
-    gfxSettings.quality = "hdr";
-    gfxSettings.shadows = "on";
-    gfxSettings.fps = 60;
-  }
-} catch (e) {}
-
-/* ===== HDR+ environment pass: visual-only, gameplay/physics untouched ===== */
-// Higher-frequency ground relief for the campus laterite surface.
-const baseBuildAllTexturesHDR = buildAllTextures;
-buildAllTextures = function () {
-  baseBuildAllTexturesHDR();
-  TextureCache["laterite_bump"] = canvasTex(512, (g, s) => {
-    g.fillStyle = "#808080";
-    g.fillRect(0, 0, s, s);
-    for (let i = 0; i < 18000; i++) {
-      const v = Math.floor(rnd(65, 195));
-      g.fillStyle = `rgb(${v},${v},${v})`;
-      const x = rnd(0, s), y = rnd(0, s), r = rnd(.5, 2.8);
-      g.fillRect(x, y, r, r);
-    }
-    for (let i = 0; i < 1800; i++) {
-      g.strokeStyle = `rgba(${rnd(35,225)|0},${rnd(35,225)|0},${rnd(35,225)|0},.35)`;
-      g.lineWidth = rnd(.4, 1.4);
-      const x = rnd(0, s), y = rnd(0, s);
-      g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd(-12, 12), y + rnd(-12, 12)); g.stroke();
-    }
-  }, 28);
-};
-
-// Add small, irregular stones to break up the ground silhouette at close range.
-const baseBuildFoliageHDR = buildFoliage;
-buildFoliage = function (barkMaterial) {
-  baseBuildFoliageHDR(barkMaterial);
-  const pebbleGeo = new THREE.DodecahedronGeometry(0.09, 0);
-  const pebbleMat = new THREE.MeshStandardMaterial({
-    color: 0x8d8068, roughness: 0.96, metalness: 0.0
-  });
-  const pebbleCount = 2600;
-  const pebbles = new THREE.InstancedMesh(pebbleGeo, pebbleMat, pebbleCount);
-  const obj = new THREE.Object3D();
-  const tint = new THREE.Color();
-  for (let i = 0; i < pebbleCount; i++) {
-    let x, z;
-    do { x = rnd(-54, 54); z = rnd(-47, 46); } while (!openGround(x, z));
-    obj.position.set(x, rnd(0.025, 0.075), z);
-    obj.rotation.set(rnd(0, 1), rnd(0, 6.28), rnd(0, 1));
-    const scale = rnd(0.35, 1.35);
-    obj.scale.set(scale * rnd(1.0, 1.8), scale * rnd(0.35, 0.7), scale);
-    obj.updateMatrix();
-    pebbles.setMatrixAt(i, obj.matrix);
-    pebbles.setColorAt(i, tint.setHSL(rnd(0.06, 0.12), rnd(0.08, 0.24), rnd(0.32, 0.58)));
-  }
-  pebbles.castShadow = false;
-  pebbles.receiveShadow = true;
-  pebbles.frustumCulled = false;
-  scene.add(pebbles);
-};
-
-// Final quality tuning is applied after the existing graphics profile.
-const baseApplyHDRPlus = applyGraphicsSettings;
-applyGraphicsSettings = function () {
-  baseApplyHDRPlus();
-  const isHDR = gfxSettings.quality === "hdr";
-  const isHD = gfxSettings.quality === "hd" || isHDR;
-  renderer.shadowMap.type = isHD ? THREE.PCFSoftShadowMap : THREE.BasicShadowMap;
-  renderer.shadowMap.autoUpdate = false;
-  renderer.outputEncoding = THREE.sRGBEncoding;
-  if (isHD) {
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = isHDR ? 1.18 : 1.08;
-    sunLight.shadow.normalBias = 0.025;
-    sunLight.shadow.bias = -0.00018;
-    sunLight.shadow.radius = isHDR ? 3 : 2;
-    const maxAniso = renderer.capabilities.getMaxAnisotropy();
-    scene.traverse((obj) => {
-      const mats = Array.isArray(obj.material) ? obj.material : (obj.material ? [obj.material] : []);
-      mats.forEach((mat) => {
-        if (mat.map) mat.map.anisotropy = maxAniso;
-        if (mat.bumpMap) mat.bumpMap.anisotropy = maxAniso;
-      });
-    });
-    hemiLight.intensity = isHDR ? 0.95 : 0.82;
-    sunLight.intensity = isHDR ? 1.28 : 1.18;
-  }
-  renderer.shadowMap.needsUpdate = true;
-};
-
 const vignette = document.createElement("div");
 vignette.style.cssText = "position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.38))";
 document.body.appendChild(vignette);
-
-
-/* ========================================================================
-   CIRCUIT BREAK architectural & interaction upgrade layer
-   Keeps the original chapter/season/leaderboard systems and game loop.
-   ======================================================================== */
-camera.near = 0.55; camera.far = 420; camera.updateProjectionMatrix();
-sunLight.shadow.bias = -0.00032;
-sunLight.shadow.normalBias = 0.018;
-sunLight.shadow.radius = 2;
-sunLight.shadow.camera.near = 8;
-sunLight.shadow.camera.far = 150;
-sunLight.shadow.camera.updateProjectionMatrix();
-
-const subtitleStyle = document.createElement("style");
-subtitleStyle.textContent = `
-#dialogue-box {
-  bottom: max(82px, env(safe-area-inset-bottom) + 74px) !important;
-  width:min(540px,76vw) !important; padding:7px 12px 8px !important;
-  background:rgba(12,9,6,.50) !important; border:1px solid rgba(255,210,122,.38) !important;
-  border-radius:7px !important; box-shadow:0 5px 18px rgba(0,0,0,.32) !important;
-  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
-}
-#dialogue-box .dialogue-msg {font-size:clamp(11px,1.15vw,13px)!important;line-height:1.35!important;margin-top:2px!important;text-shadow:0 1px 3px #000}
-#dialogue-box .speaker-name {font-size:10px!important;letter-spacing:.5px}
-#dialogue-box .btn-speak-mini {font-size:10px;padding:2px 6px}
-#dialogue-box .subtitle-close {background:transparent;border:0;color:#fff;font-size:19px;line-height:18px;padding:0 3px;cursor:pointer}
-#subtitle-reopen {position:fixed;right:14px;bottom:94px;z-index:190;background:rgba(12,9,6,.55);color:#ffe0a0;border:1px solid rgba(255,210,122,.45);border-radius:18px;padding:7px 11px;font-size:11px;display:none;backdrop-filter:blur(7px);cursor:pointer}
-#subtitle-reopen.visible {display:block}
-.mission-panel {background:rgba(12,9,6,.44)!important;backdrop-filter:blur(5px);padding:5px 8px!important;max-width:245px!important}
-.objective-text {font-size:11px!important}
-`;
-document.head.appendChild(subtitleStyle);
-const subtitleReopen = document.createElement("button");
-subtitleReopen.id = "subtitle-reopen";
-subtitleReopen.type = "button";
-subtitleReopen.textContent = "▤ SUBTITLES";
-document.body.appendChild(subtitleReopen);
-let subtitlesDismissed = false;
-const subtitleClose = document.createElement("button");
-subtitleClose.className = "subtitle-close";
-subtitleClose.type = "button";
-subtitleClose.setAttribute("aria-label","Hide subtitles");
-subtitleClose.textContent = "×";
-document.querySelector("#dialogue-box .dialogue-header").appendChild(subtitleClose);
-subtitleClose.addEventListener("click", () => {
-  subtitlesDismissed = true;
-  $("dialogue-box").classList.add("hidden");
-  subtitleReopen.classList.add("visible");
-});
-subtitleReopen.addEventListener("click", () => {
-  subtitlesDismissed = false;
-  subtitleReopen.classList.remove("visible");
-  $("dialogue-box").classList.remove("hidden");
-  clearTimeout(dialogueTimeout);
-  dialogueTimeout = setTimeout(() => $("dialogue-box").classList.add("hidden"), 5600);
-});
-const originalShowDialogue = showDialogue;
-showDialogue = function(speaker,msg,duration) {
-  if (subtitlesDismissed) return;
-  subtitleReopen.classList.remove("visible");
-  originalShowDialogue(speaker,msg,duration);
-};
-
-/* All new architecture uses cached shared materials and modest geometry counts. */
-const archMat = {
-  wall:new THREE.MeshStandardMaterial({color:0xe8e0d1,roughness:.82}),
-  trim:new THREE.MeshStandardMaterial({color:0x9b7654,roughness:.72}),
-  wood:new THREE.MeshStandardMaterial({color:0x59351a,roughness:.65}),
-  glass:new THREE.MeshPhysicalMaterial({color:0x8ebbd0,roughness:.16,metalness:.08,transparent:true,opacity:.38,side:THREE.DoubleSide}),
-  iron:new THREE.MeshStandardMaterial({color:0x303942,metalness:.72,roughness:.38}),
-  desk:new THREE.MeshStandardMaterial({color:0x80552f,roughness:.72}),
-  blackboard:new THREE.MeshStandardMaterial({color:0x183a2c,roughness:.95}),
-  switch:new THREE.MeshStandardMaterial({color:0xd8d1bf,roughness:.55}),
-  tubeOn:new THREE.MeshStandardMaterial({color:0xfff1c8,emissive:0xffd47a,emissiveIntensity:1.4}),
-  tubeOff:new THREE.MeshStandardMaterial({color:0x8a887f,emissive:0x171717,emissiveIntensity:.05}),
-  metal:new THREE.MeshStandardMaterial({color:0x444d56,metalness:.68,roughness:.36})
-};
-function addArchBox(parent,geo,mat,x,y,z,cast=true,receive=true) {
-  const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.castShadow=cast; m.receiveShadow=receive;
-  m.material=mat; parent.add(m); return m;
-}
-function addRoomLight(parent,x,y,z) {
-  const light=new THREE.PointLight(0xffe5b2,1.5,13,1.7); light.position.set(x,y,z); parent.add(light); return light;
-}
-const roomLights=[], interactables=[], animatedDoors=[], studentNPCs=[];
-function addDoor({x,y,z,width=1.35,height=2.55,axis="z",label="Door",openAngle=-1.35,doorMat=archMat.wood}) {
-  const hinge=new THREE.Group(); hinge.position.set(x-width/2,y-height/2,z); scene.add(hinge);
-  const leaf=addArchBox(hinge,new THREE.BoxGeometry(width,height,.11),doorMat,width/2,height/2,0);
-  addArchBox(leaf,new THREE.BoxGeometry(width*.72,height*.34,.025),archMat.trim,0,-height*.25,.07);
-  const knob=addArchBox(leaf,new THREE.SphereGeometry(.055,10,8),archMat.iron,width*.39,0,.11);
-  const frame=new THREE.Group(); frame.position.set(x,y-height/2,z); scene.add(frame);
-  addArchBox(frame,new THREE.BoxGeometry(width+.16,.12,.22),archMat.trim,0,height,0);
-  addArchBox(frame,new THREE.BoxGeometry(.12,height,.22),archMat.trim,-width/2,height/2,0);
-  addArchBox(frame,new THREE.BoxGeometry(.12,height,.22),archMat.trim,width/2,height/2,0);
-  const col={minX:x-width/2-.05,maxX:x+width/2+.05,minY:y-height/2,maxY:y+height/2,minZ:z-.16,maxZ:z+.16};
-  colliders.push(col);
-  const d={hinge,leaf,collider:col,x,y,z,width,axis,open:false,target:0,openAngle,label};
-  animatedDoors.push(d);
-  interactables.push({x,y:y-height/2+.9,z,kind:"door",label,action:()=>{d.open=!d.open;d.target=d.open?openAngle:0;sfx.tone(d.open?420:260,"triangle",.09,.07);}});
-  return d;
-}
-function addWindow({x,y,z,width=2.2,height=1.35}) {
-  // Recessed frame, two operable casement leaves, glass and safety grille.
-  const frame=new THREE.Group(); frame.position.set(x,y,z); scene.add(frame);
-  addArchBox(frame,new THREE.BoxGeometry(width+.18,.12,.22),archMat.trim,0,height/2,0);
-  addArchBox(frame,new THREE.BoxGeometry(width+.18,.12,.22),archMat.trim,0,-height/2,0);
-  addArchBox(frame,new THREE.BoxGeometry(.12,height,.22),archMat.trim,-width/2,0,0);
-  addArchBox(frame,new THREE.BoxGeometry(.12,height,.22),archMat.trim,width/2,0,0);
-  const leaves=[];
-  for(const side of [-1,1]) {
-    const g=new THREE.Group(); g.position.x=side*width/2; frame.add(g);
-    const pane=addArchBox(g,new THREE.BoxGeometry(width/2-.06,height-.08,.055),archMat.glass, -side*(width/4-.03),0,0,false,true);
-    addArchBox(g,new THREE.BoxGeometry(.055,height-.08,.08),archMat.wood,-side*(width/4-.03),0,.045);
-    leaves.push({g,side});
-  }
-  for(let i=1;i<=3;i++) addArchBox(frame,new THREE.BoxGeometry(.035,height-.12,.06),archMat.iron, -width/2+i*width/4,0,.09,false,false);
-  const w={x,y,z,leaves,open:false}; interactables.push({x,y,z,kind:"window",label:"Casement window",action:()=>{w.open=!w.open;sfx.tone(w.open?520:300,"triangle",.08,.06);}});
-  windowObjects.push(w);
-}
-const windowObjects=[];
-function addLightSwitch(x,y,z,lightSet,label="Room lights") {
-  const sw=addArchBox(scene,new THREE.BoxGeometry(.22,.28,.07),archMat.switch,x,y,z,false,false);
-  const rocker=addArchBox(sw,new THREE.BoxGeometry(.08,.14,.045),archMat.iron,0,0,.055,false,false);
-  interactables.push({x,y,z,kind:"switch",label,action:()=>{
-    const on=!lightSet.on; lightSet.on=on;
-    lightSet.lights.forEach(l=>l.visible=on);
-    lightSet.tubes.forEach(t=>t.material=on?archMat.tubeOn:archMat.tubeOff);
-    rocker.rotation.x=on?-.22:.22;
-    sfx.tone(on?780:330,"sine",.07,.055);
-  }});
-  return sw;
-}
-function makeRoomShell(x,z,w,d,y=0,h=3.9,frontOpen=false) {
-  // Floors, ceiling and three perimeter walls; front wall is split around the doorway.
-  addArchBox(scene,new THREE.BoxGeometry(w,.12,d),archMat.trim,x,y+.26,z);
-  addArchBox(scene,new THREE.BoxGeometry(w,.16,d),archMat.wall,x,y+h,z,false,true);
-  addArchBox(scene,new THREE.BoxGeometry(.18,h,d),archMat.wall,x-w/2,y+h/2,z);
-  addArchBox(scene,new THREE.BoxGeometry(.18,h,d),archMat.wall,x+w/2,y+h/2,z);
-  addBoxCollider(x-w/2,y+h/2,z,.18,h,d); addBoxCollider(x+w/2,y+h/2,z,.18,h,d);
-  addArchBox(scene,new THREE.BoxGeometry(w,h,.18),archMat.wall,x,y+h/2,z+d/2);
-  addBoxCollider(x,y+h/2,z+d/2,w,h,.18);
-  if(frontOpen) {
-    const side=(w-1.55)/2;
-    addArchBox(scene,new THREE.BoxGeometry(side,h,.18),archMat.wall,x-w/2+side/2,y+h/2,z-d/2);
-    addArchBox(scene,new THREE.BoxGeometry(side,h,.18),archMat.wall,x+w/2-side/2,y+h/2,z-d/2);
-    addBoxCollider(x-w/2+side/2,y+h/2,z-d/2,side,h,.18);
-    addBoxCollider(x+w/2-side/2,y+h/2,z-d/2,side,h,.18);
-  } else { addArchBox(scene,new THREE.BoxGeometry(w,h,.18),archMat.wall,x,y+h/2,z-d/2); addBoxCollider(x,y+h/2,z-d/2,w,h,.18); }
-}
-function createElectronicsLab() {
-  // Existing west-wing shell is retained; close its rear wall and finish the ceiling.
-  addArchBox(scene,new THREE.BoxGeometry(8.8,4.2,.18),archMat.wall,-25.6,2.1,24.0,true,true);
-  addBoxCollider(-25.6,2.1,24.0,8.8,4.2,.18);
-  addArchBox(scene,new THREE.BoxGeometry(8.8,.18,14),archMat.trim,-25.6,3.98,17,false,true);
-  addArchBox(scene,new THREE.BoxGeometry(8.8,.16,14),archMat.wall,-25.6,4.36,17,false,true);
-  // Front entrance is left open by the split wall added to the base building.
-  addDoor({x:-25.5,y:2.55,z:10.05,width:1.55,height:2.65,label:"Electronics Lab entrance",openAngle:-1.35});
-  // Workbenches with equipment arranged along both sides.
-  for(let row=0;row<2;row++) {
-    const bz=13.3+row*5.0;
-    addArchBox(scene,new THREE.BoxGeometry(7.3,.16,1.15),archMat.desk,-25.6,.92,bz);
-    for(let i=0;i<4;i++) {
-      const bx=-28.25+i*1.75;
-      addArchBox(scene,new THREE.BoxGeometry(.95,.5,.52),archMat.metal,bx,1.25,bz-.12);
-      const screen=addArchBox(scene,new THREE.BoxGeometry(.66,.42,.045),archMat.blackboard,bx,1.62,bz-.28,false,false);
-      addArchBox(scene,new THREE.BoxGeometry(.48,.025,.025),archMat.tubeOn,bx,1.62,bz-.245,false,false);
-      addArchBox(scene,new THREE.CylinderGeometry(.035,.035,.22,8),archMat.iron,bx,1.1,bz+.24,false,false);
-    }
-  }
-  // Soldering stations, component racks and wall whiteboard.
-  for(let i=0;i<3;i++) {
-    addArchBox(scene,new THREE.BoxGeometry(.28,.34,.28),archMat.iron,-29.2,1.18,14+i*2.4);
-    addArchBox(scene,new THREE.CylinderGeometry(.025,.04,.38,8),archMat.trim,-29.2,1.52,14+i*2.4);
-  }
-  addArchBox(scene,new THREE.BoxGeometry(2.6,1.25,.08),archMat.switch,-25.5,2.55,23.88,false,false);
-  addArchBox(scene,new THREE.BoxGeometry(2.45,1.1,.035),new THREE.MeshStandardMaterial({color:0xf4f1e8}),-25.5,2.55,23.82,false,false);
-  const labSet={on:true,lights:[],tubes:[]};
-  for(let i=0;i<3;i++) {
-    const x=-28+i*2.4;
-    const tube=addArchBox(scene,new THREE.BoxGeometry(1.8,.07,.12),archMat.tubeOn,x,3.72,15+i*3,false,false);
-    labSet.tubes.push(tube); const l=addRoomLight(scene,x,3.5,15+i*3); labSet.lights.push(l);
-  }
-  roomLights.push(labSet);
-  addLightSwitch(-26.45,1.45,10.18,labSet,"Electronics Lab light switch");
-  addLightSwitch(-29.7,1.45,10.18,labSet,"Electronics Lab interior switch");
-}
-function createClassroom(x,z,y=0,firstFloor=false) {
-  const h=3.72, w=8.2, d=7.4;
-  // Three-sided interior fit-out aligned cleanly inside the main wing without Z-fighting.
-  makeRoomShell(x,z,w,d,y,h,true);
-  addDoor({x,y:y+2.55,z:z-d/2,width:1.45,height:2.55,label:firstFloor?"First-floor classroom":"Classroom"});
-  addArchBox(scene,new THREE.BoxGeometry(3.3,1.45,.08),archMat.blackboard,x,y+2.55,z-d/2+.16,false,false);
-  addArchBox(scene,new THREE.BoxGeometry(3.5,.12,.18),archMat.trim,x,y+1.8,z-d/2+.12,false,false);
-  // desks and paired bench rows
-  for(let r=0;r<3;r++) for(let c=0;c<3;c++) {
-    const dx=x-2.65+c*2.65, dz=z-2.2+r*2.15;
-    addArchBox(scene,new THREE.BoxGeometry(1.45,.12,.62),archMat.desk,dx,y+.92,dz);
-    for(const legX of [-.58,.58]) addArchBox(scene,new THREE.BoxGeometry(.07,.82,.07),archMat.iron,dx+legX,y+.43,dz);
-    addArchBox(scene,new THREE.BoxGeometry(1.5,.16,.34),archMat.desk,dx,y+.52,dz+.56);
-  }
-  const set={on:true,lights:[],tubes:[]};
-  for(let i=0;i<2;i++) {
-    const tx=x-1.8+i*3.6;
-    set.tubes.push(addArchBox(scene,new THREE.BoxGeometry(2.1,.06,.12),archMat.tubeOn,tx,y+3.45,z,false,false));
-    set.lights.push(addRoomLight(scene,tx,y+3.25,z));
-  }
-  roomLights.push(set);
-  addLightSwitch(x-1.05,y+1.4,z-d/2-.16,set,"Classroom light switch");
-  // Student characters are seated low behind the desk edge; their breathing/head motion is updated per frame.
-  for(let i=0;i<6;i++) {
-    const sx=x-2.55+(i%3)*2.55, sz=z-2.25+Math.floor(i/3)*2.1;
-    const npc=createHumanCharacter({shirtColor:[0xddd6c5,0xc9d8e2,0xe5d1b7][i%3],pantColor:0x26303a,label:""});
-    npc.root.position.set(sx,y,sz+.52); npc.root.scale.setScalar(.82);
-    npc.root.rotation.y=Math.PI;
-    studentNPCs.push({npc,baseY:y,phase:i*1.7,seat:true});
-  }
-}
-function buildInteriorUpgrade() {
-  createElectronicsLab();
-  createClassroom(-8.5,-19.8,0,false);
-  createClassroom(8.5,-19.8,0,false);
-  createClassroom(-8.5,-19.8,4.4,true);
-  createClassroom(8.5,-19.8,4.4,true);
-  // Rectangular balcony access door from the first-floor corridor.
-  addDoor({x:-15,y:6.95,z:-14.0,width:1.5,height:2.55,label:"Balcony access",openAngle:1.22});
-  // Upper corridor parapets close exposed edges around the stair opening.
-  addArchBox(scene,new THREE.BoxGeometry(7.4,1.05,.18),archMat.wall,25.2,4.95,-13.65);
-  addArchBox(scene,new THREE.BoxGeometry(.18,1.05,6.8),archMat.wall,21.45,4.95,-17.0);
-  addArchBox(scene,new THREE.BoxGeometry(.18,1.05,6.8),archMat.wall,17.35,4.95,-17.0);
-  // Casement windows at the front facade, ground and first levels.
-  for(const wx of [-20,-8,8,20]) {
-    addWindow({x:wx,y:2.45,z:-23.55,width:2.15,height:1.35});
-    addWindow({x:wx,y:6.65,z:-23.55,width:2.15,height:1.35});
-  }
-  // Hinged classroom doors, two levels.
-  for(const dx of [-18,-5,5,18]) {
-    addDoor({x:dx,y:2.65,z:-23.62,width:1.35,height:2.5,label:"Ground-floor classroom"});
-    addDoor({x:dx,y:6.85,z:-23.62,width:1.35,height:2.5,label:"First-floor classroom"});
-  }
-  // Teaching scene: Rafeek Sirajudeen in front of the board, facing the class.
-  if(rafeekSirNPC) {
-    rafeekSirNPC.root.position.set(-2.1,0,-19.9);
-    rafeekSirNPC.root.rotation.y=Math.PI;
-    rafeekSirNPC.teaching=true;
-  }
-}
-const _buildCampusWorld = buildCampusWorld;
-buildCampusWorld = function() { _buildCampusWorld(); buildInteriorUpgrade(); };
-
-const _initCharsEnhanced = initCharactersAndNPCs;
-initCharactersAndNPCs = function() {
-  _initCharsEnhanced();
-  // Ensure teacher pose/placement is correct after NPC creation.
-  if(rafeekSirNPC) { rafeekSirNPC.root.position.set(-2.1,0,-19.9); rafeekSirNPC.root.rotation.y=Math.PI; rafeekSirNPC.teaching=true; }
-};
-function nearestInteractable() {
-  let best=null,dist=2.95;
-  for(const item of interactables) {
-    const d=Math.hypot(playerState.x-item.x,playerState.z-item.z);
-    if(d<dist && Math.abs(playerState.y-(item.y||0))<2.5) {best=item;dist=d;}
-  }
-  return best;
-}
-const _triggerInteractionEnhanced=triggerInteraction;
-triggerInteraction=function() {
-  const item=nearestInteractable();
-  if(item) {
-    item.action();
-    showDialogue("INTERACT",item.label+" — "+(item.kind==="switch"?"ലൈറ്റ് ടോഗിൾ ചെയ്തു":item.kind==="window"?"ജനൽ തുറക്കുക / അടയ്ക്കുക":"വാതിൽ തുറക്കുക / അടയ്ക്കുക"),1800);
-    return;
-  }
-  _triggerInteractionEnhanced();
-};
-// Add a subtle proximity hint without expensive raycasting.
-const interactHint=document.createElement("button");
-interactHint.type="button";
-interactHint.style.cssText="position:fixed;left:50%;bottom:154px;transform:translateX(-50%);z-index:220;color:#0c0906;background:linear-gradient(135deg,#ffd27a,#e0a030);border:2px solid #fff3d1;border-radius:24px;padding:10px 18px;font:800 13px 'Noto Sans Malayalam','Rajdhani',sans-serif;display:none;pointer-events:auto;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.75);";
-interactHint.addEventListener("touchstart",(e)=>{e.preventDefault();if(gameRunning)triggerInteraction();},{passive:false});
-interactHint.addEventListener("click",()=>{if(gameRunning)triggerInteraction();});
-document.body.appendChild(interactHint);
-
-const _animateEnhanced=animate;
-animate=function(now) {
-  _animateEnhanced(now);
-  if(gameRunning) {
-    const item=nearestInteractable();
-    const doorBtn=document.getElementById("tbtn-door");
-    if(item) {
-      interactHint.style.display="block";
-      const icon = item.kind==="door" ? "🚪 " : (item.kind==="window" ? "🪟 " : "💡 ");
-      const actionMl = item.kind==="door" ? "തുറക്കുക / അടയ്ക്കുക" : (item.kind==="window" ? "ജനൽ തുറക്കുക / അടയ്ക്കുക" : "ലൈറ്റ് ഓൺ / ഓഫ്");
-      interactHint.textContent = icon + actionMl + " (" + item.label + ")";
-      if(doorBtn) {
-        doorBtn.style.background = "linear-gradient(135deg,#2ec4b6,#1b9aaa)";
-        doorBtn.style.color = "#0c0906";
-        doorBtn.textContent = item.kind==="door" ? "🚪 തുറക്കുക" : (item.kind==="window" ? "🪟 ജനൽ" : "💡 സ്വിച്ച്");
-      }
-    } else {
-      interactHint.style.display="none";
-      if(doorBtn) {
-        doorBtn.style.background = "rgba(23, 18, 12, 0.9)";
-        doorBtn.style.color = "#2ec4b6";
-        doorBtn.textContent = "🚪 വാതിൽ";
-      }
-    }
-  } else interactHint.style.display="none";
-  const dt=Math.min((now-(animate._last||now))/1000,.05); animate._last=now;
-  for(const d of animatedDoors) {
-    const delta=d.target-d.hinge.rotation.y;
-    d.hinge.rotation.y += delta*Math.min(1,dt*5.5);
-    // Rotating door leaf collider follows its swept AABB; when fully open the passage is clear.
-    const a=d.hinge.rotation.y, w=d.width, cx=d.x-d.width/2, cz=d.z;
-    const ex=cx+Math.cos(a)*w, ez=cz-Math.sin(a)*w;
-    const minX=Math.min(cx,ex),maxX=Math.max(cx,ex),minZ=Math.min(cz,ez),maxZ=Math.max(cz,ez);
-    const pad=d.open?.12:.10;
-    d.collider.minX=minX-pad; d.collider.maxX=maxX+pad;
-    d.collider.minZ=minZ-pad; d.collider.maxZ=maxZ+pad;
-    if(d.open && Math.abs(d.hinge.rotation.y) > 0.65) { d.collider.minX=d.x-d.width/2-.04; d.collider.maxX=d.x-d.width/2+.08; d.collider.minZ=d.z-.10; d.collider.maxZ=d.z+.10; }
-  }
-  for(const w of windowObjects) w.leaves.forEach(({g,side})=>{
-    const target=w.open?side*.78:0; g.rotation.y+=(target-g.rotation.y)*Math.min(1,dt*4);
-  });
-  for(const st of studentNPCs) {
-    const n=st.npc, t=now*.001+st.phase;
-    n.upperBody.position.y=.88+Math.sin(t*1.35)*.018;
-    n.head.rotation.x=Math.sin(t*.75)*.045;
-    n.leftArm.rotation.x=-.10+Math.sin(t*.9)*.025;
-    n.rightArm.rotation.x=-.12+Math.sin(t*1.05+1)*.035;
-  }
-  if(rafeekSirNPC && rafeekSirNPC.teaching) {
-    const t=now*.001;
-    rafeekSirNPC.rightArm.rotation.x=-.45+Math.sin(t*1.8)*.28;
-    rafeekSirNPC.rightArm.rotation.z=-.18+Math.sin(t*1.1)*.08;
-    rafeekSirNPC.head.rotation.x=Math.sin(t*.8)*.035;
-  }
-};
 
 bootEngine();
 </script>
