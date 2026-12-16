@@ -1219,14 +1219,14 @@ function buildAllTextures() {
 const canvas = document.getElementById("game-canvas");
 const renderer = new THREE.WebGLRenderer({
   canvas,
-  antialias: false,
+  antialias: true,
   powerPreference: "high-performance",
   stencil: false
 });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.BasicShadowMap;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = false; // Static shadows baked once for 60 FPS!
 renderer.outputEncoding = THREE.sRGBEncoding;
 
@@ -1242,8 +1242,8 @@ scene.add(hemiLight);
 const sunLight = new THREE.DirectionalLight(0xfff0d4, 1.15);
 sunLight.position.set(48, 72, 42);
 sunLight.castShadow = true;
-sunLight.shadow.mapSize.width = 1024;
-sunLight.shadow.mapSize.height = 1024;
+sunLight.shadow.mapSize.width = 2048;
+sunLight.shadow.mapSize.height = 2048;
 sunLight.shadow.camera.near = 10;
 sunLight.shadow.camera.far = 175;
 const d = 58;
@@ -1578,54 +1578,7 @@ function buildCampusWorld() {
   });
   scene.add(instBaseCaps, instTopCaps);
 
-  // Courtyard Shade Trees + Multi-Layered Foliage & Campus Bushes
-  const treeCoords = [
-    [-12, 6], [12, 8], [-14, 24], [13, 25], [-38, 12], [38, -8], [38, 18]
-  ];
-  const trunkGeo = new THREE.CylinderGeometry(0.30, 0.48, 3.8, 12);
-  const leafGeo = new THREE.SphereGeometry(2.5, 14, 12);
-  const matLeaf = new THREE.MeshStandardMaterial({ color: 0x2b6e35, roughness: 0.84 });
-  const matLeafTop = new THREE.MeshStandardMaterial({ color: 0x3a8744, roughness: 0.80 });
-  const instTrunks = new THREE.InstancedMesh(trunkGeo, matWood, treeCoords.length);
-  const instLeaves = new THREE.InstancedMesh(leafGeo, matLeaf, treeCoords.length);
-  const instLeavesUpper = new THREE.InstancedMesh(leafGeo, matLeafTop, treeCoords.length);
-  instTrunks.castShadow = true;
-  instLeaves.castShadow = true;
-
-  treeCoords.forEach((tc, i) => {
-    dummy.position.set(tc[0], 1.9, tc[1]);
-    dummy.scale.set(1, 1, 1);
-    dummy.updateMatrix();
-    instTrunks.setMatrixAt(i, dummy.matrix);
-
-    dummy.position.set(tc[0], 4.6, tc[1]);
-    dummy.scale.set(1.22, 0.82, 1.22);
-    dummy.updateMatrix();
-    instLeaves.setMatrixAt(i, dummy.matrix);
-
-    dummy.position.set(tc[0] + 0.3, 5.7, tc[1] - 0.2);
-    dummy.scale.set(0.85, 0.72, 0.85);
-    dummy.updateMatrix();
-    instLeavesUpper.setMatrixAt(i, dummy.matrix);
-
-    addBoxCollider(tc[0], 1.9, tc[1], 0.9, 3.8, 0.9);
-  });
-  scene.add(instTrunks, instLeaves, instLeavesUpper);
-
-  // Decorative Green Bushes along Walkways
-  const bushCoords = [
-    [-3.4, 2], [3.4, 2], [-3.4, 14], [3.4, 14], [-3.4, 26], [3.4, 26],
-    [-19.5, -13], [15.5, -13], [-19.5, 11], [19.5, 11]
-  ];
-  const bushGeo = new THREE.DodecahedronGeometry(0.75, 1);
-  const instBushes = new THREE.InstancedMesh(bushGeo, matLeafTop, bushCoords.length);
-  bushCoords.forEach((bc, idx) => {
-    dummy.position.set(bc[0], 0.52, bc[1]);
-    dummy.scale.set(1.2, 0.8, 1.2);
-    dummy.updateMatrix();
-    instBushes.setMatrixAt(idx, dummy.matrix);
-  });
-  scene.add(instBushes);
+  buildFoliage(matWood);
 }
 
 // 9. Smooth Anatomical 3D Human Character Builder (Optimized Polygon Count for 60 FPS)
@@ -2608,11 +2561,11 @@ function applyGraphicsSettings() {
     renderer.toneMappingExposure = 1.05;
     descText = "HD • ഉയർന്ന വ്യക്തത";
   } else if (gfxSettings.quality === "hdr") {
-    pixelScale = Math.min(dpr, 1.85);
+    pixelScale = Math.min(dpr, 2.0);
     fogDensity = 0.0045;
     shadowMapSize = 2048;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.18;
     descText = "HDR • അൾട്രാ ക്വാളിറ്റി";
   }
 
@@ -3318,6 +3271,247 @@ applyGraphicsSettings = function () {
 chooseSeason(1);
 window.addEventListener("message", () => { if (!gameRunning) chooseSeason(season); });
 $("start-screen").style.cssText += "overflow-y:auto;justify-content:safe center";
+
+
+/* ===== HD graphics layer (visual only) ===== */
+const wind = { value: 0 }, detail = [];
+const rnd = (a, b) => a + Math.random() * (b - a);
+function canvasTex(size, draw, repeat = 1) {
+  const c = document.createElement("canvas"); c.width = c.height = size;
+  draw(c.getContext("2d"), size);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat, repeat);
+  t.encoding = THREE.sRGBEncoding; return t;
+}
+function leafShape(g, x, y, len, ang, color) {
+  g.save(); g.translate(x, y); g.rotate(ang); g.fillStyle = color;
+  g.beginPath(); g.moveTo(-len, 0); g.quadraticCurveTo(0, -len * .65, len, 0); g.quadraticCurveTo(0, len * .65, -len, 0); g.fill();
+  g.strokeStyle = "rgba(220,240,160,.35)"; g.beginPath(); g.moveTo(-len, 0); g.lineTo(len, 0); g.stroke(); g.restore();
+}
+function foliageMesh(tex, w, h, count, place, shadows) {
+  const geo = new THREE.PlaneGeometry(w, h); geo.translate(0, h / 2, 0);
+  const n = geo.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0);
+  const mat = new THREE.MeshStandardMaterial({ map: tex, alphaTest: .45, side: THREE.DoubleSide, roughness: .75 });
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uT = wind;
+    sh.vertexShader = "uniform float uT;\n" + sh.vertexShader.replace("#include <begin_vertex>",
+      "#include <begin_vertex>\ntransformed.x += sin(uT + instanceMatrix[3].x + instanceMatrix[3].z) * .07 * uv.y;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <normal_fragment_begin>",
+      "#include <normal_fragment_begin>\nnormal = normalize(vNormal);");
+  };
+  const m = new THREE.InstancedMesh(geo, mat, count), o = new THREE.Object3D(), c = new THREE.Color();
+  for (let i = 0; i < count; i++) {
+    place(o, i); o.updateMatrix(); m.setMatrixAt(i, o.matrix);
+    m.setColorAt(i, c.setHSL(rnd(.18, .32), rnd(.1, .4), rnd(.6, .95)));
+  }
+  m.frustumCulled = false; m.receiveShadow = true; m.castShadow = shadows;
+  if (shadows) m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: .45 });
+  scene.add(m); return m;
+}
+function openGround(x, z) {
+  const ax = Math.abs(x);
+  return !((z < -13 && ax < 30) || (ax > 20 && ax < 31 && z > -15 && z < 25) ||
+    (ax < 3 && z > -8 && z < 40) || (ax < 22.5 && z > 6 && z < 10));
+}
+function buildFoliage(bark) {
+  const cluster = canvasTex(256, (g) => {
+    for (let i = 0; i < 90; i++) {
+      const a = rnd(0, 6.28), r = Math.sqrt(Math.random()) * 100;
+      leafShape(g, 128 + Math.cos(a) * r, 128 + Math.sin(a) * r, rnd(14, 26), rnd(0, 6.28), `hsl(${rnd(85,125)},${rnd(45,65)}%,${rnd(20,42)}%)`);
+    }
+  });
+  const blades = canvasTex(128, (g) => {
+    for (let i = 0; i < 28; i++) {
+      const x = rnd(30, 98);
+      g.fillStyle = `hsl(${rnd(75,110)},50%,${rnd(24,46)}%)`;
+      g.beginPath(); g.moveTo(x - 3, 128); g.quadraticCurveTo(x, 70, x + rnd(-28, 28), rnd(10, 70)); g.lineTo(x + 3, 128); g.fill();
+    }
+  });
+  const frond = canvasTex(256, (g) => {
+    for (let y = 8; y < 250; y += 9) for (const s of [-1, 1])
+      leafShape(g, 128 + s * 50 * Math.sin(y / 256 * 3), y, 58 * Math.sin(y / 270 * 3) + 6, s * .55, `hsl(${rnd(80,115)},55%,${rnd(22,38)}%)`);
+    g.fillStyle = "#7a7a32"; g.fillRect(125, 0, 6, 256);
+  });
+  const trees = [[-12, 6], [12, 8], [-14, 24], [13, 25], [-38, 12], [38, -8], [38, 18]];
+  const all = trees.slice();
+  for (let x = -62; x <= 62; x += 11) all.push([x + rnd(-3, 3), 52 + rnd(0, 6)], [x + rnd(-3, 3), -55 - rnd(0, 6)]);
+  const limb = new THREE.CylinderGeometry(.5, 1, 1, 9); limb.translate(0, .5, 0);
+  const wood = new THREE.InstancedMesh(limb, bark, all.length * 6), o = new THREE.Object3D(), up = new THREE.Vector3(0, 1, 0);
+  let k = 0;
+  all.forEach(([x, z]) => {
+    o.position.set(x, 0, z); o.quaternion.identity(); o.scale.set(.42, 4.2, .42); o.updateMatrix(); wood.setMatrixAt(k++, o.matrix);
+    for (let b = 0; b < 5; b++) {
+      const a = b * 1.26 + rnd(-.3, .3);
+      o.position.set(x, rnd(2.6, 3.8), z);
+      o.quaternion.setFromUnitVectors(up, new THREE.Vector3(Math.cos(a), rnd(.6, 1.1), Math.sin(a)).normalize());
+      o.scale.set(.17, rnd(1.9, 2.8), .17); o.updateMatrix(); wood.setMatrixAt(k++, o.matrix);
+    }
+  });
+  wood.castShadow = wood.receiveShadow = true; wood.frustumCulled = false; scene.add(wood);
+  trees.forEach(([x, z]) => addBoxCollider(x, 1.9, z, 0.9, 3.8, 0.9));
+  const crown = (list, n, size) => foliageMesh(cluster, size, size, list.length * n, (p, i) => {
+    const [x, z] = list[(i / n) | 0], a = rnd(0, 6.28), v = rnd(-1, 1), r = Math.cbrt(Math.random()), h = Math.sqrt(1 - v * v) * r;
+    p.position.set(x + Math.cos(a) * h * 3.1, 4.6 + v * r * 1.9, z + Math.sin(a) * h * 3.1);
+    p.rotation.set(rnd(-.7, .7), rnd(0, 6.28), rnd(-.5, .5));
+  }, true);
+  crown(trees, 300, 1.15);
+  crown(all.slice(7), 90, 2);
+  // Coconut palms outside the walls
+  const palms = []; for (let z = -44; z <= 44; z += 8) palms.push([-59 - rnd(0, 5), z], [59 + rnd(0, 5), z + rnd(-3, 3)]);
+  const stems = new THREE.InstancedMesh(limb, bark, palms.length);
+  palms.forEach(([x, z], i) => { o.position.set(x, 0, z); o.quaternion.identity(); o.scale.set(.36, 9, .36); o.updateMatrix(); stems.setMatrixAt(i, o.matrix); });
+  stems.frustumCulled = false; scene.add(stems);
+  foliageMesh(frond, 1.7, 4.6, palms.length * 9, (p, i) => {
+    const [x, z] = palms[(i / 9) | 0];
+    p.position.set(x, 8.9, z); p.rotation.order = "YXZ"; p.rotation.set(rnd(.85, 1.9), (i % 9) * .7, 0);
+  }, true);
+  const bushes = [[-3.4, 2], [3.4, 2], [-3.4, 14], [3.4, 14], [-3.4, 26], [3.4, 26], [-19.5, -13], [15.5, -13], [-19.5, 11], [19.5, 11]];
+  foliageMesh(cluster, .8, .8, bushes.length * 60, (p, i) => {
+    const [x, z] = bushes[(i / 60) | 0];
+    p.position.set(x + rnd(-.65, .65), rnd(-.1, .6), z + rnd(-.65, .65)); p.rotation.set(rnd(-.6, .6), rnd(0, 6.28), 0);
+  }, true);
+  // Grass tufts and fallen leaves
+  const spot = () => { let x, z; do { x = rnd(-53, 53); z = rnd(-46, 44); } while (!openGround(x, z)); return [x, z]; };
+  detail.push(foliageMesh(blades, .6, .42, 7000, (p) => {
+    const [x, z] = spot(), s = rnd(.5, 1.25); p.position.set(x, 0, z); p.rotation.set(0, rnd(0, 6.28), 0); p.scale.setScalar(s);
+  }, false));
+  const dry = canvasTex(64, (g) => leafShape(g, 32, 32, 28, .4, "#b9822f"));
+  detail.push(foliageMesh(dry, .22, .22, 1400, (p, i) => {
+    let x, z;
+    if (i % 2) [x, z] = spot(); else { const t = trees[i % 7]; x = t[0] + rnd(-3.5, 3.5); z = t[1] + rnd(-3.5, 3.5); }
+    p.position.set(x, .045, z); p.rotation.set(-Math.PI / 2, 0, rnd(0, 6.28));
+  }, false));
+  detail[0].onBeforeRender = () => { wind.value = performance.now() * .0015; };
+}
+// High-resolution ground, picked up by the existing texture cache
+const speckle = (g, s, n, col, a, b) => { for (let i = 0; i < n; i++) { g.fillStyle = col(); g.beginPath(); g.ellipse(rnd(0, s), rnd(0, s), rnd(a, b), rnd(a, b) * .7, rnd(0, 3), 0, 6.3); g.fill(); } };
+TextureCache["laterite"] = canvasTex(1024, (g, s) => {
+  g.fillStyle = "#80533a"; g.fillRect(0, 0, s, s);
+  speckle(g, s, 90, () => `rgba(${rnd(60,110)|0},${rnd(80,115)|0},45,.28)`, 30, 90);
+  speckle(g, s, 14000, () => `hsl(${rnd(14,32)},${rnd(30,50)}%,${rnd(20,50)}%)`, 1, 4);
+  speckle(g, s, 700, () => `hsl(30,12%,${rnd(40,70)}%)`, 2, 7);
+  for (let i = 0; i < 6000; i++) { const x = rnd(0, s), y = rnd(0, s); g.strokeStyle = `hsla(${rnd(70,110)},45%,${rnd(22,42)}%,.8)`; g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd(-6, 6), y - rnd(4, 14)); g.stroke(); }
+}, 28);
+const hdGfx = applyGraphicsSettings;
+applyGraphicsSettings = function () {
+  hdGfx();
+  const q = gfxSettings.quality, high = q === "hd" || q === "hdr";
+  if (q === "hdr") { renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(window.innerWidth, window.innerHeight); }
+  const size = Math.min(q === "hdr" ? 4096 : q === "hd" ? 2048 : 1024, renderer.capabilities.maxTextureSize);
+  if (sunLight.shadow.mapSize.width !== size) {
+    sunLight.shadow.mapSize.set(size, size);
+    if (sunLight.shadow.map) { sunLight.shadow.map.dispose(); sunLight.shadow.map = null; }
+  }
+  sunLight.shadow.normalBias = .03; sunLight.shadow.radius = 2;
+  renderer.shadowMap.autoUpdate = high; // moving character shadows on HD / HDR
+  renderer.shadowMap.needsUpdate = true;
+  detail.forEach((m) => { m.visible = !/smooth/.test(q); });
+  canvas.style.filter = q === "hdr" ? "saturate(1.14) contrast(1.06)" : "none";
+  if (sky && !sky.userData.hd) {
+    sky.userData.hd = true;
+    sky.material.fragmentShader = `uniform vec3 top,low; varying vec3 p;
+float h(vec2 v){return fract(sin(dot(v,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+void main(){vec3 d=normalize(p);float y=max(d.y,0.);vec3 c=mix(low,top,pow(y,.6));
+vec2 v=d.xz/(y+.18)*2.2;float f=.55*n(v)+.28*n(v*2.3)+.17*n(v*5.1);
+c=mix(c,mix(low,vec3(1.),.65),smoothstep(.5,.8,f)*smoothstep(0.,.2,y));
+float s=max(dot(d,normalize(vec3(48.,72.,42.))),0.);c+=vec3(1.,.85,.55)*(pow(s,600.)*1.5+pow(s,12.)*.22);
+gl_FragColor=vec4(c,1.);}`;
+    sky.material.needsUpdate = true;
+  }
+};
+try {
+  if (!localStorage.getItem("KLM_GPTC_GFX")) {
+    gfxSettings.quality = "hdr";
+    gfxSettings.shadows = "on";
+    gfxSettings.fps = 60;
+  }
+} catch (e) {}
+
+/* ===== HDR+ environment pass: visual-only, gameplay/physics untouched ===== */
+// Higher-frequency ground relief for the campus laterite surface.
+const baseBuildAllTexturesHDR = buildAllTextures;
+buildAllTextures = function () {
+  baseBuildAllTexturesHDR();
+  TextureCache["laterite_bump"] = canvasTex(512, (g, s) => {
+    g.fillStyle = "#808080";
+    g.fillRect(0, 0, s, s);
+    for (let i = 0; i < 18000; i++) {
+      const v = Math.floor(rnd(65, 195));
+      g.fillStyle = `rgb(${v},${v},${v})`;
+      const x = rnd(0, s), y = rnd(0, s), r = rnd(.5, 2.8);
+      g.fillRect(x, y, r, r);
+    }
+    for (let i = 0; i < 1800; i++) {
+      g.strokeStyle = `rgba(${rnd(35,225)|0},${rnd(35,225)|0},${rnd(35,225)|0},.35)`;
+      g.lineWidth = rnd(.4, 1.4);
+      const x = rnd(0, s), y = rnd(0, s);
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd(-12, 12), y + rnd(-12, 12)); g.stroke();
+    }
+  }, 28);
+};
+
+// Add small, irregular stones to break up the ground silhouette at close range.
+const baseBuildFoliageHDR = buildFoliage;
+buildFoliage = function (barkMaterial) {
+  baseBuildFoliageHDR(barkMaterial);
+  const pebbleGeo = new THREE.DodecahedronGeometry(0.09, 0);
+  const pebbleMat = new THREE.MeshStandardMaterial({
+    color: 0x8d8068, roughness: 0.96, metalness: 0.0
+  });
+  const pebbleCount = 2600;
+  const pebbles = new THREE.InstancedMesh(pebbleGeo, pebbleMat, pebbleCount);
+  const obj = new THREE.Object3D();
+  const tint = new THREE.Color();
+  for (let i = 0; i < pebbleCount; i++) {
+    let x, z;
+    do { x = rnd(-54, 54); z = rnd(-47, 46); } while (!openGround(x, z));
+    obj.position.set(x, rnd(0.025, 0.075), z);
+    obj.rotation.set(rnd(0, 1), rnd(0, 6.28), rnd(0, 1));
+    const scale = rnd(0.35, 1.35);
+    obj.scale.set(scale * rnd(1.0, 1.8), scale * rnd(0.35, 0.7), scale);
+    obj.updateMatrix();
+    pebbles.setMatrixAt(i, obj.matrix);
+    pebbles.setColorAt(i, tint.setHSL(rnd(0.06, 0.12), rnd(0.08, 0.24), rnd(0.32, 0.58)));
+  }
+  pebbles.castShadow = false;
+  pebbles.receiveShadow = true;
+  pebbles.frustumCulled = false;
+  scene.add(pebbles);
+};
+
+// Final quality tuning is applied after the existing graphics profile.
+const baseApplyHDRPlus = applyGraphicsSettings;
+applyGraphicsSettings = function () {
+  baseApplyHDRPlus();
+  const isHDR = gfxSettings.quality === "hdr";
+  const isHD = gfxSettings.quality === "hd" || isHDR;
+  renderer.shadowMap.type = isHD ? THREE.PCFSoftShadowMap : THREE.BasicShadowMap;
+  renderer.shadowMap.autoUpdate = isHD && gfxSettings.shadows === "on";
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  if (isHD) {
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = isHDR ? 1.18 : 1.08;
+    sunLight.shadow.normalBias = 0.025;
+    sunLight.shadow.bias = -0.00018;
+    sunLight.shadow.radius = isHDR ? 3 : 2;
+    const maxAniso = renderer.capabilities.getMaxAnisotropy();
+    scene.traverse((obj) => {
+      const mats = Array.isArray(obj.material) ? obj.material : (obj.material ? [obj.material] : []);
+      mats.forEach((mat) => {
+        if (mat.map) mat.map.anisotropy = maxAniso;
+        if (mat.bumpMap) mat.bumpMap.anisotropy = maxAniso;
+      });
+    });
+    hemiLight.intensity = isHDR ? 0.95 : 0.82;
+    sunLight.intensity = isHDR ? 1.28 : 1.18;
+  }
+  renderer.shadowMap.needsUpdate = true;
+};
+
+const vignette = document.createElement("div");
+vignette.style.cssText = "position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.38))";
+document.body.appendChild(vignette);
 
 bootEngine();
 </script>
